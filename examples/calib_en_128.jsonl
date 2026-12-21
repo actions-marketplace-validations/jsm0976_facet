@@ -1,0 +1,128 @@
+{"id": "CE001", "lang": "en", "domain": "legal_policy", "text": "Organizations collecting personal data must clearly disclose the collection purpose and retention period and obtain prior consent."}
+{"id": "CE002", "lang": "en", "domain": "legal_policy", "text": "An online merchant shall refund customer payments within the statutory business-day window after receiving a valid withdrawal notice."}
+{"id": "CE003", "lang": "en", "domain": "legal_policy", "text": "Standard employment agreements specify wage components, calculation methods, payment dates, working hours, and paid holiday entitlements."}
+{"id": "CE004", "lang": "en", "domain": "legal_policy", "text": "Under copyright principles, published works may be quoted for reporting, criticism, education, or research within fair practice."}
+{"id": "CE005", "lang": "en", "domain": "legal_policy", "text": "If one party materially breaches a contract and fails to cure after formal notice, the counterparty may terminate the agreement."}
+{"id": "CE006", "lang": "en", "domain": "legal_policy", "text": "Service providers must implement access control, encryption in transit, and tamper-evident audit logging for protected records."}
+{"id": "CE007", "lang": "en", "domain": "legal_policy", "text": "Product liability frameworks hold manufacturers responsible for damages caused by design defects or inadequate warning labels."}
+{"id": "CE008", "lang": "en", "domain": "legal_policy", "text": "Before issuing an adverse administrative decision, authorities generally provide prior notice and an opportunity to submit statements."}
+{"id": "CE009", "lang": "en", "domain": "legal_policy", "text": "Confidentiality agreements normally exclude information that is already public or independently developed without reference to secrets."}
+{"id": "CE010", "lang": "en", "domain": "legal_policy", "text": "Antitrust regulations prohibit dominant firms from abusing market power to unfairly obstruct competing businesses."}
+{"id": "CE011", "lang": "en", "domain": "legal_policy", "text": "When insurance policy language is genuinely ambiguous, courts typically construe the disputed clause in favor of the policyholder."}
+{"id": "CE012", "lang": "en", "domain": "legal_policy", "text": "Research integrity guidelines classify fabrication, falsification, and plagiarism as serious misconduct and require raw data retention."}
+{"id": "CE013", "lang": "en", "domain": "legal_policy", "text": "When structural inspections reveal major defects, building managers must draft repair plans and evaluate occupancy restrictions."}
+{"id": "CE014", "lang": "en", "domain": "legal_policy", "text": "At lease termination, tenants owe restoration duties excluding ordinary wear and tear arising from normal residential use."}
+{"id": "CE015", "lang": "en", "domain": "legal_policy", "text": "Financial consumer protection rules mandate clear disclosure of core risks and fee structures alongside suitability checks."}
+{"id": "CE016", "lang": "en", "domain": "legal_policy", "text": "Open-data policies encourage releasing de-identified, license-cleared datasets in structured machine-readable formats."}
+{"id": "CE017", "lang": "en", "domain": "legal_policy", "text": "Hospitals verify patient identity and power-of-attorney documentation before releasing medical record copies to authorized requesters."}
+{"id": "CE018", "lang": "en", "domain": "legal_policy", "text": "Intellectual property licenses define geographic scope, exclusivity, sublicensing rights, and royalty reporting schedules."}
+{"id": "CE019", "lang": "en", "domain": "legal_policy", "text": "Environmental impact assessments forecast long-term effects on air, water, and ecosystems and outline mitigation commitments."}
+{"id": "CE020", "lang": "en", "domain": "legal_policy", "text": "Privacy policies disclose outsourced processing activities, vendor names, oversight safeguards, and contact channels for inquiries."}
+{"id": "CE021", "lang": "en", "domain": "legal_policy", "text": "Software acceptance clauses specify functional criteria, defect severity tiers, remediation windows, and final sign-off conditions."}
+{"id": "CE022", "lang": "en", "domain": "legal_policy", "text": "Public procurement rules disqualify bidders engaged in collusion or false filings and impose contract cancellation penalties."}
+{"id": "CE023", "lang": "en", "domain": "legal_policy", "text": "Cloud service level agreements define uptime targets, excluded maintenance windows, incident response times, and credit formulas."}
+{"id": "CE024", "lang": "en", "domain": "legal_policy", "text": "Workplace safety regulations require hazard-area personnel to complete prior safety training and wear certified protective gear."}
+{"id": "CE025", "lang": "en", "domain": "legal_policy", "text": "Consumer dispute mediation offers an independent panel review and settlement recommendation prior to formal litigation."}
+{"id": "CE026", "lang": "en", "domain": "legal_policy", "text": "Cross-border capital transactions subject to foreign-exchange filings must satisfy pre- or post-transaction reporting deadlines."}
+{"id": "CE027", "lang": "en", "domain": "legal_policy", "text": "Electronic signature statutes recognize properly authenticated digital records as legally equivalent to paper originals."}
+{"id": "CE028", "lang": "en", "domain": "legal_policy", "text": "AI governance standards emphasize training data provenance, bias testing, human oversight, and documented incident response."}
+{"id": "CE029", "lang": "en", "domain": "legal_policy", "text": "Franchise franchisors must supply disclosure documents covering historical store counts and revenue estimation assumptions."}
+{"id": "CE030", "lang": "en", "domain": "legal_policy", "text": "Location-based services provide accessible settings allowing users to pause collection or request prompt record deletion."}
+{"id": "CE031", "lang": "en", "domain": "legal_policy", "text": "Nonprofit financial statements must maintain transparent income and expense records reviewed by auditors before member approval."}
+{"id": "CE032", "lang": "en", "domain": "legal_policy", "text": "Unfair-terms statutes allow courts to void surprise disclaimer clauses that impose unreasonable burdens on consumers."}
+{"id": "CE033", "lang": "en", "domain": "tech_systems", "text": "Virtual memory relies on page tables and the translation lookaside buffer to map logical addresses to physical frames quickly."}
+{"id": "CE034", "lang": "en", "domain": "tech_systems", "text": "Weight quantization maps floating-point tensors onto compact integer grids to alleviate memory-bandwidth bottlenecks during inference."}
+{"id": "CE035", "lang": "en", "domain": "tech_systems", "text": "TCP congestion control dynamically adapts to packet loss through slow start, congestion avoidance, and fast retransmission phases."}
+{"id": "CE036", "lang": "en", "domain": "tech_systems", "text": "Database B+ trees store record pointers exclusively in leaf nodes to accelerate range queries and sequential scans."}
+{"id": "CE037", "lang": "en", "domain": "tech_systems", "text": "The key-value cache reuses previously computed attention projections during autoregressive decoding to avoid redundant matrix work."}
+{"id": "CE038", "lang": "en", "domain": "tech_systems", "text": "Distributed consensus protocols maintain replicated log consistency and safety even when a minority of nodes crash."}
+{"id": "CE039", "lang": "en", "domain": "tech_systems", "text": "Cache coherence protocols keep shared memory blocks synchronized across CPU cores by invalidating or updating stale lines."}
+{"id": "CE040", "lang": "en", "domain": "tech_systems", "text": "Multi-head self-attention projects tokens into separate subspaces so the transformer captures diverse contextual relations in parallel."}
+{"id": "CE041", "lang": "en", "domain": "tech_systems", "text": "RESTful APIs model resources as clean noun URIs and communicate actions and outcomes via standard HTTP methods and status codes."}
+{"id": "CE042", "lang": "en", "domain": "tech_systems", "text": "Garbage collectors trace object reachability from root references to reclaim unreachable heap allocations automatically."}
+{"id": "CE043", "lang": "en", "domain": "tech_systems", "text": "NF4 places non-uniform quantile bins tailored to normally distributed neural weights, reducing low-bit rounding distortion."}
+{"id": "CE044", "lang": "en", "domain": "tech_systems", "text": "Leading composite index columns with high cardinality improves query selectivity and avoids costly full-table scans."}
+{"id": "CE045", "lang": "en", "domain": "tech_systems", "text": "Compiler passes apply constant folding, dead-code elimination, and loop-invariant code motion to speed up generated binaries."}
+{"id": "CE046", "lang": "en", "domain": "tech_systems", "text": "Asynchronous event loops multiplex non-blocking I/O operations so a few threads sustain thousands of concurrent connections."}
+{"id": "CE047", "lang": "en", "domain": "tech_systems", "text": "Hash tables trigger resizing once the load factor crosses a threshold to preserve constant-time average lookup performance."}
+{"id": "CE048", "lang": "en", "domain": "tech_systems", "text": "Approximate nearest-neighbor indexes like HNSW navigate layered proximity graphs to retrieve high-dimensional embeddings rapidly."}
+{"id": "CE049", "lang": "en", "domain": "tech_systems", "text": "TLS handshakes authenticate server certificates and negotiate ephemeral keys before establishing encrypted symmetric channels."}
+{"id": "CE050", "lang": "en", "domain": "tech_systems", "text": "Containers combine Linux namespaces and cgroups to isolate filesystems, networking, and resource budgets per process tree."}
+{"id": "CE051", "lang": "en", "domain": "tech_systems", "text": "Knowledge distillation trains compact student models to match teacher logit distributions, improving edge deployment efficiency."}
+{"id": "CE052", "lang": "en", "domain": "tech_systems", "text": "Deadlock occurs only when mutual exclusion, hold-and-wait, no preemption, and circular wait all hold simultaneously."}
+{"id": "CE053", "lang": "en", "domain": "tech_systems", "text": "Normalized relational schemas eliminate update anomalies, whereas selective denormalization optimizes read-heavy dashboards."}
+{"id": "CE054", "lang": "en", "domain": "tech_systems", "text": "Continuous integration runs linting, unit tests, and packaging checks on every push to catch regressions early."}
+{"id": "CE055", "lang": "en", "domain": "tech_systems", "text": "Log-structured merge trees buffer writes in memory and flush sorted runs sequentially, thriving under write-heavy workloads."}
+{"id": "CE056", "lang": "en", "domain": "tech_systems", "text": "Byte-pair encoding repeatedly merges frequent adjacent symbols to balance fixed vocabulary size with open-vocabulary coverage."}
+{"id": "CE057", "lang": "en", "domain": "tech_systems", "text": "Layer normalization centers and rescales each token hidden vector independently to stabilize deep transformer training."}
+{"id": "CE058", "lang": "en", "domain": "tech_systems", "text": "DNS caching lowers lookup latency according to TTL values while introducing a tradeoff in IP propagation delay."}
+{"id": "CE059", "lang": "en", "domain": "tech_systems", "text": "Python workloads constrained by the global interpreter lock leverage multiprocessing or native extensions for CPU parallelism."}
+{"id": "CE060", "lang": "en", "domain": "tech_systems", "text": "Optimizing before profiling often complicates non-critical paths while leaving the true runtime bottleneck untouched."}
+{"id": "CE061", "lang": "en", "domain": "tech_systems", "text": "When graphs have non-negative edge weights, Dijkstra's algorithm paired with a binary heap finds shortest paths efficiently."}
+{"id": "CE062", "lang": "en", "domain": "tech_systems", "text": "Distributed tracing connects spans across microservices so engineers pinpoint latency outliers along the request critical path."}
+{"id": "CE063", "lang": "en", "domain": "tech_systems", "text": "Activation outlier channels amplify quantization error far more severely than weights alone, motivating mixed-precision schemes."}
+{"id": "CE064", "lang": "en", "domain": "tech_systems", "text": "Idempotent endpoints guarantee that retried network requests never duplicate state mutations on the backend server."}
+{"id": "CE065", "lang": "en", "domain": "finance_data", "text": "Order-book bid-ask imbalance offers a helpful hint of short-term pressure, yet performs poorly when treated as a standalone signal."}
+{"id": "CE066", "lang": "en", "domain": "finance_data", "text": "Volume profiles highlight price zones with concentrated executions, objectively marking historical support and resistance areas."}
+{"id": "CE067", "lang": "en", "domain": "finance_data", "text": "Isolating hard risk checks from model inference prevents unexpected reasoning errors from submitting oversized orders."}
+{"id": "CE068", "lang": "en", "domain": "finance_data", "text": "Preventing look-ahead bias by enforcing strict point-in-time data boundaries is the foundation of trustworthy backtesting."}
+{"id": "CE069", "lang": "en", "domain": "finance_data", "text": "The Sharpe ratio scales excess average return above the risk-free rate by return volatility for apples-to-apples comparison."}
+{"id": "CE070", "lang": "en", "domain": "finance_data", "text": "Slippage captures the gap between expected and realized execution prices and widens sharply in thinly traded securities."}
+{"id": "CE071", "lang": "en", "domain": "finance_data", "text": "Diversification combines lowly correlated assets to dampen idiosyncratic portfolio risk without sacrificing expected returns."}
+{"id": "CE072", "lang": "en", "domain": "finance_data", "text": "Win rate must be evaluated beside payoff ratio; modest win rates stay profitable when average winners dwarf average losers."}
+{"id": "CE073", "lang": "en", "domain": "finance_data", "text": "Market orders guarantee immediate fills yet expose traders to adverse pricing across sparse order-book levels."}
+{"id": "CE074", "lang": "en", "domain": "finance_data", "text": "Maximum drawdown measures the deepest peak-to-trough decline and tests whether a strategy fits capital and behavioral limits."}
+{"id": "CE075", "lang": "en", "domain": "finance_data", "text": "When operating cash flow persistently lags net income, analysts examine rising receivables or swelling inventory balances."}
+{"id": "CE076", "lang": "en", "domain": "finance_data", "text": "Price-to-earnings multiples should be benchmarked against sector peers and growth expectations rather than judged in isolation."}
+{"id": "CE077", "lang": "en", "domain": "finance_data", "text": "Rising interest rates lift discount rates on future cash flows, increasing price sensitivity for long-duration assets."}
+{"id": "CE078", "lang": "en", "domain": "finance_data", "text": "Execution intensity tracks aggressive buy volume relative to sell volume as a secondary check on intraday momentum."}
+{"id": "CE079", "lang": "en", "domain": "finance_data", "text": "Sustained institutional accumulation signals improving demand, though program trades should be separated from discretionary flows."}
+{"id": "CE080", "lang": "en", "domain": "finance_data", "text": "High-turnover backtests that omit commissions, taxes, and spread costs systematically overstate live trading performance."}
+{"id": "CE081", "lang": "en", "domain": "finance_data", "text": "Position sizing derives order quantity backward from total equity and the maximum allowable loss per individual trade."}
+{"id": "CE082", "lang": "en", "domain": "finance_data", "text": "Reviewing regulatory filings requires checking amendments and off-balance-sheet footnotes alongside headline earnings figures."}
+{"id": "CE083", "lang": "en", "domain": "finance_data", "text": "Volatility spikes around major announcements widen spreads, making pre-trade liquidity and stop-loss checks essential."}
+{"id": "CE084", "lang": "en", "domain": "finance_data", "text": "Leverage and current ratios jointly summarize near-term solvency and long-run balance-sheet resilience."}
+{"id": "CE085", "lang": "en", "domain": "finance_data", "text": "Exchange-rate swings directly shift domestic-currency revenue and operating margins for export-oriented manufacturers."}
+{"id": "CE086", "lang": "en", "domain": "finance_data", "text": "Realistic paper-trading simulators model network latency and partial fills to narrow the gap before live deployment."}
+{"id": "CE087", "lang": "en", "domain": "finance_data", "text": "During market panics, cross-asset correlations often jump toward one, temporarily weakening traditional diversification."}
+{"id": "CE088", "lang": "en", "domain": "finance_data", "text": "Event-driven architectures stay quiet during noisy sideways markets and trigger LLM analysis only on meaningful catalysts."}
+{"id": "CE089", "lang": "en", "domain": "finance_data", "text": "Free cash flow subtracts capital expenditures from operating cash flow to measure funds available for debt or dividends."}
+{"id": "CE090", "lang": "en", "domain": "finance_data", "text": "Universe screening applies baseline filters for market cap, average dollar volume, and trading halts prior to ranking."}
+{"id": "CE091", "lang": "en", "domain": "finance_data", "text": "Regime filters reduce whipsaw losses by throttling trend-following signals whenever markets transition into choppy ranges."}
+{"id": "CE092", "lang": "en", "domain": "finance_data", "text": "Overly frequent rebalancing incurs excess transaction costs, while overly slow schedules allow risk drift to build up."}
+{"id": "CE093", "lang": "en", "domain": "finance_data", "text": "Widening credit spreads reflect rising investor concern over corporate default risk and tighter funding conditions."}
+{"id": "CE094", "lang": "en", "domain": "finance_data", "text": "Every automated execution system should enforce a hard-coded daily loss limit and emergency kill switch."}
+{"id": "CE095", "lang": "en", "domain": "finance_data", "text": "Storing both event timestamps and receipt timestamps preserves reproducible point-in-time alignment across market datasets."}
+{"id": "CE096", "lang": "en", "domain": "finance_data", "text": "Guaranteeing returns violates financial compliance norms; systems must communicate uncertainty and downside risks clearly."}
+{"id": "CE097", "lang": "en", "domain": "general_reasoning", "text": "Morning light crossed the library desks as students opened their notebooks and settled quietly into study."}
+{"id": "CE098", "lang": "en", "domain": "general_reasoning", "text": "Keeping moderate indoor humidity during winter eases dry airways and supports more restful sleep overnight."}
+{"id": "CE099", "lang": "en", "domain": "general_reasoning", "text": "Learning a new technical tool sticks faster when you build a tiny working example instead of passively reading docs."}
+{"id": "CE100", "lang": "en", "domain": "general_reasoning", "text": "Long projects move more steadily when vague ambitions are broken into weekly verifiable deliverables."}
+{"id": "CE101", "lang": "en", "domain": "general_reasoning", "text": "Clear engineering write-ups emphasize problem framing, core design tradeoffs, and honest limitations over exhaustive trivia."}
+{"id": "CE102", "lang": "en", "domain": "general_reasoning", "text": "A brisk walk restores mental clarity after long hours of staring at dense debugging logs."}
+{"id": "CE103", "lang": "en", "domain": "general_reasoning", "text": "Concise meeting notes place decisions, owners, and due dates at the top rather than burying them in narrative prose."}
+{"id": "CE104", "lang": "en", "domain": "general_reasoning", "text": "Precipitation probability indicates the likelihood of measurable rain in an area rather than the duration of rainfall."}
+{"id": "CE105", "lang": "en", "domain": "general_reasoning", "text": "Storing fresh produce in sealed containers slows moisture loss and keeps ingredients crisp throughout the week."}
+{"id": "CE106", "lang": "en", "domain": "general_reasoning", "text": "Summarizing a chapter in your own words with one open question improves retention far better than copying quotes."}
+{"id": "CE107", "lang": "en", "domain": "general_reasoning", "text": "Team delays often stem less from slow coding than from discovering mismatched assumptions late in the cycle."}
+{"id": "CE108", "lang": "en", "domain": "general_reasoning", "text": "During rush hour, a reliable rail route with an extra transfer often beats a congested bus stuck in surface traffic."}
+{"id": "CE109", "lang": "en", "domain": "general_reasoning", "text": "Comparing experiments requires inspecting tail failures and spread rather than trusting headline averages alone."}
+{"id": "CE110", "lang": "en", "domain": "general_reasoning", "text": "Adequate sleep consolidates short-term study memories into durable knowledge and restores flexible problem solving."}
+{"id": "CE111", "lang": "en", "domain": "general_reasoning", "text": "Sketching input, process, and output boundaries on paper quickly exposes hidden coupling inside messy designs."}
+{"id": "CE112", "lang": "en", "domain": "general_reasoning", "text": "During a short winter break, deepening one or two flagship projects beats juggling five shallow prototypes."}
+{"id": "CE113", "lang": "en", "domain": "general_reasoning", "text": "Caffeine masks drowsiness by blocking fatigue signals rather than replenishing actual physiological energy reserves."}
+{"id": "CE114", "lang": "en", "domain": "general_reasoning", "text": "Consistent year-and-event photo folders make retrieving specific memories effortless years after the trip."}
+{"id": "CE115", "lang": "en", "domain": "general_reasoning", "text": "In technical interviews, walking through how you isolated a root cause carries more weight than reciting polished buzzwords."}
+{"id": "CE116", "lang": "en", "domain": "general_reasoning", "text": "Important source code and documents belong in at least two separate locations before hardware failures strike."}
+{"id": "CE117", "lang": "en", "domain": "general_reasoning", "text": "Layering thin garments traps insulating air pockets far more effectively than wearing a single bulky coat."}
+{"id": "CE118", "lang": "en", "domain": "general_reasoning", "text": "Removing decorative chart clutter while clearly labeling axes prevents readers from misinterpreting comparisons."}
+{"id": "CE119", "lang": "en", "domain": "general_reasoning", "text": "Scaling directly to production workloads without a minimal smoke test makes diagnosing failures unnecessarily painful."}
+{"id": "CE120", "lang": "en", "domain": "general_reasoning", "text": "Natural translation preserves tone, context, and reader expectation rather than swapping words one for one."}
+{"id": "CE121", "lang": "en", "domain": "general_reasoning", "text": "Even brief scratch notes benefit from dates and rationale so future you understands why a choice was made."}
+{"id": "CE122", "lang": "en", "domain": "general_reasoning", "text": "Before transferring folders to a new machine, check for stray secret keys, tokens, and bloated cache directories."}
+{"id": "CE123", "lang": "en", "domain": "general_reasoning", "text": "Systematic error analysis groups failures by root cause and eliminates the largest source of loss first."}
+{"id": "CE124", "lang": "en", "domain": "general_reasoning", "text": "Washing and sun-drying bedding between seasons refreshes sleeping comfort without harsh chemical additives."}
+{"id": "CE125", "lang": "en", "domain": "general_reasoning", "text": "Reading research papers critically means checking whether headline claims genuinely match the reported tables."}
+{"id": "CE126", "lang": "en", "domain": "general_reasoning", "text": "Strong technical questions include constraints, expected behavior, and what you already tried to reproduce the issue."}
+{"id": "CE127", "lang": "en", "domain": "general_reasoning", "text": "Effective time management prioritizes uninterrupted focus blocks over packing every minute with minor chores."}
+{"id": "CE128", "lang": "en", "domain": "general_reasoning", "text": "A small automation script removes repetitive manual mistakes and frees attention for higher-leverage judgment."}

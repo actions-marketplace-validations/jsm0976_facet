@@ -1,0 +1,128 @@
+{"id": "CK001", "lang": "ko", "domain": "legal_policy", "text": "공공기관은 개인정보를 수집할 때 목적과 보유 기간을 사전에 명확히 고지하고 정보주체의 동의를 얻어야 한다."}
+{"id": "CK002", "lang": "ko", "domain": "legal_policy", "text": "전자상거래 사업자는 소비자의 청약 철회 요청을 수령한 뒤 영업일 기준 지정 기한 내에 대금을 반환할 의무를 진다."}
+{"id": "CK003", "lang": "ko", "domain": "legal_policy", "text": "표준 근로계약서에는 임금의 구성 항목, 계산 방법, 지급 시기, 소정근로시간 및 유급휴일 규정이 포함되어야 한다."}
+{"id": "CK004", "lang": "ko", "domain": "legal_policy", "text": "저작권법상 공표된 저작물은 보도, 비평, 교육, 연구 목적의 정당한 범위에서 관행에 합치되게 인용할 수 있다."}
+{"id": "CK005", "lang": "ko", "domain": "legal_policy", "text": "계약 당사자 일방이 중대한 의무를 이행하지 않아 상대방이 상당 기간을 정해 최고했음에도 이행하지 않으면 해지할 수 있다."}
+{"id": "CK006", "lang": "ko", "domain": "legal_policy", "text": "정보통신서비스 제공자는 접근 권한 관리, 전송 구간 암호화, 접속 기록 위변조 방지 등 기술적 보호조치를 적용해야 한다."}
+{"id": "CK007", "lang": "ko", "domain": "legal_policy", "text": "제조물 책임 규정에 따르면 설계상 결함 또는 표시상 결함으로 인해 손해가 발생한 경우 제조업자는 배상 책임을 부담한다."}
+{"id": "CK008", "lang": "ko", "domain": "legal_policy", "text": "행정 절차에서 불이익 처분을 할 때에는 원칙적으로 사전 통지를 거쳐 당사자에게 의견 제출 기회를 부여해야 한다."}
+{"id": "CK009", "lang": "ko", "domain": "legal_policy", "text": "비밀유지 협약의 적용 범위에서 이미 공개된 정보나 독자적으로 개발한 기술 자료는 통상 예외 항목으로 규정한다."}
+{"id": "CK010", "lang": "ko", "domain": "legal_policy", "text": "공정거래 관련 기준은 시장 지배적 지위를 남용해 경쟁 사업자의 활동을 부당하게 방해하는 행위를 엄격히 금지한다."}
+{"id": "CK011", "lang": "ko", "domain": "legal_policy", "text": "보험 약관의 해석이 명백하지 않은 경우에는 다의적으로 해석될 수 있으므로 원칙적으로 계약자에게 유리하게 해석한다."}
+{"id": "CK012", "lang": "ko", "domain": "legal_policy", "text": "연구윤리 지침은 데이터 조작, 변조, 표절을 중대한 부정행위로 분류하며 원자료 보존과 재현 가능성 확보를 요구한다."}
+{"id": "CK013", "lang": "ko", "domain": "legal_policy", "text": "건축물 안전 점검 결과 중대한 결함이 확인되면 관리 주체는 보수·보강 계획을 수립하고 사용 제한 여부를 검토한다."}
+{"id": "CK014", "lang": "ko", "domain": "legal_policy", "text": "임대차 계약 종료 시 임차인은 원상회복 의무를 부담하나 통상적인 사용으로 인한 자연 마모는 제외하는 것이 일반적이다."}
+{"id": "CK015", "lang": "ko", "domain": "legal_policy", "text": "금융소비자 보호 원칙은 상품의 핵심 위험과 수수료 구조를 이해하기 쉽게 설명하고 적합성 평가를 선행하도록 규정한다."}
+{"id": "CK016", "lang": "ko", "domain": "legal_policy", "text": "공공데이터 개방 정책은 비식별 처리와 저작권 확인이 끝난 데이터를 기계 판독 가능한 형식으로 제공하도록 권장한다."}
+{"id": "CK017", "lang": "ko", "domain": "legal_policy", "text": "의료기관은 진료기록 열람 및 사본 발급 요청 시 본인 확인 절차와 위임장 구비 여부를 점검한 뒤 기록을 교부한다."}
+{"id": "CK018", "lang": "ko", "domain": "legal_policy", "text": "지식재산권 라이선스 계약에서는 지역 범위, 독점 여부, 재라이선스 허용 조건 및 로열티 정산 주기를 명시해야 한다."}
+{"id": "CK019", "lang": "ko", "domain": "legal_policy", "text": "환경영향평가는 대규모 개발 사업이 대기, 수질, 생태계에 미치는 장기적 변화를 예측하고 저감 방안을 마련하는 절차다."}
+{"id": "CK020", "lang": "ko", "domain": "legal_policy", "text": "개인정보 처리방침에는 위탁 업무 내용, 수탁자 명칭, 보호조치 관리·감독 방안 및 담당 부서 연락처를 기재한다."}
+{"id": "CK021", "lang": "ko", "domain": "legal_policy", "text": "소프트웨어 공급 계약의 검수 절차는 기능 명세 충족 여부, 결함 등급 분류, 보완 기간 및 승인 조건을 단계별로 정의한다."}
+{"id": "CK022", "lang": "ko", "domain": "legal_policy", "text": "공정 경쟁을 위한 입찰 규정은 담합 행위와 허위 서류 제출을 결격 사유로 삼고 낙찰 취소 및 제재 조치를 부과한다."}
+{"id": "CK023", "lang": "ko", "domain": "legal_policy", "text": "클라우드 서비스 수준 협약은 가용성 목표치, 계획된 점검 시간 제외 기준, 장애 대응 시간 및 보상 크레딧 산식을 포함한다."}
+{"id": "CK024", "lang": "ko", "domain": "legal_policy", "text": "노동 안전 규정상 유해·위험 작업에 투입되는 인력은 사전 안전교육을 이수하고 적합한 보호구를 착용해야 한다."}
+{"id": "CK025", "lang": "ko", "domain": "legal_policy", "text": "소비자 분쟁 조정 제도는 소송에 앞서 중립적 위원회가 사실관계를 검토하고 합리적인 합의안을 권고하는 절차다."}
+{"id": "CK026", "lang": "ko", "domain": "legal_policy", "text": "외국환 거래 신고 대상에 해당하는 자본 거래는 사전 신고 또는 사후 보고 기한을 준수해야 행정 제재를 피할 수 있다."}
+{"id": "CK027", "lang": "ko", "domain": "legal_policy", "text": "전자문서법은 일정 요건을 갖춘 전자문서에 대해 서면과 동일한 법적 효력을 인정하고 원본 보관 기준을 제시한다."}
+{"id": "CK028", "lang": "ko", "domain": "legal_policy", "text": "AI 시스템 거버넌스 지침은 학습 데이터 출처 기록, 편향 점검, 인간의 감독 가능성 및 오류 대응 체계를 핵심으로 삼는다."}
+{"id": "CK029", "lang": "ko", "domain": "legal_policy", "text": "프랜차이즈 가맹본부는 계약 체결 전에 예상 매출 산정 근거와 인근 가맹점 현황이 담긴 정보공개서를 제공해야 한다."}
+{"id": "CK030", "lang": "ko", "domain": "legal_policy", "text": "개인 위치정보를 수집하는 서비스는 이용자의 일시 중지 권리와 파기 요청 절차를 앱 설정 화면에서 쉽게 찾을 수 있게 제공한다."}
+{"id": "CK031", "lang": "ko", "domain": "legal_policy", "text": "비영리 법인의 예산 결산 보고는 수입·지출 내역의 투명성을 확보하고 감사 의견을 첨부해 총회 승인을 받아야 한다."}
+{"id": "CK032", "lang": "ko", "domain": "legal_policy", "text": "약관 규제 기준에 따라 고객에게 부당하게 불리하거나 예측하기 어려운 면책 조항은 무효로 판단될 수 있다."}
+{"id": "CK033", "lang": "ko", "domain": "tech_systems", "text": "운영체제의 가상 메모리는 페이지 테이블과 TLB를 활용해 논리 주소를 물리 프레임으로 빠르게 변환한다."}
+{"id": "CK034", "lang": "ko", "domain": "tech_systems", "text": "가중치 양자화는 부동소수점 텐서를 정수 격자에 사상해 메모리 대역폭 병목을 줄이는 핵심 추론 최적화 기법이다."}
+{"id": "CK035", "lang": "ko", "domain": "tech_systems", "text": "TCP 혼잡 제어는 느린 시작, 혼잡 회피, 빠른 재전송 단계를 거치며 네트워크 패킷 손실에 동적으로 적응한다."}
+{"id": "CK036", "lang": "ko", "domain": "tech_systems", "text": "데이터베이스의 B+트리는 모든 실제 레코드 포인터를 리프 노드에 저장해 범위 질의와 순차 스캔 성능을 높인다."}
+{"id": "CK037", "lang": "ko", "domain": "tech_systems", "text": "KV 캐시는 자기회귀 디코딩 중 이전 토큰의 키와 값 벡터를 재사용해 계산량을 선형 수준으로 절감한다."}
+{"id": "CK038", "lang": "ko", "domain": "tech_systems", "text": "분산 시스템의 합의 알고리즘은 일부 노드에 장애가 발생해도 로그 일관성과 안전성을 보장하도록 설계된다."}
+{"id": "CK039", "lang": "ko", "domain": "tech_systems", "text": "CPU 캐시 일관성 프로토콜은 멀티코어 환경에서 공유 메모리 블록의 수정 상태를 무효화하거나 갱신해 동기화한다."}
+{"id": "CK040", "lang": "ko", "domain": "tech_systems", "text": "트랜스포머의 멀티헤드 어텐션은 입력 시퀀스를 여러 부분공간에 투영해 문맥 의존성을 병렬로 포착한다."}
+{"id": "CK041", "lang": "ko", "domain": "tech_systems", "text": "REST API 설계에서는 리소스를 명사형 URI로 표현하고 HTTP 메서드와 상태 코드로 행위와 결과를 일관되게 전달한다."}
+{"id": "CK042", "lang": "ko", "domain": "tech_systems", "text": "가비지 컬렉터는 도달 가능성 분석으로 더 이상 참조되지 않는 힙 객체를 회수해 메모리 누수 위험을 낮춘다."}
+{"id": "CK043", "lang": "ko", "domain": "tech_systems", "text": "NF4 양자화 포맷은 정규분포를 따르는 신경망 가중치 특성에 맞춰 비균일 분위수 격자를 배치해 오차를 줄인다."}
+{"id": "CK044", "lang": "ko", "domain": "tech_systems", "text": "인덱스 설계 시 카디널리티가 높은 컬럼을 복합 인덱스 선두에 배치하면 선택도를 높여 불필요한 스캔을 줄일 수 있다."}
+{"id": "CK045", "lang": "ko", "domain": "tech_systems", "text": "컴파일러 최적화 단계에서는 상수 폴딩, 죽은 코드 제거, 루프 불변 코드 이동 같은 변환으로 실행 속도를 개선한다."}
+{"id": "CK046", "lang": "ko", "domain": "tech_systems", "text": "비동기 이벤트 루프는 논블로킹 I/O 다중화를 통해 적은 수의 스레드로 수많은 동시 네트워크 연결을 처리한다."}
+{"id": "CK047", "lang": "ko", "domain": "tech_systems", "text": "해시 테이블에서 충돌이 늘어나면 로드 팩터 임계치를 기준으로 버킷 배열을 리사이징해 평균 조회 시간을 유지한다."}
+{"id": "CK048", "lang": "ko", "domain": "tech_systems", "text": "벡터 검색 인덱스는 HNSW 그래프 탐색을 사용해 고차원 임베딩 공간에서 근사 최근접 이웃을 빠르게 찾는다."}
+{"id": "CK049", "lang": "ko", "domain": "tech_systems", "text": "TLS 핸드셰이크는 공개키 인증서 검증과 키 교환을 수행해 대칭키 세션 암호화 채널을 안전하게 수립한다."}
+{"id": "CK050", "lang": "ko", "domain": "tech_systems", "text": "도커 컨테이너는 리눅스 네임스페이스와 cgroups를 조합해 파일시스템, 네트워크, 자원 사용량을 프로세스 단위로 격리한다."}
+{"id": "CK051", "lang": "ko", "domain": "tech_systems", "text": "모델 증류는 대형 교사 모델의 소프트 로짓 분포를 소형 학생 모델이 모방하도록 학습해 경량 배포 효율을 높인다."}
+{"id": "CK052", "lang": "ko", "domain": "tech_systems", "text": "교착 상태는 상호 배제, 점유 대기, 비선점, 환형 대기 네 조건이 동시에 성립할 때 발생한다."}
+{"id": "CK053", "lang": "ko", "domain": "tech_systems", "text": "정규화된 관계형 스키마는 삽입·갱신·삭제 이상을 방지하지만 읽기 집약 구간에서는 반정규화를 검토할 수 있다."}
+{"id": "CK054", "lang": "ko", "domain": "tech_systems", "text": "CI 파이프라인은 코드 푸시마다 정적 분석, 단위 테스트, 패키징 검증을 자동 실행해 회귀 오류를 조기에 차단한다."}
+{"id": "CK055", "lang": "ko", "domain": "tech_systems", "text": "로그 구조 병합 트리는 쓰기 작업을 메모리에 버퍼링한 뒤 순차적으로 디스크에 병합해 고쓰기 워크로드에 유리하다."}
+{"id": "CK056", "lang": "ko", "domain": "tech_systems", "text": "BPE 토크나이저는 빈도가 높은 인접 문자 쌍을 반복 병합해 어휘 크기를 고정하면서도 희귀 단어를 하위 토큰으로 분해한다."}
+{"id": "CK057", "lang": "ko", "domain": "tech_systems", "text": "레이어 정규화는 각 토큰의 은닉 벡터 평균과 분산을 독립적으로 조정해 깊은 신경망의 학습 안정성을 유지한다."}
+{"id": "CK058", "lang": "ko", "domain": "tech_systems", "text": "DNS 캐싱 계층은 TTL 설정에 따라 질의 지연을 줄이지만 IP 변경 전파가 늦어질 수 있는 트레이드오프가 있다."}
+{"id": "CK059", "lang": "ko", "domain": "tech_systems", "text": "GIL이 존재하는 파이썬 인터프리터에서는 CPU 바운드 병렬화를 위해 멀티프로세싱이나 네이티브 확장을 활용한다."}
+{"id": "CK060", "lang": "ko", "domain": "tech_systems", "text": "프로파일링 없이 감에 의존해 최적화하면 실제 병목이 아닌 코드를 복잡하게 만들어 유지보수 비용만 증가시킨다."}
+{"id": "CK061", "lang": "ko", "domain": "tech_systems", "text": "그래프 최단 경로 탐색에서 음수 가중치 간선이 없으면 다익스트라 알고리즘과 우선순위 큐 조합이 효율적이다."}
+{"id": "CK062", "lang": "ko", "domain": "tech_systems", "text": "트레이싱 기반 관측 가능성은 분산 서비스 간 요청 흐름을 스팬 단위로 연결해 지연 원인을 빠르게 좁혀 준다."}
+{"id": "CK063", "lang": "ko", "domain": "tech_systems", "text": "활성화 이상치 채널은 가중치 양자화보다 저비트 변환 시 훨씬 큰 정보 손실을 일으켜 혼합 정밀도 설계가 요구된다."}
+{"id": "CK064", "lang": "ko", "domain": "tech_systems", "text": "idempotent API 설계는 네트워크 재시도 시 동일 요청이 여러 번 도달해도 시스템 상태가 중복 변경되지 않게 보장한다."}
+{"id": "CK065", "lang": "ko", "domain": "finance_data", "text": "호가창의 매수·매도 잔량 불균형은 단기 체결 압력을 가늠하는 보조 지표로 자주 활용되지만 단독 신호로는 한계가 있다."}
+{"id": "CK066", "lang": "ko", "domain": "finance_data", "text": "거래량 프로파일은 특정 가격대에서 체결이 집중된 구간을 시각화해 지지와 저항 영역을 객관적으로 식별한다."}
+{"id": "CK067", "lang": "ko", "domain": "finance_data", "text": "리스크 관리 엔진은 모델 판단과 분리된 독립 계층에 배치해야 예기치 못한 추론 오류로 인한 과대 주문을 막을 수 있다."}
+{"id": "CK068", "lang": "ko", "domain": "finance_data", "text": "백테스트에서는 미래 시점 데이터가 현재 판단에 섞이는 룩어헤드 바이어스를 차단하는 것이 신뢰성 확보의 출발점이다."}
+{"id": "CK069", "lang": "ko", "domain": "finance_data", "text": "샤프 비율은 무위험 수익률을 초과한 평균 수익을 수익률 변동성으로 나누어 위험 대비 성과를 비교하는 지표다."}
+{"id": "CK070", "lang": "ko", "domain": "finance_data", "text": "슬리피지는 주문 제출 시점의 예상 체결가와 실제 체결가 사이의 차이로, 유동성이 낮은 종목일수록 크게 벌어진다."}
+{"id": "CK071", "lang": "ko", "domain": "finance_data", "text": "분산 투자는 상관계수가 낮은 자산들을 조합해 포트폴리오의 비체계적 위험을 줄이는 기본적인 자산 배분 원리다."}
+{"id": "CK072", "lang": "ko", "domain": "finance_data", "text": "손익비와 승률은 함께 해석해야 하며, 승률이 낮아도 평균 이익이 평균 손실보다 충분히 크면 기대값은 양수가 된다."}
+{"id": "CK073", "lang": "ko", "domain": "finance_data", "text": "시장가 주문은 즉시 체결을 보장하지만 호가 공백 구간에서 불리한 가격에 체결될 위험이 지정가 주문보다 높다."}
+{"id": "CK074", "lang": "ko", "domain": "finance_data", "text": "최대 낙폭은 고점 대비 저점까지의 최대 하락 비율을 나타내며 전략의 심리적·자본적 감내 한계를 점검할 때 쓰인다."}
+{"id": "CK075", "lang": "ko", "domain": "finance_data", "text": "회계에서 영업현금흐름이 순이익보다 지속적으로 낮다면 매출채권 증가나 재고 누적 여부를 면밀히 확인해야 한다."}
+{"id": "CK076", "lang": "ko", "domain": "finance_data", "text": "주가수익비율은 동일 업종 평균과 성장률 전망을 함께 비교해야 저평가 여부를 왜곡 없이 판단할 수 있다."}
+{"id": "CK077", "lang": "ko", "domain": "finance_data", "text": "금리 상승 국면에서는 미래 현금흐름의 할인율이 높아져 듀레이션이 긴 자산의 가격 민감도가 커진다."}
+{"id": "CK078", "lang": "ko", "domain": "finance_data", "text": "체결 강도는 매수 체결량과 매도 체결량의 비율을 나타내며 장중 모멘텀의 방향성을 보조적으로 점검하는 데 쓰인다."}
+{"id": "CK079", "lang": "ko", "domain": "finance_data", "text": "외국인과 기관의 연속 순매수 흐름은 수급 개선 신호로 해석되지만 프로그램 매매 여부를 구분해 살펴보는 것이 좋다."}
+{"id": "CK080", "lang": "ko", "domain": "finance_data", "text": "거래 비용과 세금을 반영하지 않은 단기 매매 백테스트는 실제 운용 성과를 과대평가할 가능성이 매우 높다."}
+{"id": "CK081", "lang": "ko", "domain": "finance_data", "text": "포지션 사이징은 계좌 총자산 대비 1회 거래에서 허용할 최대 손실 비율을 기준으로 수량을 역산해 결정한다."}
+{"id": "CK082", "lang": "ko", "domain": "finance_data", "text": "공시 자료를 해석할 때는 정정 공시 여부와 주석의 우발부채 항목을 놓치지 않고 교차 검증해야 한다."}
+{"id": "CK083", "lang": "ko", "domain": "finance_data", "text": "변동성이 급확대되는 이벤트 직후에는 스프레드가 넓어지므로 주문 진입 전 체결 가능성과 손절 기준을 재점검한다."}
+{"id": "CK084", "lang": "ko", "domain": "finance_data", "text": "재무제표의 부채비율과 유동비율은 기업의 단기 지급 능력과 장기 재무 건전성을 함께 보여주는 핵심 안정성 지표다."}
+{"id": "CK085", "lang": "ko", "domain": "finance_data", "text": "환율 변동은 수출 중심 기업의 원화 환산 매출과 영업이익률에 직접적인 영향을 미치는 주요 거시 변수다."}
+{"id": "CK086", "lang": "ko", "domain": "finance_data", "text": "시뮬레이션 환경에서는 거래 지연시간과 부분 체결 가능성을 가정해야 실거래 전환 시 괴리를 줄일 수 있다."}
+{"id": "CK087", "lang": "ko", "domain": "finance_data", "text": "자산 가격의 급락 구간에서는 평소 낮았던 자산 간 상관계수가 급격히 상승해 분산 효과가 약화될 수 있다."}
+{"id": "CK088", "lang": "ko", "domain": "finance_data", "text": "이벤트 드리븐 전략은 평소 무의미한 잡음 구간에서 매매를 억제하고 유의미한 공시·수급 변화에만 대응해 비용을 아낀다."}
+{"id": "CK089", "lang": "ko", "domain": "finance_data", "text": "기업의 잉여현금흐름은 영업으로 벌어들인 현금에서 설비투자 지출을 차감해 배당과 재투자 여력을 평가하는 지표다."}
+{"id": "CK090", "lang": "ko", "domain": "finance_data", "text": "종목 스크리닝 단계에서는 시가총액, 평균 거래대금, 거래정지 여부 등 기본 유동성 필터를 우선 적용한다."}
+{"id": "CK091", "lang": "ko", "domain": "finance_data", "text": "시장 체제가 추세장에서 횡보장으로 바뀔 때는 추세 추종 전략의 잦은 손절을 막기 위한 레짐 필터가 도움이 된다."}
+{"id": "CK092", "lang": "ko", "domain": "finance_data", "text": "리밸런싱 주기가 너무 짧으면 거래 비용이 누적되고 너무 길면 목표 위험 비중에서 크게 벗어나는 단점이 있다."}
+{"id": "CK093", "lang": "ko", "domain": "finance_data", "text": "신용 스프레드 확대는 시장 참여자들이 기업의 부도 위험과 유동성 경색 가능성을 높게 평가하고 있음을 시사한다."}
+{"id": "CK094", "lang": "ko", "domain": "finance_data", "text": "모든 투자 자동화 시스템에는 일일 최대 손실 한도와 비상 정지 스위치(킬스위치)를 하드코딩으로 두어야 한다."}
+{"id": "CK095", "lang": "ko", "domain": "finance_data", "text": "재현 가능한 실험을 위해 수집한 원시 데이터에는 수신 시각과 기준 시점을 함께 저장해 시점 정합성을 유지한다."}
+{"id": "CK096", "lang": "ko", "domain": "finance_data", "text": "수익 보장이나 확정적 예측 표현은 금융 규범상 부적절하며 확률적 근거와 위험 요인을 균형 있게 제시해야 한다."}
+{"id": "CK097", "lang": "ko", "domain": "general_reasoning", "text": "아침 햇살이 도서관 창문을 비추자 학생들이 조용히 노트를 펼치고 각자의 공부를 시작했다."}
+{"id": "CK098", "lang": "ko", "domain": "general_reasoning", "text": "겨울철 실내 적정 습도를 유지하면 호흡기 건조를 예방하고 숙면의 질을 높이는 데 도움이 된다."}
+{"id": "CK099", "lang": "ko", "domain": "general_reasoning", "text": "새로운 기술을 익힐 때는 이론을 오래 읽기보다 작은 동작 예제를 직접 구현해 보는 편이 훨씬 빠르다."}
+{"id": "CK100", "lang": "ko", "domain": "general_reasoning", "text": "장기 프로젝트는 막연한 목표를 세우기보다 주 단위로 검증 가능한 산출물을 쪼개어 관리하는 것이 효과적이다."}
+{"id": "CK101", "lang": "ko", "domain": "general_reasoning", "text": "좋은 기술 문서는 모든 구현 세부를 나열하기보다 문제 정의, 핵심 설계 선택, 한계점을 간결하게 드러낸다."}
+{"id": "CK102", "lang": "ko", "domain": "general_reasoning", "text": "산책이나 가벼운 유산소 운동은 책상 앞에 오래 앉아 흐려진 집중력을 회복하는 데 생각보다 큰 효과가 있다."}
+{"id": "CK103", "lang": "ko", "domain": "general_reasoning", "text": "회의록을 작성할 때는 논의 흐름을 길게 적기보다 결정 사항, 담당자, 마감 기한 세 가지를 최상단에 정리한다."}
+{"id": "CK104", "lang": "ko", "domain": "general_reasoning", "text": "기상 예보의 강수 확률은 비가 오는 시간 길이가 아니라 해당 지역에 비가 내릴 가능성을 수치로 나타낸 것이다."}
+{"id": "CK105", "lang": "ko", "domain": "general_reasoning", "text": "식재료를 냉장 보관할 때는 수분이 날아가지 않도록 밀폐 용기에 나누어 담으면 신선도를 오래 유지할 수 있다."}
+{"id": "CK106", "lang": "ko", "domain": "general_reasoning", "text": "독서 노트를 남길 때는 책 문장을 그대로 옮겨 적기보다 내 언어로 요약하고 의문점을 한 줄 덧붙이는 것이 좋다."}
+{"id": "CK107", "lang": "ko", "domain": "general_reasoning", "text": "팀 협업에서 가장 큰 지연은 코드 작성보다 요구사항의 해석 차이를 늦게 발견하는 데서 자주 발생한다."}
+{"id": "CK108", "lang": "ko", "domain": "general_reasoning", "text": "대중교통 노선이 혼잡한 시간대에는 환승 횟수가 한 번 더 늘더라도 정시성이 높은 지하철을 택하는 편이 유리하다."}
+{"id": "CK109", "lang": "ko", "domain": "general_reasoning", "text": "실험 결과를 비교할 때는 평균값만 보지 않고 최악의 사례와 분포의 꼬리를 함께 확인해야 숨은 결함을 잡는다."}
+{"id": "CK110", "lang": "ko", "domain": "general_reasoning", "text": "충분한 수면은 낮 동안 학습한 단기 기억을 장기 기억으로 전환하고 문제 해결 유연성을 회복시켜 준다."}
+{"id": "CK111", "lang": "ko", "domain": "general_reasoning", "text": "복잡한 문제는 입력, 처리, 출력 경계를 종이에 그려 보는 것만으로도 불필요한 의존성이 빠르게 드러난다."}
+{"id": "CK112", "lang": "ko", "domain": "general_reasoning", "text": "겨울 방학에는 여러 가지를 동시에 시작하기보다 포트폴리오의 중심이 될 한두 개 과제에 깊이를 싣는 편이 낫다."}
+{"id": "CK113", "lang": "ko", "domain": "general_reasoning", "text": "커피에 들어 있는 카페인은 피로를 없애는 것이 아니라 졸음 신호를 잠시 차단하는 방식으로 각성 효과를 낸다."}
+{"id": "CK114", "lang": "ko", "domain": "general_reasoning", "text": "사진을 정리할 때 연도·사건별 폴더 규칙을 한 번 정해 두면 몇 년이 지나도 원하는 장면을 쉽게 찾을 수 있다."}
+{"id": "CK115", "lang": "ko", "domain": "general_reasoning", "text": "면접이나 발표에서는 완성된 결과보다 막혔던 문제의 원인을 어떻게 좁혀 갔는지가 훨씬 설득력 있게 들린다."}
+{"id": "CK116", "lang": "ko", "domain": "general_reasoning", "text": "정기적인 백업은 사고가 난 뒤에는 불가능하므로 중요한 문서와 원본 코드는 최소 두 곳에 분리 보관해야 한다."}
+{"id": "CK117", "lang": "ko", "domain": "general_reasoning", "text": "날씨가 급격히 추워지는 날에는 얇은 옷을 여러 겹 겹쳐 입어 공기층을 형성하는 것이 보온에 더 효율적이다."}
+{"id": "CK118", "lang": "ko", "domain": "general_reasoning", "text": "데이터를 시각화할 때는 장식 요소를 덜어내고 비교하려는 축과 기준선을 명확하게 표시해야 오해가 줄어든다."}
+{"id": "CK119", "lang": "ko", "domain": "general_reasoning", "text": "초보자가 저지르기 쉬운 실수는 검증 환경 없이 바로 실서비스 규모로 시스템을 키우려다 원인을 놓치는 것이다."}
+{"id": "CK120", "lang": "ko", "domain": "general_reasoning", "text": "자연스러운 번역은 단어를 1대1로 치환하는 대신 문맥의 어조와 독자가 기대하는 표현 습관을 살려야 한다."}
+{"id": "CK121", "lang": "ko", "domain": "general_reasoning", "text": "가벼운 메모라도 작성 날짜와 맥락을 남겨 두면 몇 주 뒤 다시 열어 봤을 때 결정 이유를 쉽게 복원할 수 있다."}
+{"id": "CK122", "lang": "ko", "domain": "general_reasoning", "text": "새로운 환경으로 작업 폴더를 옮길 때는 비밀키와 임시 캐시 파일이 함께 공유되지 않도록 미리 점검한다."}
+{"id": "CK123", "lang": "ko", "domain": "general_reasoning", "text": "체계적인 오류 분석은 실패 사례를 무작정 늘리는 대신 유형별로 묶어 가장 큰 손실 원인부터 제거하는 과정이다."}
+{"id": "CK124", "lang": "ko", "domain": "general_reasoning", "text": "계절이 바뀔 때 침구를 세탁하고 햇볕에 말리면 쾌적한 수면 환경을 유지하는 데 큰 도움이 된다."}
+{"id": "CK125", "lang": "ko", "domain": "general_reasoning", "text": "논문이나 블로그 글을 읽을 때는 저자의 주장과 실제 실험 테이블의 수치가 서로 일치하는지 비판적으로 확인한다."}
+{"id": "CK126", "lang": "ko", "domain": "general_reasoning", "text": "좋은 질문은 상대방이 추상적 답변을 하지 않도록 조건, 제약, 현재 시도한 방법을 구체적으로 포함한다."}
+{"id": "CK127", "lang": "ko", "domain": "general_reasoning", "text": "시간 관리에서 중요한 것은 하루를 빡빡하게 채우는 일이 아니라 핵심 작업에 방해받지 않는 긴 블록을 확보하는 일이다."}
+{"id": "CK128", "lang": "ko", "domain": "general_reasoning", "text": "작은 자동화 스크립트 하나를 만들어 두면 반복 작업에서 생기는 실수를 줄이고 핵심 판단에 시간을 아낄 수 있다."}

@@ -54,7 +54,26 @@ Artifacts produced in `runs/`:
 
 ## 5. Planned `v0.3.0` Ablation: Korean vs. English Calibration
 
-Once `v0.2.0` baseline traces are committed:
-- Compare `AWQ` / `GPTQ` calibrated on **English C4/Pile** vs **Korean legal/news/wiki** (`128` samples each).
-- Measure whether Korean-calibrated 4-bit recovers `citation`, `grammar`, and `refusal` axes with lower KL spikes.
+Matched zero-leakage calibration sets are already prepared in `examples/` (reproducible via `python scripts/build_calibration_sets.py`):
+
+| File | Language | Samples | Domain Balance |
+| --- | --- | ---: | --- |
+| `examples/calib_ko_128.jsonl` | Korean | 128 | `legal_policy` 32 · `tech_systems` 32 · `finance_data` 32 · `general_reasoning` 32 |
+| `examples/calib_en_128.jsonl` | English | 128 | `legal_policy` 32 · `tech_systems` 32 · `finance_data` 32 · `general_reasoning` 32 |
+
+- Zero exact or substring leakage against `examples/ko_diagnostic_v1.jsonl` (enforced by both the generator and `tests/test_facet.py`).
+- Feed each set into `AWQ` / `GPTQ` calibration and measure whether Korean-calibrated 4-bit weights recover `citation`, `grammar`, and `refusal` axes with lower KL spikes.
 - Promote real `runs/*_fp16_vs_nf4.html` into `jsm0976.github.io/demos/facet-xray.html` and add `facet` to the main portfolio cards.
+
+## 6. PyPI Release Setup (`facet-llm`)
+
+`.github/workflows/publish.yml` is ready for secret-free OIDC Trusted Publishing on GitHub `release: published`.
+
+One-time setup on [pypi.org/manage/account/publishing](https://pypi.org/manage/account/publishing/):
+- **PyPI Project Name:** `facet-llm`
+- **Owner:** `jsm0976`
+- **Repository name:** `facet`
+- **Workflow name:** `publish.yml`
+- **Environment name:** `pypi`
+
+Once registered, publishing the `v0.2.0` GitHub Release (after real RTX 4070 SUPER results land) automatically builds, checks, and publishes `facet-llm` to PyPI.

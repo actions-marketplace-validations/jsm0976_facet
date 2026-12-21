@@ -72,6 +72,26 @@ class ScoringAndSuiteTests(unittest.TestCase):
         self.assertTrue(report["valid"], report["errors"])
         self.assertEqual(report["total"], 12)
 
+    def test_calibration_sets_balanced_and_no_leakage(self) -> None:
+        eval_rows = load_prompts(ROOT / "examples" / "ko_diagnostic_v1.jsonl")
+        eval_norm = ["".join(r["prompt"].split()).lower() for r in eval_rows]
+        for fname, lang in (("calib_ko_128.jsonl", "ko"), ("calib_en_128.jsonl", "en")):
+            rows = load_prompts(ROOT / "examples" / fname)
+            self.assertEqual(len(rows), 128)
+            self.assertEqual(len({r["id"] for r in rows}), 128)
+            self.assertEqual(len({r["text"] for r in rows}), 128)
+            counts: dict[str, int] = {}
+            for r in rows:
+                self.assertEqual(r["lang"], lang)
+                counts[r["domain"]] = counts.get(r["domain"], 0) + 1
+                nt = "".join(r["text"].split()).lower()
+                for ep in eval_norm:
+                    self.assertNotIn(nt, ep)
+            self.assertEqual(
+                counts,
+                {"legal_policy": 32, "tech_systems": 32, "finance_data": 32, "general_reasoning": 32},
+            )
+
     def test_score_output_all_axes(self) -> None:
         self.assertTrue(score_output("arithmetic", "합계는 8,000원입니다.", "8,000원", meta={"numeric_answer": 8000}))
         self.assertFalse(score_output("arithmetic", "합계는 7,000원입니다.", "8,000원", meta={"numeric_answer": 8000}))

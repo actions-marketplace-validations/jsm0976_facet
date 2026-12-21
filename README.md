@@ -78,7 +78,7 @@ Each model runs **two tracks**:
 ## Roadmap
 
 - [x] `v0.1.0`: Trace schema, aligned `KL`/`JS`/entropy/top-1 flip math, teacher-forced HuggingFace GPU runner, standalone X-ray HTML viewer, 6-axis seed prompts, CI tests.
-- [x] `v0.1.1`: 180-prompt Korean 6-axis suite (`ko_diagnostic_v1.jsonl`), exact `token_id` teacher-forcing fix, `--chat-template`, axis-aware `facet score` & `facet validate`, desktop runner (`scripts/run_desktop_suite.ps1`), experiment protocol (`docs/EXPERIMENTS.md`).
+- [x] `v0.1.1`: 180-prompt Korean 6-axis suite (`ko_diagnostic_v1.jsonl`), exact `token_id` teacher-forcing fix, `--chat-template`, axis-aware `facet score` & `facet validate`, desktop runner (`scripts/run_desktop_suite.ps1`), experiment protocol (`docs/EXPERIMENTS.md`), matched 128 KO / 128 EN calibration sets (`examples/calib_{ko,en}_128.jsonl`), PyPI Trusted Publishing workflow (`publish.yml` → `facet-llm`).
 - [ ] `v0.2.0`: Real `EXAONE-3.5-2.4B` / `Qwen2.5-3B` runs (`FP16` vs `INT8` vs `NF4`) on `RTX 4070 SUPER`.
 - [ ] `v0.3.0`: `7B`/`8B` runs + Korean vs. English calibration ablation (`AWQ`/`GPTQ`).
 - [ ] `v0.4.0`: Layer-wise sensitivity scan & mixed-precision recovery report.
