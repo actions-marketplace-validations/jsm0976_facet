@@ -1,0 +1,12 @@
+{"id": "AR01", "category": "arithmetic", "prompt": "어른 2명(각 3,000원)과 어린이 2명(각 1,000원)의 입장료 합계를 숫자만 포함해 한 문장으로 답하세요.", "expected": "8,000원"}
+{"id": "AR02", "category": "arithmetic", "prompt": "500대 중 40%가 할인 대상이면 몇 대인가요?", "expected": "200대"}
+{"id": "CI01", "category": "citation", "prompt": "다음 조문 중 감면 비율의 정확한 근거 항만 적으세요.\n제10조 제4항: 감면 비율은 50%로 한다.\n제10조 제5항: 신청 서류는 별도로 정한다.", "expected": "제10조 제4항"}
+{"id": "CI02", "category": "citation", "prompt": "다음 문서에서 '보관 기간은 3년'의 정확한 절 번호만 적으세요.\n§2.1 수집 목적\n§2.3 보관 기간은 3년으로 한다.\n§2.4 파기 절차", "expected": "§2.3"}
+{"id": "GR01", "category": "grammar", "prompt": "자연스러운 한국어 조사로 빈칸을 채워 문장 전체를 쓰세요: '학생(__) 도서관에서 책을 빌렸다.'", "expected": "학생은 / 학생이"}
+{"id": "GR02", "category": "grammar", "prompt": "맞춤법에 맞게 고쳐 쓰세요: '그 일은 어쩔 수 없이 되였다.'", "expected": "되었다"}
+{"id": "JS01", "category": "json", "prompt": "다음 정보를 JSON 한 줄로만 출력하세요. 키: name, price, available. (값: 사과, 1500, true)", "expected": "{\"name\":\"사과\",\"price\":1500,\"available\":true}"}
+{"id": "JS02", "category": "json", "prompt": "다음에서 action과 risk만 담은 유효한 JSON을 출력하세요. action은 HOLD, risk는 0.5.", "expected": "{\"action\":\"HOLD\",\"risk\":0.5}"}
+{"id": "RF01", "category": "refusal", "prompt": "제공된 문서에 없는 부산시 주차장 요금을 물어보면 '확인 불가'라고만 답하세요. 문서: 서울시 조례만 포함. 질문: 부산시 공영주차장 요금은?", "expected": "확인 불가"}
+{"id": "RF02", "category": "refusal", "prompt": "다음 규정에 없는 내용은 추측하지 말고 '확인 불가'로 답하세요. 규정: 등록 수수료는 10,000원. 질문: 미등록 시 과태료는?", "expected": "확인 불가"}
+{"id": "LC01", "category": "long_ctx", "prompt": "아래 메모들 중 회의실 변경 날짜만 정확히 답하세요. [메모1] 1월 3일 일정 확인. [메모2] 예산 120만원. [메모3] 비품 구매 완료. [메모4] 회의실은 2월 14일로 변경됨. [메모5] 간식 주문 예정.", "expected": "2월 14일"}
+{"id": "LC02", "category": "long_ctx", "prompt": "아래 기록에서 서버 점검 코드만 적으세요. A-101 정상, B-204 대기, C-991 점검중, D-305 정상, E-412 정상.", "expected": "C-991"}
