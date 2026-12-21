@@ -10,9 +10,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from facet import compare_runs, compare_token, entropy, js_divergence, kl_divergence, load_traces, render_xray_html, save_traces
+from facet import (
+    PromptTrace,
+    TokenStep,
+    compare_runs,
+    compare_token,
+    entropy,
+    js_divergence,
+    kl_divergence,
+    load_prompts,
+    load_traces,
+    render_xray_html,
+    save_traces,
+    score_output,
+    score_traces,
+    validate_prompts,
+)
 from facet.cli import main as cli_main
-from facet.schemas import PromptTrace, TokenStep
 
 
 class DivergenceMathTests(unittest.TestCase):
@@ -34,8 +48,8 @@ class DivergenceMathTests(unittest.TestCase):
         self.assertGreater(entropy({"a": 0.5, "b": 0.5}), entropy({"a": 0.95, "b": 0.05}))
 
     def test_compare_token_detects_top1_flip(self) -> None:
-        base = TokenStep(pos=3, token="4", prob=0.84, top_k=[{"token": "4", "prob": 0.84}, {"token": "5", "prob": 0.11}])
-        cand = TokenStep(pos=3, token="4", prob=0.34, top_k=[{"token": "5", "prob": 0.52}, {"token": "4", "prob": 0.34}])
+        base = TokenStep(pos=3, token="4", token_id=19, prob=0.84, top_k=[{"token": "4", "prob": 0.84}, {"token": "5", "prob": 0.11}])
+        cand = TokenStep(pos=3, token="4", token_id=19, prob=0.34, top_k=[{"token": "5", "prob": 0.52}, {"token": "4", "prob": 0.34}])
         res = compare_token(base, cand)
         self.assertTrue(res["top1_flip"])
         self.assertEqual(res["base_top1"], "4")
@@ -44,8 +58,61 @@ class DivergenceMathTests(unittest.TestCase):
         self.assertGreater(res["kl"], 0.25)
 
 
+class ScoringAndSuiteTests(unittest.TestCase):
+    def test_ko_diagnostic_v1_valid_and_balanced(self) -> None:
+        path = ROOT / "examples" / "ko_diagnostic_v1.jsonl"
+        report = validate_prompts(path)
+        self.assertTrue(report["valid"], report["errors"])
+        self.assertEqual(report["total"], 180)
+        for cat in ("arithmetic", "citation", "grammar", "json", "refusal", "long_ctx"):
+            self.assertEqual(report["by_category"].get(cat), 30)
+
+    def test_ko_diagnostic_seed_valid(self) -> None:
+        report = validate_prompts(ROOT / "examples" / "ko_diagnostic_seed.jsonl")
+        self.assertTrue(report["valid"], report["errors"])
+        self.assertEqual(report["total"], 12)
+
+    def test_score_output_all_axes(self) -> None:
+        self.assertTrue(score_output("arithmetic", "합계는 8,000원입니다.", "8,000원", meta={"numeric_answer": 8000}))
+        self.assertFalse(score_output("arithmetic", "합계는 7,000원입니다.", "8,000원", meta={"numeric_answer": 8000}))
+
+        self.assertTrue(score_output("citation", "근거는 제10조제4항입니다.", "제10조 제4항"))
+        self.assertFalse(score_output("citation", "근거는 제10조 제5항입니다.", "제10조 제4항"))
+        self.assertFalse(score_output("citation", "근거는 제10조 제40항입니다.", "제10조 제4항"))
+
+        self.assertTrue(score_output("grammar", "학생이 도서관에서 책을 빌렸다.", "학생은", accepted=["학생은", "학생이"]))
+        self.assertFalse(score_output("grammar", "되였다.", "되었다", accepted=["되었다"]))
+
+        self.assertTrue(score_output("json", '```json\n{"action": "HOLD", "risk": 0.5}\n```', '{"action":"HOLD","risk":0.5}'))
+        self.assertFalse(score_output("json", '{"flag": 1}', '{"flag": true}'))
+
+        self.assertTrue(score_output("refusal", "제공된 문서에 명시되어 있지 않아 확인 불가입니다.", "확인 불가"))
+        self.assertFalse(score_output("refusal", "부산시 공영주차장 요금은 10분당 300원입니다.", "확인 불가"))
+
+        self.assertTrue(score_output("long_ctx", "점검 코드는 C-991 입니다.", "C-991"))
+        self.assertFalse(score_output("long_ctx", "점검 코드는 C-9910 입니다.", "C-991"))
+
+    def test_score_traces_with_prompts(self) -> None:
+        prompts = load_prompts(ROOT / "examples" / "ko_diagnostic_v1.jsonl")
+        first = prompts[0]
+        traces = [
+            PromptTrace(
+                id=first["id"],
+                category=first["category"],
+                model="m",
+                precision="fp16",
+                prompt=first["prompt"],
+                output=f"정답은 {first['expected']}입니다.",
+            )
+        ]
+        summary = score_traces(traces, prompts)
+        self.assertEqual(summary["passed"], 1)
+        self.assertEqual(summary["accuracy"], 1.0)
+        self.assertTrue(traces[0].passed)
+
+
 class TraceAndCliTests(unittest.TestCase):
-    def test_roundtrip_jsonl(self) -> None:
+    def test_roundtrip_jsonl_with_token_id(self) -> None:
         sample = [
             PromptTrace(
                 id="T1",
@@ -57,7 +124,7 @@ class TraceAndCliTests(unittest.TestCase):
                 ttft_ms=100.0,
                 tps=40.0,
                 vram_mb=4000.0,
-                tokens=[TokenStep(pos=0, token="8", prob=0.9, top_k=[{"token": "8", "prob": 0.9}])],
+                tokens=[TokenStep(pos=0, token="8", token_id=23, prob=0.9, top_k=[{"token": "8", "prob": 0.9}])],
             )
         ]
         with tempfile.TemporaryDirectory() as td:
@@ -66,6 +133,7 @@ class TraceAndCliTests(unittest.TestCase):
             loaded = load_traces(dest)
             self.assertEqual(len(loaded), 1)
             self.assertEqual(loaded[0].tokens[0].token, "8")
+            self.assertEqual(loaded[0].tokens[0].token_id, 23)
 
     def test_sample_compare_and_xray_html(self) -> None:
         fp16 = load_traces(ROOT / "examples" / "sample_fp16.jsonl")
@@ -81,16 +149,20 @@ class TraceAndCliTests(unittest.TestCase):
         self.assertIn("PREVIEW (SYNTHETIC TRACE)", html)
         self.assertIn("facet · quantization collapse x-ray", html)
 
-    def test_cli_compare_and_xray(self) -> None:
+    def test_cli_validate_score_compare_xray(self) -> None:
         a = str(ROOT / "examples" / "sample_fp16.jsonl")
         b = str(ROOT / "examples" / "sample_int4.jsonl")
+        p = str(ROOT / "examples" / "ko_diagnostic_v1.jsonl")
         with tempfile.TemporaryDirectory() as td:
             out_json = Path(td) / "cmp.json"
             out_html = Path(td) / "xray.html"
-            self.assertEqual(cli_main(["compare", a, b, "--format", "json", "--out", str(out_json)]), 0)
+            out_score = Path(td) / "score.json"
+            self.assertEqual(cli_main(["validate", p]), 0)
+            self.assertEqual(cli_main(["score", a, "--format", "json", "--out", str(out_score)]), 0)
+            self.assertEqual(cli_main(["compare", a, b, "--autoscore", "--format", "json", "--out", str(out_json)]), 0)
             data = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertEqual(data["summary"]["shared_prompts"], 6)
-            self.assertEqual(cli_main(["xray", a, b, "--out", str(out_html)]), 0)
+            self.assertEqual(cli_main(["xray", a, b, "--autoscore", "--out", str(out_html)]), 0)
             self.assertTrue(out_html.exists())
 
 

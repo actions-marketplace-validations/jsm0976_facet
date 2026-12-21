@@ -16,7 +16,8 @@ class TokenStep:
     token: str
     prob: float
     top_k: list[dict[str, float | str]] = field(default_factory=list)
-    # Each entry: {"token": "...", "prob": 0.72}
+    token_id: int | None = None
+    # Each top_k entry: {"token": "...", "prob": 0.72}
 
 
 @dataclass
@@ -50,6 +51,7 @@ class PromptTrace:
                 token=str(t["token"]),
                 prob=float(t.get("prob", 0.0)),
                 top_k=[{"token": str(k["token"]), "prob": float(k["prob"])} for k in t.get("top_k", [])],
+                token_id=int(t["token_id"]) if t.get("token_id") is not None else None,
             )
             for i, t in enumerate(raw.get("tokens", []))
         ]

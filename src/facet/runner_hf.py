@@ -1,28 +1,26 @@
 """Optional GPU runner for HuggingFace models (designed for RTX 4070 SUPER 12GB / Colab T4).
 
 All heavy dependencies (`torch`, `transformers`, `bitsandbytes`) are imported lazily
-so core `facet` analysis, comparison, and HTML X-ray commands remain zero-dependency.
+so core `facet` analysis, comparison, scoring, and HTML X-ray commands remain zero-dependency.
 """
 
 from __future__ import annotations
 
-import json
 import time
 from pathlib import Path
 from typing import Literal
 
-from facet.schemas import PromptTrace, TokenStep, save_traces
+from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
+from facet.scoring import load_prompts, score_output
 
 PrecisionMode = Literal["fp16", "bf16", "int8", "nf4"]
 
 
-def _load_prompts(path: str | Path) -> list[dict]:
-    text = Path(path).read_text(encoding="utf-8").strip()
-    if not text:
-        return []
-    if text.startswith("["):
-        return json.loads(text)
-    return [json.loads(line) for line in text.splitlines() if line.strip()]
+def _format_prompt(tokenizer, prompt_text: str, use_chat_template: bool) -> str:
+    if use_chat_template and getattr(tokenizer, "chat_template", None):
+        messages = [{"role": "user", "content": prompt_text}]
+        return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    return prompt_text
 
 
 def run_hf_trace(
@@ -34,12 +32,15 @@ def run_hf_trace(
     max_new_tokens: int = 96,
     top_k: int = 5,
     teacher_forcing_from: str | Path | None = None,
+    use_chat_template: bool = True,
+    progress_every: int = 20,
 ) -> list[PromptTrace]:
-    """Run greedy decoding (or teacher-forced scoring) and dump token-level top-k logprobs.
+    """Run greedy decoding (or teacher-forced scoring) and dump token-level top-k probs.
 
     When ``teacher_forcing_from`` points to a baseline FP16 trace JSONL, the quantized model
-    evaluates exact probability distributions at every baseline token position — guaranteeing
-    1:1 aligned token-by-token KL/JS divergence without sequence drift.
+    evaluates exact probability distributions at every baseline token position using saved
+    ``token_id`` values — guaranteeing 1:1 aligned token-by-token KL/JS divergence without
+    sequence drift or BPE byte-fallback re-tokenization bugs.
     """
     try:
         import torch
@@ -49,11 +50,11 @@ def run_hf_trace(
             "GPU dependencies are not installed. Install with: pip install -e '.[gpu]'"
         ) from exc
 
-    prompts = _load_prompts(prompts_path)
-    teacher_map: dict[str, list[str]] = {}
+    prompts = load_prompts(prompts_path)
+    teacher_map: dict[str, list[TokenStep]] = {}
     if teacher_forcing_from:
-        for row in _load_prompts(teacher_forcing_from):
-            teacher_map[str(row["id"])] = [str(t["token"]) for t in row.get("tokens", [])]
+        for tr in load_traces(teacher_forcing_from):
+            teacher_map[tr.id] = list(tr.tokens)
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
     kwargs: dict = {"device_map": "auto"}
@@ -82,28 +83,37 @@ def run_hf_trace(
     device = next(model.parameters()).device
 
     traces: list[PromptTrace] = []
-    for item in prompts:
+    run_start = time.perf_counter()
+    total = len(prompts)
+
+    for idx, item in enumerate(prompts, start=1):
         pid = str(item["id"])
-        prompt_text = str(item["prompt"])
-        enc = tokenizer(prompt_text, return_tensors="pt").to(device)
+        category = str(item.get("category", "uncategorized"))
+        raw_prompt = str(item["prompt"])
+        expected = str(item.get("expected", ""))
+        formatted = _format_prompt(tokenizer, raw_prompt, use_chat_template)
+        enc = tokenizer(formatted, return_tensors="pt").to(device)
         prompt_len = int(enc["input_ids"].shape[1])
 
         steps: list[TokenStep] = []
         ttft_ms = 0.0
         gen_tokens: list[int] = []
+        teacher_mode = False
 
         t_start = time.perf_counter()
         with torch.no_grad():
             if pid in teacher_map and teacher_map[pid]:
-                # Exact aligned scoring at baseline token positions.
-                target_ids = tokenizer.convert_tokens_to_ids(teacher_map[pid])
-                # Fallback to encoding concatenated output if raw pieces aren't in vocab.
-                full_ids = enc["input_ids"]
-                if any(tid is None or tid == tokenizer.unk_token_id for tid in target_ids):
-                    target_text = "".join(teacher_map[pid])
-                    target_ids = tokenizer(target_text, add_special_tokens=False)["input_ids"]
+                teacher_mode = True
+                base_steps = teacher_map[pid]
+                if all(s.token_id is not None for s in base_steps):
+                    target_ids = [int(s.token_id) for s in base_steps]
+                else:
+                    raw_toks = [s.token for s in base_steps]
+                    target_ids = tokenizer.convert_tokens_to_ids(raw_toks)
+                    if any(tid is None or tid == tokenizer.unk_token_id for tid in target_ids):
+                        target_ids = tokenizer("".join(raw_toks), add_special_tokens=False)["input_ids"]
                 target_tensor = torch.tensor([target_ids], device=device, dtype=torch.long)
-                combined = torch.cat([full_ids, target_tensor], dim=1)
+                combined = torch.cat([enc["input_ids"], target_tensor], dim=1)
                 out = model(input_ids=combined)
                 ttft_ms = (time.perf_counter() - t_start) * 1000.0
                 logits = out.logits[0, prompt_len - 1 : prompt_len - 1 + len(target_ids)]
@@ -111,11 +121,11 @@ def run_hf_trace(
                 for pos, tid in enumerate(target_ids):
                     probs = probs_all[pos]
                     top_vals, top_idxs = torch.topk(probs, k=min(top_k, probs.shape[-1]))
-                    tok_text = tokenizer.decode([int(tid)])
                     steps.append(
                         TokenStep(
                             pos=pos,
-                            token=tok_text,
+                            token=tokenizer.decode([int(tid)]),
+                            token_id=int(tid),
                             prob=float(probs[int(tid)].item()),
                             top_k=[
                                 {"token": tokenizer.decode([int(ix)]), "prob": float(val)}
@@ -140,6 +150,7 @@ def run_hf_trace(
                         TokenStep(
                             pos=pos,
                             token=tokenizer.decode([chosen]),
+                            token_id=chosen,
                             prob=float(top_vals[0].item()),
                             top_k=[
                                 {"token": tokenizer.decode([int(ix)]), "prob": float(val)}
@@ -155,24 +166,45 @@ def run_hf_trace(
         tps = len(gen_tokens) / elapsed
         vram_mb = (torch.cuda.max_memory_allocated() / (1024 * 1024)) if torch.cuda.is_available() else 0.0
         output_text = tokenizer.decode(gen_tokens, skip_special_tokens=True)
+        passed = (
+            score_output(
+                category,
+                output_text,
+                expected,
+                accepted=item.get("accepted"),
+                meta=item.get("meta"),
+            )
+            if expected and not teacher_mode
+            else None
+        )
 
         traces.append(
             PromptTrace(
                 id=pid,
-                category=str(item.get("category", "uncategorized")),
+                category=category,
                 model=model_id,
                 precision=precision,
-                prompt=prompt_text,
+                prompt=raw_prompt,
                 output=output_text,
                 ttft_ms=round(ttft_ms, 2),
                 tps=round(tps, 2),
                 vram_mb=round(vram_mb, 1),
                 synthetic=False,
-                expected=str(item.get("expected", "")),
+                passed=passed,
+                expected=expected,
                 tokens=steps,
-                meta={"teacher_forced": bool(pid in teacher_map)},
+                meta={
+                    "teacher_forced": teacher_mode,
+                    "chat_template": bool(use_chat_template and getattr(tokenizer, "chat_template", None)),
+                    **dict(item.get("meta", {})),
+                },
             )
         )
+
+        if progress_every and (idx % progress_every == 0 or idx == total):
+            wall = time.perf_counter() - run_start
+            eta = (wall / idx) * (total - idx)
+            print(f"[{idx}/{total}] {model_id} ({precision}) elapsed={wall:.1f}s eta={eta:.1f}s")
 
     save_traces(traces, out_path)
     return traces

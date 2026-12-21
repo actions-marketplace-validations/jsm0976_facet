@@ -10,7 +10,8 @@ from typing import Sequence
 
 from facet.divergence import compare_runs
 from facet.runner_hf import run_hf_trace
-from facet.schemas import load_traces
+from facet.schemas import load_traces, save_traces
+from facet.scoring import load_prompts, score_traces, validate_prompts
 from facet.xray import render_xray_html
 
 
@@ -41,20 +42,47 @@ def _render_compare_md(comp: dict) -> str:
         "",
         "## Breakdown by Category",
         "",
-        "| Category | n | Mean KL | Max KL | Top-1 Flip Rate |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Category | n | Mean KL | Max KL | Top-1 Flip Rate | Base Acc | Cand Acc |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for c in comp["by_category"]:
+        b_acc = f"{c['base_pass_rate'] * 100:.1f}%" if c["base_pass_rate"] is not None else "-"
+        c_acc = f"{c['cand_pass_rate'] * 100:.1f}%" if c["cand_pass_rate"] is not None else "-"
         lines.append(
-            f"| {c['category']} | {c['count']} | {c['mean_kl']:.4f} | {c['max_kl']:.4f} | {c['flip_rate'] * 100:.2f}% |"
+            f"| {c['category']} | {c['count']} | {c['mean_kl']:.4f} | {c['max_kl']:.4f} | "
+            f"{c['flip_rate'] * 100:.2f}% | {b_acc} | {c_acc} |"
         )
     return "\n".join(lines) + "\n"
 
 
+def _render_score_md(summary: dict, path: str) -> str:
+    lines = [
+        f"# facet score: `{path}`",
+        "",
+        f"- **Scored:** {summary['passed']}/{summary['total_scored']} (`{summary['accuracy'] * 100:.1f}%`)",
+        "",
+        "| Category | Passed | Total | Accuracy |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for cat, stats in summary["by_category"].items():
+        lines.append(
+            f"| {cat} | {stats['passed']} | {stats['count']} | {stats['accuracy'] * 100:.1f}% |"
+        )
+    if summary["failed_ids"]:
+        lines += ["", f"**Failed IDs ({len(summary['failed_ids'])}):** `{', '.join(summary['failed_ids'][:30])}`"]
+    return "\n".join(lines) + "\n"
+
+
 def _cmd_compare(args: argparse.Namespace) -> int:
+    base = load_traces(args.baseline)
+    cand = load_traces(args.candidate)
+    if args.autoscore:
+        prompts = load_prompts(args.prompts) if args.prompts else None
+        score_traces(base, prompts)
+        score_traces(cand, prompts)
     comp = compare_runs(
-        load_traces(args.baseline),
-        load_traces(args.candidate),
+        base,
+        cand,
         label_base=args.label_a,
         label_cand=args.label_b,
         kl_threshold=args.kl_threshold,
@@ -67,14 +95,39 @@ def _cmd_compare(args: argparse.Namespace) -> int:
 
 
 def _cmd_xray(args: argparse.Namespace) -> int:
+    base = load_traces(args.baseline)
+    cand = load_traces(args.candidate)
+    if args.autoscore:
+        prompts = load_prompts(args.prompts) if args.prompts else None
+        score_traces(base, prompts)
+        score_traces(cand, prompts)
     comp = compare_runs(
-        load_traces(args.baseline),
-        load_traces(args.candidate),
+        base,
+        cand,
         label_base=args.label_a,
         label_cand=args.label_b,
         kl_threshold=args.kl_threshold,
     )
     _write_or_print(render_xray_html(comp, title=args.title), args.out)
+    return 0
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    report = validate_prompts(args.prompts)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report["valid"] else 1
+
+
+def _cmd_score(args: argparse.Namespace) -> int:
+    traces = load_traces(args.traces)
+    prompts = load_prompts(args.prompts) if args.prompts else None
+    summary = score_traces(traces, prompts)
+    if args.write:
+        save_traces(traces, args.write)
+    if args.format == "json":
+        _write_or_print(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(_render_score_md(summary, args.traces), args.out)
     return 0
 
 
@@ -87,6 +140,7 @@ def _cmd_run_hf(args: argparse.Namespace) -> int:
         max_new_tokens=args.max_new_tokens,
         top_k=args.top_k,
         teacher_forcing_from=args.teacher_forcing_from,
+        use_chat_template=not args.no_chat_template,
     )
     print(f"saved {len(traces)} traces to {args.out}")
     return 0
@@ -99,12 +153,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_val = sub.add_parser("validate", help="Validate a diagnostic prompt JSONL suite.")
+    p_val.add_argument("prompts")
+    p_val.set_defaults(func=_cmd_validate)
+
+    p_sc = sub.add_parser("score", help="Score model trace JSONL outputs per Korean diagnostic axis.")
+    p_sc.add_argument("traces")
+    p_sc.add_argument("--prompts", help="Optional prompt JSONL carrying accepted variants and metadata.")
+    p_sc.add_argument("--write", help="Optional output path to persist updated traces with `passed`.")
+    p_sc.add_argument("--format", choices=["md", "json"], default="md")
+    p_sc.add_argument("--out")
+    p_sc.set_defaults(func=_cmd_score)
+
     p_cmp = sub.add_parser("compare", help="Compare baseline and quantized trace JSONL files.")
     p_cmp.add_argument("baseline")
     p_cmp.add_argument("candidate")
     p_cmp.add_argument("--label-a")
     p_cmp.add_argument("--label-b")
     p_cmp.add_argument("--kl-threshold", type=float, default=0.25)
+    p_cmp.add_argument("--autoscore", action="store_true", help="Compute axis accuracy before comparing.")
+    p_cmp.add_argument("--prompts", help="Optional prompt JSONL used with --autoscore.")
     p_cmp.add_argument("--format", choices=["md", "json"], default="md")
     p_cmp.add_argument("--out")
     p_cmp.set_defaults(func=_cmd_compare)
@@ -115,6 +183,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_xr.add_argument("--label-a")
     p_xr.add_argument("--label-b")
     p_xr.add_argument("--kl-threshold", type=float, default=0.25)
+    p_xr.add_argument("--autoscore", action="store_true", help="Compute axis accuracy before rendering.")
+    p_xr.add_argument("--prompts", help="Optional prompt JSONL used with --autoscore.")
     p_xr.add_argument("--title")
     p_xr.add_argument("--out", required=True)
     p_xr.set_defaults(func=_cmd_xray)
@@ -124,6 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--prompts", required=True, help="Path to diagnostic prompt JSONL.")
     p_run.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="fp16")
     p_run.add_argument("--teacher-forcing-from", help="Align token positions to a baseline FP16 trace JSONL.")
+    p_run.add_argument("--no-chat-template", action="store_true", help="Send raw prompt text without chat template.")
     p_run.add_argument("--max-new-tokens", type=int, default=96)
     p_run.add_argument("--top-k", type=int, default=5)
     p_run.add_argument("--out", required=True)
