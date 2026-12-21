@@ -1,5 +1,10 @@
 # facet
 
+[![PyPI](https://img.shields.io/pypi/v/facet-llm?color=1d3557)](https://pypi.org/project/facet-llm/)
+[![CI](https://github.com/jsm0976/facet/actions/workflows/ci.yml/badge.svg)](https://github.com/jsm0976/facet/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/pypi/pyversions/facet-llm)](https://pypi.org/project/facet-llm/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1e6b52.svg)](LICENSE)
+
 > **Korean LLM quantization collapse analyzer & interactive token-probability X-ray.**
 
 Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`) at the **token probability level** — pinpointing exactly which Korean diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first — and renders a standalone interactive **X-ray HTML viewer**.
@@ -13,10 +18,12 @@ Average benchmark scores hide where quantized models actually break. `facet` com
 ## Install
 
 ```bash
+# PyPI (core analyzer + scorer + X-ray viewer, zero runtime deps)
+pip install facet-llm
+
+# From source (includes examples, desktop runner script, and optional GPU extra)
 git clone https://github.com/jsm0976/facet.git
 cd facet
-
-# Core analyzer + scorer + X-ray viewer (pure Python stdlib >= 3.11)
 pip install -e .
 
 # Optional GPU runner (for RTX 4070 SUPER / CUDA)
