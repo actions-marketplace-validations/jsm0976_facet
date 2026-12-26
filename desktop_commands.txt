@@ -1,0 +1,20 @@
+# facet 데스크탑 실행 명령어 (Windows PowerShell / RTX 4070 SUPER 12GB)
+
+# [방법 A] 한 줄로 자동 세팅 + 스모크 테스트까지 실행
+irm https://raw.githubusercontent.com/jsm0976/facet/main/scripts/desktop_bootstrap.ps1 | iex
+
+# [방법 B] 직접 순서대로 실행할 경우
+git clone https://github.com/jsm0976/facet.git
+cd facet
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install torch --index-url https://download.pytorch.org/whl/cu124
+pip install -e ".[gpu]"
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\run_desktop_suite.ps1 -Quick   # 12문항 스모크 테스트 (~1분)
+.\scripts\run_desktop_suite.ps1          # 180문항 본 실험 (EXAONE-3.5-2.4B + Qwen2.5-3B)
+
+# 결과 폴더: runs\ (*_fp16_vs_*.md, *_fp16_vs_*.html)
