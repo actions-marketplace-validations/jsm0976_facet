@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Sequence
 
 from facet.divergence import compare_runs
+from facet.layer_scan import render_layer_report_md, run_layer_scan_hf, save_layer_report
+from facet.matrix import build_matrix, render_matrix_html, render_matrix_md
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
 from facet.scoring import load_prompts, score_traces, validate_prompts
@@ -131,6 +133,38 @@ def _cmd_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_matrix(args: argparse.Namespace) -> int:
+    matrix = build_matrix(args.inputs, score_dir=args.score_dir, pattern=args.pattern)
+    if args.format == "json":
+        _write_or_print(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", args.out)
+    elif args.format == "html":
+        links = json.loads(Path(args.links_json).read_text(encoding="utf-8-sig")) if args.links_json else None
+        _write_or_print(render_matrix_html(matrix, title=args.title, xray_links=links), args.out)
+    else:
+        _write_or_print(render_matrix_md(matrix), args.out)
+    return 0
+
+
+def _cmd_layer_scan(args: argparse.Namespace) -> int:
+    rows = run_layer_scan_hf(
+        args.model,
+        args.baseline,
+        groups=tuple(g.strip() for g in args.groups.split(",") if g.strip()),
+        precision=args.precision,
+        max_prompts=args.max_prompts,
+        trust_remote_code=args.trust_remote_code,
+    )
+    if args.out:
+        save_layer_report(rows, args.out, fmt=args.format)
+        print(f"wrote {args.out}")
+    else:
+        if args.format == "json":
+            sys.stdout.write(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+        else:
+            sys.stdout.write(render_layer_report_md(rows))
+    return 0
+
+
 def _cmd_run_hf(args: argparse.Namespace) -> int:
     traces = run_hf_trace(
         args.model,
@@ -189,6 +223,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_xr.add_argument("--title")
     p_xr.add_argument("--out", required=True)
     p_xr.set_defaults(func=_cmd_xray)
+
+    p_mat = sub.add_parser("matrix", help="Aggregate multiple comparison HTML/JSON files into a matrix dashboard.")
+    p_mat.add_argument("inputs", nargs="+", help="Report files or directories containing *_fp16_vs_*.html.")
+    p_mat.add_argument("--pattern", default="*_v1_fp16_vs_*.html", help="Glob used when scanning a directory.")
+    p_mat.add_argument("--score-dir", help="Optional directory containing *_score.md files.")
+    p_mat.add_argument("--format", choices=["md", "json", "html"], default="md")
+    p_mat.add_argument("--title", default="facet Matrix — Korean LLM Quantization Comparison")
+    p_mat.add_argument("--links-json", help="Optional JSON mapping source_file -> live X-ray URL.")
+    p_mat.add_argument("--out")
+    p_mat.set_defaults(func=_cmd_matrix)
+
+    p_ls = sub.add_parser("layer-scan", help="Measure KL recovery when keeping one layer group in FP16 (GPU).")
+    p_ls.add_argument("--model", required=True)
+    p_ls.add_argument("--baseline", required=True, help="Baseline FP16 trace JSONL with token_id values.")
+    p_ls.add_argument("--groups", default="embed,first_4,middle,last_4,lm_head")
+    p_ls.add_argument("--precision", choices=["int8", "nf4"], default="nf4")
+    p_ls.add_argument("--max-prompts", type=int, default=24)
+    p_ls.add_argument("--trust-remote-code", action="store_true")
+    p_ls.add_argument("--format", choices=["md", "json"], default="md")
+    p_ls.add_argument("--out")
+    p_ls.set_defaults(func=_cmd_layer_scan)
 
     p_run = sub.add_parser("run-hf", help="Run HuggingFace model locally (requires `pip install -e .[gpu]`).")
     p_run.add_argument("--model", required=True, help="e.g. Qwen/Qwen2.5-3B-Instruct or LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct")

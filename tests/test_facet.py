@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from facet import (
     PromptTrace,
     TokenStep,
+    build_matrix,
+    classify_flip,
     compare_runs,
     compare_token,
     entropy,
@@ -20,10 +22,14 @@ from facet import (
     kl_divergence,
     load_prompts,
     load_traces,
+    render_layer_report_md,
+    render_matrix_html,
+    render_matrix_md,
     render_xray_html,
     save_traces,
     score_output,
     score_traces,
+    summarize_layer_sensitivity,
     validate_prompts,
 )
 from facet.cli import main as cli_main
@@ -188,6 +194,49 @@ class TraceAndCliTests(unittest.TestCase):
             self.assertEqual(data["summary"]["shared_prompts"], 6)
             self.assertEqual(cli_main(["xray", a, b, "--autoscore", "--out", str(out_html)]), 0)
             self.assertTrue(out_html.exists())
+
+
+class MatrixAndLayerScanTests(unittest.TestCase):
+    def test_classify_flip_taxonomy(self) -> None:
+        self.assertEqual(classify_flip("§", "**", expected="§4.3", category="citation"), "section_symbol")
+        self.assertEqual(classify_flip("<|im_end|>", "2", category="arithmetic"), "eos_stop")
+        self.assertEqual(classify_flip(",", "6", category="arithmetic"), "numeric_punctuation")
+        self.assertEqual(classify_flip("API", " API", category="citation"), "leading_whitespace")
+        self.assertEqual(classify_flip("은", "이", category="grammar"), "korean_particle")
+
+    def test_ko_diagnostic_v2_valid_and_balanced(self) -> None:
+        path = ROOT / "examples" / "ko_diagnostic_v2.jsonl"
+        report = validate_prompts(path)
+        self.assertTrue(report["valid"], report["errors"])
+        self.assertEqual(report["total"], 60)
+        for cat in ("arithmetic", "citation", "grammar", "json", "refusal", "long_ctx"):
+            self.assertEqual(report["by_category"].get(cat), 10)
+
+    def test_matrix_builds_from_real_v020_reports(self) -> None:
+        res_dir = ROOT / "results" / "v0.20"
+        if not res_dir.exists():
+            self.skipTest("results/v0.20 not present")
+        mat = build_matrix([res_dir])
+        self.assertEqual(len(mat["runs"]), 4)
+        self.assertGreater(mat["total_flips"], 900)
+        md = render_matrix_md(mat)
+        self.assertIn("EXAONE-3.5-2.4B-Instruct · INT8", md)
+        self.assertIn("section_symbol", md)
+        html = render_matrix_html(mat)
+        self.assertIn("6-Axis Collapse Heatmap", html)
+        self.assertIn("Top-1 Flip Taxonomy", html)
+
+    def test_layer_sensitivity_ranking(self) -> None:
+        ranked = summarize_layer_sensitivity(
+            [
+                {"group": "middle", "baseline_kl": 0.15, "restored_kl": 0.13, "kl_drop": 0.02, "extra_vram_mb": 120},
+                {"group": "lm_head", "baseline_kl": 0.15, "restored_kl": 0.07, "kl_drop": 0.08, "extra_vram_mb": 340},
+            ]
+        )
+        self.assertEqual(ranked[0]["group"], "lm_head")
+        self.assertAlmostEqual(ranked[0]["recovery_share_pct"], 80.0, places=1)
+        md = render_layer_report_md(ranked)
+        self.assertIn("`lm_head`", md)
 
 
 if __name__ == "__main__":
