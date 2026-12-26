@@ -38,10 +38,24 @@ if (-not (Test-Path ".venv\Scripts\Activate.ps1")) {
 & .\.venv\Scripts\Activate.ps1
 
 # 4. CUDA PyTorch + facet[gpu] 설치
+Write-Host "==> Python 버전: $(python --version)" -ForegroundColor Cyan
 Write-Host "==> pip 업그레이드 및 CUDA PyTorch 설치 중..." -ForegroundColor Cyan
 python -m pip install --upgrade pip
-python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
-if ($LASTEXITCODE -ne 0) { throw "CUDA PyTorch 설치 실패" }
+
+$torchInstalled = $false
+foreach ($cudaTag in @("cu128", "cu126", "cu124")) {
+    Write-Host "==> torch ($cudaTag) 설치 시도 중..." -ForegroundColor Cyan
+    python -m pip install torch --index-url "https://download.pytorch.org/whl/$cudaTag"
+    if ($LASTEXITCODE -eq 0) {
+        $torchInstalled = $true
+        Write-Host "==> torch ($cudaTag) 설치 성공!" -ForegroundColor Green
+        break
+    }
+    Write-Host "==> torch ($cudaTag) 실패, 다음 버전 시도..." -ForegroundColor Yellow
+}
+if (-not $torchInstalled) {
+    throw "CUDA PyTorch 설치 실패 (cu128/cu126/cu124 모두 실패). Python 버전(3.11~3.13 권장)과 위 에러 메시지를 확인해 주세요."
+}
 
 Write-Host "==> facet[gpu] 설치 중..." -ForegroundColor Cyan
 python -m pip install -e ".[gpu]"
