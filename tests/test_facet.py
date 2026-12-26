@@ -168,6 +168,10 @@ class TraceAndCliTests(unittest.TestCase):
         html = render_xray_html(comp)
         self.assertIn("PREVIEW (SYNTHETIC TRACE)", html)
         self.assertIn("facet · quantization collapse x-ray", html)
+        self.assertIn("Sort: Highest Max KL", html)
+        self.assertIn("flips-only", html)
+        self.assertIn("Max KL Spike (nats)", html)
+        self.assertNotIn("Throughput (", html)
 
     def test_cli_validate_score_compare_xray(self) -> None:
         a = str(ROOT / "examples" / "sample_fp16.jsonl")
