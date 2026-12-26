@@ -141,6 +141,7 @@ def _cmd_run_hf(args: argparse.Namespace) -> int:
         top_k=args.top_k,
         teacher_forcing_from=args.teacher_forcing_from,
         use_chat_template=not args.no_chat_template,
+        trust_remote_code=args.trust_remote_code,
     )
     print(f"saved {len(traces)} traces to {args.out}")
     return 0
@@ -195,6 +196,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="fp16")
     p_run.add_argument("--teacher-forcing-from", help="Align token positions to a baseline FP16 trace JSONL.")
     p_run.add_argument("--no-chat-template", action="store_true", help="Send raw prompt text without chat template.")
+    p_run.add_argument("--trust-remote-code", action="store_true", help="Allow HuggingFace custom model code (needed for older transformers with EXAONE).")
     p_run.add_argument("--max-new-tokens", type=int, default=96)
     p_run.add_argument("--top-k", type=int, default=5)
     p_run.add_argument("--out", required=True)

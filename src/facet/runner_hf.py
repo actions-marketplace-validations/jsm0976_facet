@@ -33,6 +33,7 @@ def run_hf_trace(
     top_k: int = 5,
     teacher_forcing_from: str | Path | None = None,
     use_chat_template: bool = True,
+    trust_remote_code: bool = False,
     progress_every: int = 20,
 ) -> list[PromptTrace]:
     """Run greedy decoding (or teacher-forced scoring) and dump token-level top-k probs.
@@ -56,8 +57,8 @@ def run_hf_trace(
         for tr in load_traces(teacher_forcing_from):
             teacher_map[tr.id] = list(tr.tokens)
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=False)
-    kwargs: dict = {"device_map": "auto"}
+    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
+    kwargs: dict = {"device_map": "auto", "trust_remote_code": trust_remote_code}
     if precision == "fp16":
         kwargs["torch_dtype"] = torch.float16
     elif precision == "bf16":

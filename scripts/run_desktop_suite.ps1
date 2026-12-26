@@ -35,6 +35,10 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 foreach ($Model in $Models) {
     $Slug = ($Model.Split("/")[-1]).ToLower() -replace "[^a-z0-9]+", "-"
     $BaseOut = Join-Path $OutDir "${Slug}_${Tag}_fp16.jsonl"
+    $ExtraArgs = @()
+    if ($Model -match "EXAONE") {
+        $ExtraArgs += "--trust-remote-code"
+    }
 
     Write-Host "`n==> [$Model] Baseline FP16 greedy run -> $BaseOut" -ForegroundColor Green
     facet run-hf `
@@ -42,6 +46,7 @@ foreach ($Model in $Models) {
         --prompts $Prompts `
         --precision fp16 `
         --max-new-tokens $MaxNewTokens `
+        @ExtraArgs `
         --out $BaseOut
     if ($LASTEXITCODE -ne 0) { throw "FP16 run failed for $Model" }
 
@@ -60,6 +65,7 @@ foreach ($Model in $Models) {
             --prompts $Prompts `
             --precision $Mode `
             --max-new-tokens $MaxNewTokens `
+            @ExtraArgs `
             --out $FreeOut
         if ($LASTEXITCODE -ne 0) { throw "$Mode free-gen failed for $Model" }
         facet score $FreeOut --prompts $Prompts --out (Join-Path $OutDir "${Slug}_${Tag}_${Mode}_score.md")
@@ -71,6 +77,7 @@ foreach ($Model in $Models) {
             --prompts $Prompts `
             --precision $Mode `
             --teacher-forcing-from $BaseOut `
+            @ExtraArgs `
             --out $TfOut
         if ($LASTEXITCODE -ne 0) { throw "$Mode teacher-forced run failed for $Model" }
 
