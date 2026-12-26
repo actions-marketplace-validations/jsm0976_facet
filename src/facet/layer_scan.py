@@ -82,21 +82,20 @@ def run_layer_scan_hf(
 
     base_traces = load_traces(baseline_trace)[:max_prompts]
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
-    q_cfg = (
-        BitsAndBytesConfig(load_in_8bit=True)
-        if precision == "int8"
-        else BitsAndBytesConfig(
+    def _make_bnb_config(skip_modules: list[str] | None = None):
+        extra = {"llm_int8_skip_modules": skip_modules} if skip_modules else {}
+        if precision == "int8":
+            return BitsAndBytesConfig(load_in_8bit=True, **extra)
+        return BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+            **extra,
         )
-    )
 
     def _mean_kl_for_skip(skip_modules: list[str]) -> tuple[float, float]:
-        cfg = q_cfg
-        if skip_modules:
-            cfg = BitsAndBytesConfig(**{**q_cfg.to_dict(), "llm_int8_skip_modules": skip_modules})
+        cfg = _make_bnb_config(skip_modules or None)
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
         model = AutoModelForCausalLM.from_pretrained(
