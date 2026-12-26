@@ -22,6 +22,8 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Disable HF Hub kernels (e.g. liger-kernels requiring triton, unavailable on Windows)
+if (-not $env:USE_HUB_KERNELS) { $env:USE_HUB_KERNELS = "NO" }
 
 $Prompts = if ($Quick) { "examples/ko_diagnostic_seed.jsonl" } else { "examples/ko_diagnostic_v1.jsonl" }
 $Tag = if ($Quick) { "seed" } else { "v1" }
@@ -36,9 +38,6 @@ foreach ($Model in $Models) {
     $Slug = ($Model.Split("/")[-1]).ToLower() -replace "[^a-z0-9]+", "-"
     $BaseOut = Join-Path $OutDir "${Slug}_${Tag}_fp16.jsonl"
     $ExtraArgs = @()
-    if ($Model -match "EXAONE") {
-        $ExtraArgs += "--trust-remote-code"
-    }
 
     Write-Host "`n==> [$Model] Baseline FP16 greedy run -> $BaseOut" -ForegroundColor Green
     facet run-hf `
