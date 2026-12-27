@@ -83,7 +83,13 @@ def run_layer_scan_hf(
     base_traces = load_traces(baseline_trace)[:max_prompts]
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
     def _make_bnb_config(skip_modules: list[str] | None = None):
-        extra = {"llm_int8_skip_modules": skip_modules} if skip_modules else {}
+        # Always preserve lm_head in FP16; overriding llm_int8_skip_modules without
+        # it causes transformers to quantize lm_head into a broken Linear4bit on tied models.
+        extra = (
+            {"llm_int8_skip_modules": list(dict.fromkeys([*skip_modules, "lm_head"]))}
+            if skip_modules
+            else {}
+        )
         if precision == "int8":
             return BitsAndBytesConfig(load_in_8bit=True, **extra)
         return BitsAndBytesConfig(
@@ -143,10 +149,10 @@ def run_layer_scan_hf(
     num_layers = int(getattr(AutoConfig.from_pretrained(model_id, trust_remote_code=trust_remote_code), "num_hidden_layers", 28))
     group_map = {
         "lm_head": ["lm_head"],
-        "embed": ["embed_tokens"],
-        "first_4": [f"layers.{i}" for i in range(min(4, num_layers))],
-        "middle": [f"layers.{i}" for i in range(max(0, num_layers // 2 - 2), min(num_layers, num_layers // 2 + 2))],
-        "last_4": [f"layers.{i}" for i in range(max(0, num_layers - 4), num_layers)],
+        "embed": ["model.embed_tokens"],
+        "first_4": [f"model.layers.{i}" for i in range(min(4, num_layers))],
+        "middle": [f"model.layers.{i}" for i in range(max(0, num_layers // 2 - 2), min(num_layers, num_layers // 2 + 2))],
+        "last_4": [f"model.layers.{i}" for i in range(max(0, num_layers - 4), num_layers)],
     }
 
     rows: list[dict[str, Any]] = []
