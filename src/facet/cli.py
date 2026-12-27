@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Sequence
@@ -173,6 +172,38 @@ def _cmd_layer_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_run_spec(spec: str) -> tuple[str, str, str | None]:
+    """Parse `label=tf[,free]` or `label:tf[:free]` safely for both POSIX and Windows paths."""
+    err = f"Invalid --run spec {spec!r}; expected label=tf.jsonl[,free.jsonl] or label:tf.jsonl[:free.jsonl]"
+    if "=" in spec:
+        label, rest = spec.split("=", 1)
+        fparts = rest.split(",", 1)
+        tf_path = fparts[0]
+        free_path = fparts[1] if len(fparts) == 2 and fparts[1] else None
+        if not label or not tf_path:
+            raise ValueError(err)
+        return label, tf_path, free_path
+    if ":" not in spec:
+        raise ValueError(err)
+    label, rest = spec.split(":", 1)
+    split_idx = -1
+    for i, ch in enumerate(rest):
+        if ch == ":":
+            is_drive = i == 1 and rest[0].isalpha() and i + 1 < len(rest) and rest[i + 1] in ("\\", "/")
+            if not is_drive:
+                split_idx = i
+                break
+    if split_idx != -1:
+        tf_path = rest[:split_idx]
+        free_path = rest[split_idx + 1 :] or None
+    else:
+        tf_path = rest
+        free_path = None
+    if not label or not tf_path:
+        raise ValueError(err)
+    return label, tf_path, free_path
+
+
 def _cmd_recovery(args: argparse.Namespace) -> int:
     base = load_traces(args.baseline)
     prompts = load_prompts(args.prompts) if args.prompts else None
@@ -183,18 +214,7 @@ def _cmd_recovery(args: argparse.Namespace) -> int:
     uniform_flip: float | None = None
     uniform_vram: float | None = None
     for spec in args.run:
-        # Format: label=tf.jsonl[,free.jsonl] or label:tf.jsonl[:free.jsonl] (Windows-safe)
-        if "=" in spec:
-            label, rest = spec.split("=", 1)
-            fparts = [p for p in rest.split(",", 1)]
-            tf_path = fparts[0]
-            free_path = fparts[1] if len(fparts) == 2 and fparts[1] else None
-        else:
-            parts = re.split(r":(?![\\/])", spec, maxsplit=2)
-            if len(parts) < 2:
-                raise ValueError(f"Invalid --run spec {spec!r}; expected label=tf.jsonl[,free.jsonl] or label:tf.jsonl[:free.jsonl]")
-            label, tf_path = parts[0], parts[1]
-            free_path = parts[2] if len(parts) == 3 and parts[2] else None
+        label, tf_path, free_path = _parse_run_spec(spec)
         cand_tf = load_traces(tf_path)
         comp = compare_runs(base, cand_tf, label_base="base", label_cand=label)
         s = comp["summary"]

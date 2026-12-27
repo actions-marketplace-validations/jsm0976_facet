@@ -34,7 +34,7 @@ from facet import (
     summarize_layer_sensitivity,
     validate_prompts,
 )
-from facet.cli import main as cli_main
+from facet.cli import _parse_run_spec, main as cli_main
 
 
 class DivergenceMathTests(unittest.TestCase):
@@ -255,6 +255,33 @@ class MatrixAndLayerScanTests(unittest.TestCase):
             ["model.layers.3", "model.layers.4", "model.layers.5", "model.layers.6", "lm_head"],
         )
         self.assertEqual(expand_skip_groups("model.layers.0", 10, preserve_lm_head=False), ["model.layers.0"])
+
+    def test_parse_run_spec_posix_and_windows(self) -> None:
+        self.assertEqual(
+            _parse_run_spec("nf4:/home/runner/a.jsonl:/home/runner/b.jsonl"),
+            ("nf4", "/home/runner/a.jsonl", "/home/runner/b.jsonl"),
+        )
+        self.assertEqual(
+            _parse_run_spec("nf4:/home/runner/a.jsonl"),
+            ("nf4", "/home/runner/a.jsonl", None),
+        )
+        self.assertEqual(
+            _parse_run_spec(r"nf4:C:\Users\a.jsonl:C:\Users\b.jsonl"),
+            ("nf4", r"C:\Users\a.jsonl", r"C:\Users\b.jsonl"),
+        )
+        self.assertEqual(
+            _parse_run_spec("nf4:C:/Users/a.jsonl:D:/Users/b.jsonl"),
+            ("nf4", "C:/Users/a.jsonl", "D:/Users/b.jsonl"),
+        )
+        self.assertEqual(
+            _parse_run_spec("nf4:runs/a.jsonl:runs/b.jsonl"),
+            ("nf4", "runs/a.jsonl", "runs/b.jsonl"),
+        )
+        self.assertEqual(
+            _parse_run_spec(r"nf4=C:\Users\a.jsonl,C:\Users\b.jsonl"),
+            ("nf4", r"C:\Users\a.jsonl", r"C:\Users\b.jsonl"),
+        )
+        self.assertRaises(ValueError, _parse_run_spec, "invalid_spec")
 
     def test_recovery_report_and_cli(self) -> None:
         a = str(ROOT / "examples" / "sample_fp16.jsonl")
