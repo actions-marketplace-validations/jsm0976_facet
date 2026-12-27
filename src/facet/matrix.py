@@ -88,6 +88,8 @@ def build_matrix(
             found = sorted(p.glob(pattern))
             if not found:
                 found = sorted(p.glob("*_fp16_vs_*.html"))
+            if not found:
+                found = sorted(p.glob("*_bf16_vs_*.html"))
             paths.extend(found)
         else:
             paths.append(p)
@@ -116,6 +118,10 @@ def build_matrix(
         if "_fp16_vs_" in stem:
             prefix, mode = stem.split("_fp16_vs_", 1)
             base_score = _parse_score_md(sdir / f"{prefix}_fp16_score.md")
+            cand_score = _parse_score_md(sdir / f"{prefix}_{mode}_score.md")
+        elif "_bf16_vs_" in stem:
+            prefix, mode = stem.split("_bf16_vs_", 1)
+            base_score = _parse_score_md(sdir / f"{prefix}_bf16_score.md")
             cand_score = _parse_score_md(sdir / f"{prefix}_{mode}_score.md")
 
         for pr in comp.get("prompts", []):
@@ -249,7 +255,7 @@ def render_matrix_md(matrix: dict[str, Any]) -> str:
         "",
         "## Top Worst Token Spikes",
         "",
-        "| Run | ID | Axis | KL | Flip (`FP16 → Q`) | Tag |",
+        "| Run | ID | Axis | KL | Flip (`Base → Q`) | Tag |",
         "| --- | --- | --- | ---: | --- | --- |",
     ]
     for sp in matrix["top_spikes"]:

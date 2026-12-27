@@ -7,9 +7,11 @@ so core `facet` analysis, comparison, scoring, and HTML X-ray commands remain ze
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
+from facet.layer_scan import expand_skip_groups
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output
 
@@ -34,6 +36,7 @@ def run_hf_trace(
     teacher_forcing_from: str | Path | None = None,
     use_chat_template: bool = True,
     trust_remote_code: bool = False,
+    keep_fp16: str | Sequence[str] | None = None,
     progress_every: int = 20,
 ) -> list[PromptTrace]:
     """Run greedy decoding (or teacher-forced scoring) and dump token-level top-k probs.
@@ -45,7 +48,8 @@ def run_hf_trace(
     """
     try:
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        import transformers
     except ImportError as exc:
         raise RuntimeError(
             "GPU dependencies are not installed. Install with: pip install -e '.[gpu]'"
@@ -58,19 +62,32 @@ def run_hf_trace(
             teacher_map[tr.id] = list(tr.tokens)
 
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
+    resolved_skips: list[str] = []
+    if keep_fp16 and precision in ("int8", "nf4"):
+        num_layers = int(
+            getattr(AutoConfig.from_pretrained(model_id, trust_remote_code=trust_remote_code), "num_hidden_layers", 28)
+        )
+        resolved_skips = expand_skip_groups(keep_fp16, num_layers)
+    skip_extra = {"llm_int8_skip_modules": resolved_skips} if resolved_skips else {}
+
+    # transformers >= 4.56 prefers `dtype` over deprecated `torch_dtype`
+    major_minor = tuple(int(x) for x in transformers.__version__.split(".")[:2] if x.isdigit())
+    dtype_key = "dtype" if major_minor >= (4, 56) else "torch_dtype"
+
     kwargs: dict = {"device_map": "auto", "trust_remote_code": trust_remote_code}
     if precision == "fp16":
-        kwargs["torch_dtype"] = torch.float16
+        kwargs[dtype_key] = torch.float16
     elif precision == "bf16":
-        kwargs["torch_dtype"] = torch.bfloat16
+        kwargs[dtype_key] = torch.bfloat16
     elif precision == "int8":
-        kwargs["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True)
+        kwargs["quantization_config"] = BitsAndBytesConfig(load_in_8bit=True, **skip_extra)
     elif precision == "nf4":
         kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16,
+            **skip_extra,
         )
     else:
         raise ValueError(f"Unsupported precision mode: {precision}")
@@ -197,6 +214,7 @@ def run_hf_trace(
                 meta={
                     "teacher_forced": teacher_mode,
                     "chat_template": bool(use_chat_template and getattr(tokenizer, "chat_template", None)),
+                    **({"keep_fp16": resolved_skips} if resolved_skips else {}),
                     **dict(item.get("meta", {})),
                 },
             )

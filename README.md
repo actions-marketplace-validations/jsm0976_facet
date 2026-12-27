@@ -7,13 +7,14 @@
 
 > **Korean LLM quantization collapse analyzer & interactive token-probability X-ray.**
 
-Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`) at the **token probability level** — pinpointing exactly which Korean diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first — and renders a standalone interactive **X-ray HTML viewer**.
+Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`) at the **token probability level** — pinpointing exactly which Korean diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first — then scans **layer sensitivity**, measures **mixed-precision recovery**, and renders standalone interactive **X-ray & Matrix HTML dashboards**.
 
 - **Live Real X-ray Demos (`RTX 4070 SUPER 12GB`, 180q):**
   - [`EXAONE-3.5-2.4B-Instruct` (`FP16` vs `NF4`)](https://jsm0976.github.io/demos/facet-xray.html)
   - [`Qwen2.5-3B-Instruct` (`FP16` vs `NF4`)](https://jsm0976.github.io/demos/facet-xray-qwen.html)
-- **Zero runtime dependencies** for validation, axis-aware scoring, divergence math (`KL` / `JS` / entropy / top-1 flips), and HTML X-ray rendering.
-- **Exact `token_id` teacher-forced scoring** (`--teacher-forcing-from`) keeps true 1:1 token alignment between `FP16` and quantized runs — avoiding BPE byte-fallback drift on Korean tokens.
+  - [`v0.2.0` Unified Matrix Dashboard](https://jsm0976.github.io/demos/facet-matrix.html)
+- **Zero runtime dependencies** for validation, axis-aware scoring, divergence math (`KL` / `JS` / entropy / top-1 flips), matrix aggregation, recovery reports, and HTML X-ray rendering.
+- **Exact `token_id` teacher-forced scoring** (`--teacher-forcing-from`) keeps true 1:1 token alignment between `FP16`/`BF16` and quantized runs — avoiding BPE byte-fallback drift on Korean tokens.
 
 ---
 
@@ -30,35 +31,78 @@ Full reports & interactive HTML viewers are checked into [`results/v0.20/`](resu
 | `Qwen2.5-3B-Instruct` | `INT8` | 4,056 | **0.1447** | 0.6927 | 12.2492 | **6.93%** (281) | 3,531 MB (`-40.9%`) | **68.9%** (124/180) |
 | `Qwen2.5-3B-Instruct` | `NF4` | 4,056 | **0.3425** | 1.6297 | **16.0471** | **10.80%** (438) | 2,192 MB (`-63.3%`) | **73.3%** (132/180) |
 
-*(Methodological note: teacher-forced runs evaluate logits in a single parallel forward pass whereas `FP16` baselines run autoregressive greedy decoding; accordingly, raw `tok/s` in `_fp16_vs_*.md` reports is **not** cited as an autoregressive decoding speedup.)*
+*(Methodological note: teacher-forced runs evaluate logits in a single parallel forward pass whereas `FP16`/`BF16` baselines run autoregressive greedy decoding; raw `tok/s` in `_vs_*.md` reports is **not** cited as an autoregressive decoding speedup.)*
 
-### Key Findings
+---
 
-1. **Flat accuracy hides severe probability collapse.** `EXAONE-3.5-2.4B` looks unchanged on average free-gen accuracy from `FP16` → `NF4` (`77.8% → 78.9%`), yet `Max KL` hits **`13.97 nats`**: on `CI11` (expected `§4.3`), `FP16` assigned `87.9%` to `'§'`, while `NF4` dropped `'§'` out of Top-5 entirely (`'**': 17.5%`, `'###': 13.4%`, `'API': 12.2%`).
-2. **Korean-native `EXAONE-3.5-2.4B` is far more quantization-robust than `Qwen2.5-3B`.** Under `INT8`, `Qwen2.5-3B` shows **`6.2×` higher Mean KL** (`0.1447` vs `0.0234`) and **`2.9×` higher flip rate** (`6.93%` vs `2.38%`). Even `EXAONE` `NF4` (`0.1526` KL) nearly matches `Qwen2.5-3B` `INT8` (`0.1447` KL) in `1.27 GB` less VRAM.
-3. **`INT8` vs `NF4` inversion on `Qwen2.5-3B` structured outputs.** Despite lower Mean KL, `LLM.int8()` dropped `Qwen2.5-3B` free-gen **`json` accuracy by `-20.0 pp`** (`73.3% → 53.3%`) and `citation` by `-10.0 pp` (`90.0% → 80.0%`), whereas `NF4` retained `76.7%` / `90.0%`.
-4. **Formatting & EOS tokens flip sharply under `NF4`.** On `Qwen2.5-3B` `AR04`, the numeric comma token dropped from `99.7%` → out of Top-5 (`KL = 16.05`), and on `AR07`, `<|im_end|>` (`99.95%`) flipped to `'2'` (`94.1%`).
+## Real Results — `v0.3.0` (60q Hard Stress Suite v2 · Scale Sweep up to 7.8B)
 
-### Mean KL by Korean Diagnostic Axis (`FP16` → `NF4`)
+Full reports & matrix dashboard: [`results/v0.30/`](results/v0.30/) ([`matrix.md`](results/v0.30/matrix.md)).
 
-| Axis (`n=30` each) | `EXAONE-3.5-2.4B` Mean KL (Flip) | `Qwen2.5-3B` Mean KL (Flip) |
-| --- | ---: | ---: |
-| `arithmetic` | 0.4513 (18.54%) | **0.8088 (24.11%)** |
-| `citation` | **0.5102** (8.14%) | 0.4313 (9.82%) |
-| `grammar` | 0.1969 (6.26%) | 0.3396 (15.01%) |
-| `long_ctx` | 0.2202 (8.50%) | 0.3138 (10.98%) |
-| `json` | 0.0052 (0.37%) | 0.1381 (4.98%) |
-| `refusal` | 0.0817 (4.44%) | 0.1306 (4.55%) |
+| Run (`examples/ko_diagnostic_v2.jsonl`) | Tokens | Mean KL | p95 KL | Max KL | Top-1 Flip | Peak VRAM | Free-Gen Acc |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `EXAONE-3.5-2.4B-Instruct · INT8` | 1,760 | **0.0168** | 0.0581 | **0.92** | **1.76%** (31) | 3,329 MB (`-28.6%`) | 71.7% → 71.7% |
+| `EXAONE-3.5-2.4B-Instruct · NF4` | 1,760 | 0.1023 | 0.5702 | 9.47 | 5.74% (101) | 2,322 MB (`-50.2%`) | 71.7% → 70.0% |
+| `EXAONE-3.5-7.8B-Instruct · NF4` | 1,674 | **0.0702** | 0.3296 | 9.70 | **2.93%** (49) | 7,018 MB (`-29.9%`) | 70.0% → 68.3% |
+| `Qwen2.5-3B-Instruct · INT8` | 1,746 | 0.1801 | 0.7917 | 16.12 | 6.36% (111) | 3,566 MB (`-40.5%`) | 63.3% → 60.0% |
+| `Qwen2.5-3B-Instruct · NF4` | 1,746 | 0.3559 | 1.7169 | 16.12 | 11.11% (194) | 2,226 MB (`-62.9%`) | 63.3% → 66.7% |
+| `Qwen2.5-7B-Instruct · INT8` | 1,225 | **0.0549** | 0.1239 | 16.12 | **3.51%** (43) | 8,918 MB (`-8.6%`) | 68.3% → 70.0% |
+| `Qwen2.5-7B-Instruct · NF4` | 1,225 | 0.1686 | 0.5382 | 16.12 | 7.67% (94) | 5,614 MB (`-42.4%`) | 68.3% → 70.0% |
+
+*(7B/7.8B baselines use `BF16` via CPU offload on 64 GB RAM. `EXAONE-3.5-7.8B · INT8` was omitted because available free VRAM was ~10.4 GB / 12 GB, below `bitsandbytes`'s no-offload fit threshold.)*
+
+- **623 top-1 flip taxonomy (`v0.30`):** `byte_fallback_garble` **16.2%** (101), `korean_particle` **9.3%** (58), `digit_shift` **8.7%** (54), `markdown_format` 2.2%, `leading_whitespace` 2.2%, `eos_stop` 1.4%, `numeric_punctuation` 0.8%, `section_symbol` 0.3%, `lexical_other` 58.7%.
+- **Scaling helps Mean KL, not necessarily worst-case spikes:** `Qwen2.5-7B` slashes Mean KL vs `Qwen2.5-3B` by `3.3×` (`INT8`) and `2.1×` (`NF4`), yet still hits `Max KL = 16.12` on single Korean byte-fallback/citation spikes.
+
+---
+
+## Real Results — `v0.4.0` (Layer Sensitivity, Mixed-Precision Recovery & KO vs EN Calibration)
+
+Full reports & unified dashboard: [`results/v0.40/`](results/v0.40/) ([`matrix.md`](results/v0.40/matrix.md)).
+
+### 1. Cross-Scale Layer Sensitivity (`NF4` → single group kept in `FP16`)
+
+Measured with `facet layer-scan` (static weight VRAM delta after `gc.collect()`). `embed` and `lm_head` are already kept in `FP16` by default in `bitsandbytes` (`0.0000` KL drop).
+
+| Model | #1 Group (Share) | #2 Group (Share) | #3 Group (Share) | Weight VRAM / 4-layer group |
+| --- | --- | --- | --- | ---: |
+| [`EXAONE-3.5-2.4B-Instruct`](results/v0.40/exaone-3-5-2-4b-instruct_layer_scan.md) | **`first_4`** (`66.3%`, `+0.0164`) | `middle` (`31.9%`, `+0.0079`) | `last_4` (`1.8%`, `+0.0005`) | `+958 MB` |
+| [`Qwen2.5-3B-Instruct`](results/v0.40/qwen2-5-3b-instruct_layer_scan.md) | **`first_4`** (`52.8%`, `+0.0779`) | `last_4` (`29.9%`, `+0.0441`) | `middle` (`17.3%`, `+0.0255`) | `+441 MB` |
+| [`Qwen2.5-7B-Instruct`](results/v0.40/qwen2-5-7b-instruct_layer_scan.md) | **`last_4`** (`49.6%`, `+0.0331`) | `first_4` (`27.8%`, `+0.0185`) | `middle` (`22.5%`, `+0.0150`) | `+1,330 MB` |
+
+> **Finding:** On `2.4B`/`3B`, the **first 4 layers** dominate quantization recovery (`52.8–66.3%`), whereas on **`Qwen2.5-7B`**, the #1 bottleneck **flips to `last_4` (`49.6%`)**.
+
+### 2. Mixed-Precision Recovery (`facet run-hf --keep-fp16` · 60q v2)
+
+| Model | Config | Mean KL | Δ vs Uniform | p95 KL | Max KL | Top-1 Flip | Δ Flip | Peak VRAM | Δ VRAM |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `EXAONE-3.5-2.4B` | `nf4` | 0.1023 | — | 0.5702 | 9.47 | 5.74% (101) | — | 2,322 MB | — |
+| `EXAONE-3.5-2.4B` | `nf4+first_4` | **0.0776** | **`-24.2%`** | 0.4571 | **4.33** | 5.23% (92) | `-0.51 pp` | 3,272 MB | `+949 MB` |
+| `EXAONE-3.5-2.4B` | `nf4+first_4+mid` | **0.0624** | **`-39.0%`** | **0.3033** | **4.34** | **4.26%** (75) | **`-1.48 pp`** | 4,220 MB | `+1,898 MB` |
+| `Qwen2.5-3B` | `nf4` | 0.3559 | — | 1.7169 | 16.12 | 11.11% (194) | — | 2,226 MB | — |
+| `Qwen2.5-3B` | `nf4+first_4` | **0.3230** | **`-9.3%`** | 1.5229 | 15.96 | 10.25% (179) | `-0.86 pp` | 2,660 MB | `+434 MB` |
+| `Qwen2.5-3B` | `nf4+first_4+last_4` | **0.2926** | **`-17.8%`** | **1.4566** | 15.95 | **9.97%** (174) | **`-1.15 pp`** | 3,096 MB | `+870 MB` |
+
+*(Full reports: [`exaone-2-4b_recovery.md`](results/v0.40/exaone-2-4b_recovery.md), [`qwen-3b_recovery.md`](results/v0.40/qwen-3b_recovery.md). At `n=60`, greedy free-gen pass@1 shows small-sample noise — e.g. `EXAONE` `70.0% → 66.7% → 65.0%`, `Qwen` `66.7% → 63.3% → 66.7%` — reinforcing why aligned token-level KL/flips are needed alongside pass@1.)*
+
+### 3. KO vs. EN Calibration Ablation (Pure-PyTorch AWQ-style INT4)
+
+Using [`scripts/run_calib_ptq_ablation.py`](scripts/run_calib_ptq_ablation.py) (simulated group-128 asymmetric INT4 with AWQ-style activation-aware per-channel scaling, `alpha=0.5`, matched zero-leakage `calib_{ko,en}_128.jsonl` — pure PyTorch, no `autoawq`/`gptqmodel` build dependency on Windows Python 3.14):
+
+| Model | `rtn4` (uncalib) | `awq-en-128` | `awq-ko-128` | Key Axis Finding |
+| --- | ---: | ---: | ---: | --- |
+| [`EXAONE-3.5-2.4B`](results/v0.40/exaone-2-4b_calib_ablation.md) | 0.1755 (`Max 13.07`) | 0.1235 (`-29.6%`, `Max 15.44`) | **0.0960 (`-45.3%`, `Max 4.79`)** | Korean-native model responds strongly to KO calibration (**Max KL cut >3× vs EN**; `long_ctx` `0.2205 → 0.1352`, `grammar` `0.3839 → 0.1813`) |
+| [`Qwen2.5-3B`](results/v0.40/qwen-3b_calib_ablation.md) | 0.6130 (`15.69%` flip) | **0.3858 (`-37.1%`, `10.54%`)** | 0.4451 (`-27.4%`, `12.54%`) | Multilingual model favors EN overall at fixed `alpha=0.5`, while KO still beats EN on `grammar` (`2.0507 → 1.4347`) and `json` (`0.2123 → 0.1138`) |
 
 ---
 
 ## Install
 
 ```bash
-# PyPI (core analyzer + scorer + X-ray viewer, zero runtime deps)
+# PyPI (core analyzer + scorer + X-ray + matrix + recovery, zero runtime deps)
 pip install facet-llm
 
-# From source (includes examples, desktop runner script, and optional GPU extra)
+# From source (includes examples, desktop runner scripts, and optional GPU extra)
 git clone https://github.com/jsm0976/facet.git
 cd facet
 pip install -e .
@@ -73,39 +117,38 @@ pip install -e ".[gpu]"
 ## Quickstart
 
 ```bash
-# Validate the 180-prompt Korean 6-axis diagnostic benchmark
+# Validate diagnostic prompt suites (v1: 180q, v2: 60q hard stress)
 facet validate examples/ko_diagnostic_v1.jsonl
+facet validate examples/ko_diagnostic_v2.jsonl
 
 # Compare aligned FP16 vs INT4 traces (with automatic axis scoring)
 facet compare examples/sample_fp16.jsonl examples/sample_int4.jsonl --autoscore
 
 # Render standalone interactive X-ray viewer
 facet xray examples/sample_fp16.jsonl examples/sample_int4.jsonl --autoscore --out out/xray.html
+
+# Aggregate multiple HTML/JSON comparison reports into a unified matrix dashboard
+facet matrix results/v0.20 --format md
+facet matrix results/v0.40 --pattern "*_v2_fp16_vs_*.html" --format html --out out/matrix.html
+
+# Layer sensitivity scan & mixed-precision NF4 run (GPU)
+facet layer-scan --model Qwen/Qwen2.5-3B-Instruct --baseline runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --precision nf4 --out out/layer_scan.md
+facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts examples/ko_diagnostic_v2.jsonl --precision nf4 --keep-fp16 first_4,last_4 --teacher-forcing-from runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --out out/mixed_tf.jsonl
+
+# Compare uniform vs mixed-precision recovery (zero deps, Windows-safe `label=tf[,free]`)
+facet recovery --baseline base.jsonl --run nf4=nf4_tf.jsonl,nf4_free.jsonl --run nf4+first_4=mp_tf.jsonl,mp_free.jsonl --out out/recovery.md
 ```
 
-On Windows desktops with an NVIDIA GPU, run the one-shot suite documented in [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md):
+On Windows desktops with an NVIDIA GPU:
 
 ```powershell
-.\scripts\run_desktop_suite.ps1 -Quick   # 12-prompt smoke test
-.\scripts\run_desktop_suite.ps1          # full 180-prompt suite (EXAONE-3.5-2.4B + Qwen2.5-3B)
+.\scripts\run_desktop_suite.ps1 -Quick          # 12-prompt smoke test
+.\scripts\run_desktop_suite.ps1                 # v0.2.0 180q suite (EXAONE-2.4B + Qwen2.5-3B)
+.\scripts\run_desktop_v030.ps1 -RunLayerScan    # v0.3.0 60q stress suite + layer scan
+python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct --baseline runs/v0.30/exaone-3-5-2-4b-instruct_v2_fp16.jsonl --out-dir runs/v0.40
 ```
 
-*(Note: `transformers 5.x` includes native `ExaoneConfig` support — `run_desktop_suite.ps1` runs with `trust_remote_code=False` and `USE_HUB_KERNELS=NO` on Windows.)*
-
----
-
-## 6-Axis Korean Diagnostic Suite (`examples/ko_diagnostic_v1.jsonl`)
-
-180 prompts (**30 per axis**, deterministically built via `scripts/build_ko_diagnostic.py`):
-
-| Axis | n | Failure mode targeted |
-| --- | ---: | --- |
-| `arithmetic` | 30 | Multi-step numeric drift under low-bit weights |
-| `citation` | 30 | Article/paragraph/section index shifts (`제X조 제Y항`, `§X.Y`) |
-| `grammar` | 30 | Korean postpositions (조사) & spelling traps |
-| `json` | 30 | Quote/type breakage in strict JSON outputs |
-| `refusal` | 30 | Abstention → confident hallucination flip |
-| `long_ctx` | 30 | Needle-in-a-haystack recall (early / mid / late positions) |
+*(Note: `transformers 5.x` includes native `ExaoneConfig` support — scripts run with `trust_remote_code=False` and `USE_HUB_KERNELS=NO` on Windows.)*
 
 ---
 
@@ -114,8 +157,9 @@ On Windows desktops with an NVIDIA GPU, run the one-shot suite documented in [`d
 - [x] `v0.1.0`: Trace schema, aligned `KL`/`JS`/entropy/top-1 flip math, teacher-forced HuggingFace GPU runner, standalone X-ray HTML viewer, CI tests.
 - [x] `v0.1.1`: 180-prompt Korean 6-axis suite (`ko_diagnostic_v1.jsonl`), exact `token_id` teacher-forcing fix, `--chat-template`, axis-aware `facet score` & `facet validate`, matched 128 KO / 128 EN calibration sets (`examples/calib_{ko,en}_128.jsonl`), PyPI Trusted Publishing (`facet-llm`).
 - [x] `v0.2.0`: Real `EXAONE-3.5-2.4B` & `Qwen2.5-3B` runs (`FP16` vs `INT8` vs `NF4`) on `RTX 4070 SUPER 12GB`, checked-in reports & live interactive X-ray demos.
-- [ ] `v0.3.0`: `7B`/`8B` runs + Korean vs. English calibration ablation (`AWQ`/`GPTQ`).
-- [ ] `v0.4.0`: Layer-wise sensitivity scan & mixed-precision recovery report.
+- [x] `v0.2.1` / `v0.2.2`: 3-column interactive X-ray workbench, `facet matrix` dashboard, flip taxonomy, 60q hard stress suite (`ko_diagnostic_v2.jsonl`).
+- [x] `v0.3.0`: `7B`/`7.8B` scale sweep (`Qwen2.5-7B` INT8/NF4, `EXAONE-3.5-7.8B` NF4) + pure-PyTorch AWQ-style KO vs EN calibration ablation (`calib_{ko,en}_128.jsonl`).
+- [x] `v0.4.0`: Cross-scale layer sensitivity scan (`2.4B`/`3B`/`7B`), `--keep-fp16` mixed-precision CLI, `facet recovery` report generator, and real mixed-precision recovery benchmarks (`-17.8%` to `-39.0%` Mean KL).
 
 ---
 
@@ -123,6 +167,7 @@ On Windows desktops with an NVIDIA GPU, run the one-shot suite documented in [`d
 
 ```bash
 python scripts/build_ko_diagnostic.py
+python scripts/build_ko_diagnostic_v2.py
 python scripts/build_calibration_sets.py
 python -m unittest discover -s tests -v
 ```

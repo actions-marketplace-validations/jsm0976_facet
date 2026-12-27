@@ -1,13 +1,18 @@
 """facet — Quantization collapse analyzer & interactive token-probability X-ray."""
 
 from facet.divergence import compare_runs, compare_token, entropy, js_divergence, kl_divergence
-from facet.layer_scan import render_layer_report_md, summarize_layer_sensitivity
+from facet.layer_scan import (
+    expand_skip_groups,
+    render_layer_report_md,
+    render_recovery_report_md,
+    summarize_layer_sensitivity,
+)
 from facet.matrix import build_matrix, classify_flip, render_matrix_html, render_matrix_md
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
 from facet.xray import render_xray_html
 
-__version__ = "0.2.2"
+__version__ = "0.4.0"
 
 __all__ = [
     "PromptTrace",
@@ -18,6 +23,7 @@ __all__ = [
     "compare_runs",
     "compare_token",
     "entropy",
+    "expand_skip_groups",
     "js_divergence",
     "kl_divergence",
     "load_prompts",
@@ -25,6 +31,7 @@ __all__ = [
     "render_layer_report_md",
     "render_matrix_html",
     "render_matrix_md",
+    "render_recovery_report_md",
     "render_xray_html",
     "save_traces",
     "score_output",

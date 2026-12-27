@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Sequence
 
 from facet.divergence import compare_runs
-from facet.layer_scan import render_layer_report_md, run_layer_scan_hf, save_layer_report
+from facet.layer_scan import (
+    render_layer_report_md,
+    render_recovery_report_md,
+    run_layer_scan_hf,
+    save_layer_report,
+)
 from facet.matrix import build_matrix, render_matrix_html, render_matrix_md
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
@@ -155,13 +161,79 @@ def _cmd_layer_scan(args: argparse.Namespace) -> int:
         trust_remote_code=args.trust_remote_code,
     )
     if args.out:
-        save_layer_report(rows, args.out, fmt=args.format)
+        save_layer_report(rows, args.out, fmt=args.format, title=f"facet Layer Sensitivity — {args.model} ({args.precision.upper()})")
         print(f"wrote {args.out}")
     else:
         if args.format == "json":
             sys.stdout.write(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
         else:
-            sys.stdout.write(render_layer_report_md(rows))
+            sys.stdout.write(
+                render_layer_report_md(rows, title=f"facet Layer Sensitivity — {args.model} ({args.precision.upper()})")
+            )
+    return 0
+
+
+def _cmd_recovery(args: argparse.Namespace) -> int:
+    base = load_traces(args.baseline)
+    prompts = load_prompts(args.prompts) if args.prompts else None
+    if prompts:
+        score_traces(base, prompts)
+    rows: list[dict] = []
+    uniform_kl: float | None = None
+    uniform_flip: float | None = None
+    uniform_vram: float | None = None
+    for spec in args.run:
+        # Format: label=tf.jsonl[,free.jsonl] or label:tf.jsonl[:free.jsonl] (Windows-safe)
+        if "=" in spec:
+            label, rest = spec.split("=", 1)
+            fparts = [p for p in rest.split(",", 1)]
+            tf_path = fparts[0]
+            free_path = fparts[1] if len(fparts) == 2 and fparts[1] else None
+        else:
+            parts = re.split(r":(?![\\/])", spec, maxsplit=2)
+            if len(parts) < 2:
+                raise ValueError(f"Invalid --run spec {spec!r}; expected label=tf.jsonl[,free.jsonl] or label:tf.jsonl[:free.jsonl]")
+            label, tf_path = parts[0], parts[1]
+            free_path = parts[2] if len(parts) == 3 and parts[2] else None
+        cand_tf = load_traces(tf_path)
+        comp = compare_runs(base, cand_tf, label_base="base", label_cand=label)
+        s = comp["summary"]
+        free_acc = None
+        if free_path:
+            free_tr = load_traces(free_path)
+            sc = score_traces(free_tr, prompts) if prompts else score_traces(free_tr)
+            free_acc = sc["accuracy"]
+        if uniform_kl is None:
+            uniform_kl = float(s["mean_kl"])
+            uniform_flip = float(s["top1_flip_rate"])
+            uniform_vram = float(s["cand_vram_mb"])
+            kl_delta_pct = None
+            flip_delta_pp = None
+            extra_vram_mb = None
+        else:
+            kl_delta_pct = ((float(s["mean_kl"]) - uniform_kl) / uniform_kl * 100.0) if uniform_kl > 0 else 0.0
+            flip_delta_pp = (float(s["top1_flip_rate"]) - uniform_flip) * 100.0
+            extra_vram_mb = float(s["cand_vram_mb"]) - uniform_vram
+        rows.append(
+            {
+                "model": comp["labels"]["model"].split("/")[-1],
+                "config": label,
+                "mean_kl": round(float(s["mean_kl"]), 6),
+                "kl_delta_pct": round(kl_delta_pct, 1) if kl_delta_pct is not None else None,
+                "p95_kl": round(float(s["p95_kl"]), 6),
+                "max_kl": round(float(s["max_kl"]), 4),
+                "flip_rate": round(float(s["top1_flip_rate"]), 6),
+                "flips": int(s["top1_flips"]),
+                "flip_delta_pp": round(flip_delta_pp, 2) if flip_delta_pp is not None else None,
+                "free_gen_acc": round(free_acc, 4) if free_acc is not None else None,
+                "vram_mb": round(float(s["cand_vram_mb"]), 1),
+                "extra_vram_mb": round(extra_vram_mb, 1) if extra_vram_mb is not None else None,
+            }
+        )
+    if args.format == "json":
+        _write_or_print(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(render_recovery_report_md(rows, title=args.title), args.out)
     return 0
 
 
@@ -176,6 +248,7 @@ def _cmd_run_hf(args: argparse.Namespace) -> int:
         teacher_forcing_from=args.teacher_forcing_from,
         use_chat_template=not args.no_chat_template,
         trust_remote_code=args.trust_remote_code,
+        keep_fp16=args.keep_fp16,
     )
     print(f"saved {len(traces)} traces to {args.out}")
     return 0
@@ -245,10 +318,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_ls.add_argument("--out")
     p_ls.set_defaults(func=_cmd_layer_scan)
 
+    p_rec = sub.add_parser("recovery", help="Compare uniform vs mixed-precision quantized runs.")
+    p_rec.add_argument("--baseline", required=True, help="Full-precision baseline trace JSONL.")
+    p_rec.add_argument(
+        "--run",
+        action="append",
+        required=True,
+        help="Repeatable spec: label=tf.jsonl[,free.jsonl] or label:tf.jsonl[:free.jsonl] (first --run is uniform reference).",
+    )
+    p_rec.add_argument("--prompts", help="Optional prompt JSONL used to score free-gen runs.")
+    p_rec.add_argument("--title", default="facet Mixed-Precision Recovery Report")
+    p_rec.add_argument("--format", choices=["md", "json"], default="md")
+    p_rec.add_argument("--out")
+    p_rec.set_defaults(func=_cmd_recovery)
+
     p_run = sub.add_parser("run-hf", help="Run HuggingFace model locally (requires `pip install -e .[gpu]`).")
     p_run.add_argument("--model", required=True, help="e.g. Qwen/Qwen2.5-3B-Instruct or LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct")
     p_run.add_argument("--prompts", required=True, help="Path to diagnostic prompt JSONL.")
     p_run.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="fp16")
+    p_run.add_argument("--keep-fp16", help="Comma-separated layer groups/prefixes kept in FP16 (e.g. first_4 or first_4,last_4).")
     p_run.add_argument("--teacher-forcing-from", help="Align token positions to a baseline FP16 trace JSONL.")
     p_run.add_argument("--no-chat-template", action="store_true", help="Send raw prompt text without chat template.")
     p_run.add_argument("--trust-remote-code", action="store_true", help="Allow HuggingFace custom model code (needed for older transformers with EXAONE).")

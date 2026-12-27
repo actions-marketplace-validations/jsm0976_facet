@@ -1,0 +1,236 @@
+[
+  {
+    "variant": "rtn4",
+    "calib": "none (uncalibrated)",
+    "summary": {
+      "shared_prompts": 60,
+      "total_tokens": 1760,
+      "mean_kl": 0.175513,
+      "p95_kl": 0.876945,
+      "max_kl": 13.070794,
+      "mean_js": 0.022569,
+      "top1_flips": 120,
+      "top1_flip_rate": 0.068182,
+      "base_ttft_ms": 61.16,
+      "cand_ttft_ms": 0.0,
+      "base_tps": 20.26,
+      "cand_tps": 0.0,
+      "speedup_x": 0.0,
+      "base_vram_mb": 4660.6,
+      "cand_vram_mb": 0.0,
+      "vram_saved_pct": 100.0
+    },
+    "by_category": [
+      {
+        "category": "grammar",
+        "count": 10,
+        "mean_kl": 0.383872,
+        "max_kl": 6.058466,
+        "flip_rate": 0.122807,
+        "base_pass_rate": 0.5,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "arithmetic",
+        "count": 10,
+        "mean_kl": 0.332907,
+        "max_kl": 6.184352,
+        "flip_rate": 0.048276,
+        "base_pass_rate": 0.1,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "long_ctx",
+        "count": 10,
+        "mean_kl": 0.166823,
+        "max_kl": 4.359583,
+        "flip_rate": 0.099448,
+        "base_pass_rate": 0.9,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "citation",
+        "count": 10,
+        "mean_kl": 0.12501,
+        "max_kl": 2.735247,
+        "flip_rate": 0.022901,
+        "base_pass_rate": 1.0,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "json",
+        "count": 10,
+        "mean_kl": 0.10551,
+        "max_kl": 13.070794,
+        "flip_rate": 0.034921,
+        "base_pass_rate": 0.8,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "refusal",
+        "count": 10,
+        "mean_kl": 0.075008,
+        "max_kl": 0.463831,
+        "flip_rate": 0.0,
+        "base_pass_rate": 1.0,
+        "cand_pass_rate": null
+      }
+    ]
+  },
+  {
+    "variant": "awq-en-128",
+    "calib": "EN (128 passages)",
+    "summary": {
+      "shared_prompts": 60,
+      "total_tokens": 1760,
+      "mean_kl": 0.123497,
+      "p95_kl": 0.602371,
+      "max_kl": 15.43524,
+      "mean_js": 0.014579,
+      "top1_flips": 92,
+      "top1_flip_rate": 0.052273,
+      "base_ttft_ms": 61.16,
+      "cand_ttft_ms": 0.0,
+      "base_tps": 20.26,
+      "cand_tps": 0.0,
+      "speedup_x": 0.0,
+      "base_vram_mb": 4660.6,
+      "cand_vram_mb": 0.0,
+      "vram_saved_pct": 100.0
+    },
+    "by_category": [
+      {
+        "category": "long_ctx",
+        "count": 10,
+        "mean_kl": 0.220453,
+        "max_kl": 15.43524,
+        "flip_rate": 0.060773,
+        "base_pass_rate": 0.9,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "grammar",
+        "count": 10,
+        "mean_kl": 0.196468,
+        "max_kl": 3.247157,
+        "flip_rate": 0.087719,
+        "base_pass_rate": 0.5,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "arithmetic",
+        "count": 10,
+        "mean_kl": 0.178138,
+        "max_kl": 3.5848,
+        "flip_rate": 0.060345,
+        "base_pass_rate": 0.1,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "citation",
+        "count": 10,
+        "mean_kl": 0.168118,
+        "max_kl": 2.952401,
+        "flip_rate": 0.022901,
+        "base_pass_rate": 1.0,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "refusal",
+        "count": 10,
+        "mean_kl": 0.027927,
+        "max_kl": 0.110811,
+        "flip_rate": 0.0,
+        "base_pass_rate": 1.0,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "json",
+        "count": 10,
+        "mean_kl": 0.014364,
+        "max_kl": 0.499106,
+        "flip_rate": 0.006349,
+        "base_pass_rate": 0.8,
+        "cand_pass_rate": null
+      }
+    ]
+  },
+  {
+    "variant": "awq-ko-128",
+    "calib": "KO (128 passages)",
+    "summary": {
+      "shared_prompts": 60,
+      "total_tokens": 1760,
+      "mean_kl": 0.096034,
+      "p95_kl": 0.458731,
+      "max_kl": 4.793673,
+      "mean_js": 0.012115,
+      "top1_flips": 85,
+      "top1_flip_rate": 0.048295,
+      "base_ttft_ms": 61.16,
+      "cand_ttft_ms": 0.0,
+      "base_tps": 20.26,
+      "cand_tps": 0.0,
+      "speedup_x": 0.0,
+      "base_vram_mb": 4660.6,
+      "cand_vram_mb": 0.0,
+      "vram_saved_pct": 100.0
+    },
+    "by_category": [
+      {
+        "category": "arithmetic",
+        "count": 10,
+        "mean_kl": 0.183426,
+        "max_kl": 4.376751,
+        "flip_rate": 0.036207,
+        "base_pass_rate": 0.1,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "grammar",
+        "count": 10,
+        "mean_kl": 0.18134,
+        "max_kl": 4.793673,
+        "flip_rate": 0.102339,
+        "base_pass_rate": 0.5,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "citation",
+        "count": 10,
+        "mean_kl": 0.158598,
+        "max_kl": 4.130143,
+        "flip_rate": 0.030534,
+        "base_pass_rate": 1.0,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "long_ctx",
+        "count": 10,
+        "mean_kl": 0.135188,
+        "max_kl": 3.370571,
+        "flip_rate": 0.063536,
+        "base_pass_rate": 0.9,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "refusal",
+        "count": 10,
+        "mean_kl": 0.100217,
+        "max_kl": 0.532894,
+        "flip_rate": 0.0,
+        "base_pass_rate": 1.0,
+        "cand_pass_rate": null
+      },
+      {
+        "category": "json",
+        "count": 10,
+        "mean_kl": 0.014037,
+        "max_kl": 0.561917,
+        "flip_rate": 0.006349,
+        "base_pass_rate": 0.8,
+        "cand_pass_rate": null
+      }
+    ]
+  }
+]

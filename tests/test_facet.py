@@ -18,6 +18,7 @@ from facet import (
     compare_runs,
     compare_token,
     entropy,
+    expand_skip_groups,
     js_divergence,
     kl_divergence,
     load_prompts,
@@ -25,6 +26,7 @@ from facet import (
     render_layer_report_md,
     render_matrix_html,
     render_matrix_md,
+    render_recovery_report_md,
     render_xray_html,
     save_traces,
     score_output,
@@ -237,6 +239,97 @@ class MatrixAndLayerScanTests(unittest.TestCase):
         self.assertAlmostEqual(ranked[0]["recovery_share_pct"], 80.0, places=1)
         md = render_layer_report_md(ranked)
         self.assertIn("`lm_head`", md)
+
+    def test_expand_skip_groups(self) -> None:
+        self.assertEqual(expand_skip_groups(None, 28), [])
+        self.assertEqual(
+            expand_skip_groups("first_2,embed", 28),
+            ["model.layers.0", "model.layers.1", "model.embed_tokens", "lm_head"],
+        )
+        self.assertEqual(
+            expand_skip_groups("last_2", 10),
+            ["model.layers.8", "model.layers.9", "lm_head"],
+        )
+        self.assertEqual(
+            expand_skip_groups("middle", 10),
+            ["model.layers.3", "model.layers.4", "model.layers.5", "model.layers.6", "lm_head"],
+        )
+        self.assertEqual(expand_skip_groups("model.layers.0", 10, preserve_lm_head=False), ["model.layers.0"])
+
+    def test_recovery_report_and_cli(self) -> None:
+        a = str(ROOT / "examples" / "sample_fp16.jsonl")
+        b = str(ROOT / "examples" / "sample_int4.jsonl")
+        md = render_recovery_report_md(
+            [
+                {
+                    "model": "demo",
+                    "config": "nf4",
+                    "mean_kl": 0.4,
+                    "kl_delta_pct": None,
+                    "p95_kl": 1.2,
+                    "max_kl": 5.0,
+                    "flip_rate": 0.1,
+                    "flips": 10,
+                    "flip_delta_pp": None,
+                    "free_gen_acc": 0.7,
+                    "vram_mb": 2000.0,
+                    "extra_vram_mb": None,
+                },
+                {
+                    "model": "demo",
+                    "config": "nf4+first_4",
+                    "mean_kl": 0.2,
+                    "kl_delta_pct": -50.0,
+                    "p95_kl": 0.6,
+                    "max_kl": 2.5,
+                    "flip_rate": 0.05,
+                    "flips": 5,
+                    "flip_delta_pp": -5.0,
+                    "free_gen_acc": 0.75,
+                    "vram_mb": 2400.0,
+                    "extra_vram_mb": 400.0,
+                },
+            ]
+        )
+        self.assertIn("-50.0%", md)
+        self.assertIn("-5.00 pp", md)
+        with tempfile.TemporaryDirectory() as td:
+            out_md = Path(td) / "rec.md"
+            rc = cli_main(
+                [
+                    "recovery",
+                    "--baseline",
+                    a,
+                    "--run",
+                    f"nf4:{b}:{b}",
+                    "--run",
+                    f"nf4+first_4:{a}:{a}",
+                    "--out",
+                    str(out_md),
+                ]
+            )
+            self.assertEqual(rc, 0)
+            self.assertIn("-100.0%", out_md.read_text(encoding="utf-8"))
+
+    def test_matrix_bf16_score_lookup(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "demo_v2_bf16_score.md").write_text(
+                "# score\n- **Scored:** 7/10 (`70.0%`)\n| arithmetic | 7 | 10 | 70.0% |\n",
+                encoding="utf-8",
+            )
+            (d / "demo_v2_nf4_score.md").write_text(
+                "# score\n- **Scored:** 6/10 (`60.0%`)\n| arithmetic | 6 | 10 | 60.0% |\n",
+                encoding="utf-8",
+            )
+            fp16 = load_traces(ROOT / "examples" / "sample_fp16.jsonl")
+            int4 = load_traces(ROOT / "examples" / "sample_int4.jsonl")
+            comp = compare_runs(fp16, int4, label_base="bf16", label_cand="nf4")
+            (d / "demo_v2_bf16_vs_nf4.json").write_text(json.dumps(comp), encoding="utf-8")
+            mat = build_matrix([d / "demo_v2_bf16_vs_nf4.json"])
+            self.assertAlmostEqual(mat["runs"][0]["base_acc"], 0.7, places=4)
+            self.assertAlmostEqual(mat["runs"][0]["cand_acc"], 0.6, places=4)
+            self.assertIn("Base → Q", render_matrix_md(mat))
 
 
 if __name__ == "__main__":
