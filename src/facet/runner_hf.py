@@ -16,7 +16,7 @@ from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output
 
 PrecisionMode = Literal["fp16", "bf16", "int8", "nf4"]
-KvCacheMode = Literal["none", "int8", "int4"]
+KvCacheMode = Literal["none", "int8", "int4", "int4_sink", "int4_kivi", "int4_kivi_sink"]
 
 
 def _format_prompt(tokenizer, prompt_text: str, use_chat_template: bool) -> str:
@@ -99,9 +99,7 @@ def run_hf_trace(
             return None
         from transformers.cache_utils import DynamicCache
 
-        qmax = 255.0 if kv_cache == "int8" else 15.0
-
-        def _fq(t: torch.Tensor) -> torch.Tensor:
+        def _fq_per_token(t: torch.Tensor, qmax: float) -> torch.Tensor:
             f = t.float()
             tmin = f.amin(dim=-1, keepdim=True)
             tmax = f.amax(dim=-1, keepdim=True)
@@ -109,11 +107,95 @@ def run_hf_trace(
             q = torch.round((f - tmin) / scale).clamp(0.0, qmax)
             return (q * scale + tmin).to(t.dtype)
 
-        class _FakeQuantDynamicCache(DynamicCache):
-            def update(self, key_states, value_states, layer_idx, *args, **kwargs):
-                return super().update(_fq(key_states), _fq(value_states), layer_idx, *args, **kwargs)
+        def _fq_per_token_with_sink(t: torch.Tensor, qmax: float, start_pos: int, sink: int) -> torch.Tensor:
+            if sink <= 0 or start_pos >= sink:
+                return _fq_per_token(t, qmax)
+            seq_len = int(t.shape[-2])
+            keep = max(0, min(seq_len, sink - start_pos))
+            if keep >= seq_len:
+                return t
+            if keep == 0:
+                return _fq_per_token(t, qmax)
+            return torch.cat([t[:, :, :keep, :], _fq_per_token(t[:, :, keep:, :], qmax)], dim=-2)
 
-        return _FakeQuantDynamicCache()
+        def _fq_per_channel_group(t: torch.Tensor, qmax: float, group_size: int) -> torch.Tensor:
+            bsz, heads, seq_len, dim = t.shape
+            n_groups = seq_len // group_size
+            blk = t.float().view(bsz, heads, n_groups, group_size, dim)
+            tmin = blk.amin(dim=3, keepdim=True)
+            tmax = blk.amax(dim=3, keepdim=True)
+            scale = (tmax - tmin).clamp(min=1e-8) / qmax
+            q = torch.round((blk - tmin) / scale).clamp(0.0, qmax)
+            return (q * scale + tmin).view(bsz, heads, seq_len, dim).to(t.dtype)
+
+        if kv_cache in ("int8", "int4"):
+            qmax = 255.0 if kv_cache == "int8" else 15.0
+
+            class _FakeQuantDynamicCache(DynamicCache):
+                def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                    return super().update(
+                        _fq_per_token(key_states, qmax),
+                        _fq_per_token(value_states, qmax),
+                        layer_idx,
+                        *args,
+                        **kwargs,
+                    )
+
+            return _FakeQuantDynamicCache()
+
+        if kv_cache == "int4_sink":
+            sink_tokens = 4
+
+            class _SinkDynamicCache(DynamicCache):
+                def __init__(self):
+                    super().__init__()
+                    self._seen: dict[int, int] = {}
+
+                def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                    start = self._seen.get(layer_idx, 0)
+                    seq = int(key_states.shape[-2])
+                    self._seen[layer_idx] = start + seq
+                    k_q = _fq_per_token_with_sink(key_states, 15.0, start, sink_tokens)
+                    v_q = _fq_per_token_with_sink(value_states, 15.0, start, sink_tokens)
+                    return super().update(k_q, v_q, layer_idx, *args, **kwargs)
+
+            return _SinkDynamicCache()
+
+        if kv_cache in ("int4_kivi", "int4_kivi_sink"):
+            sink_tokens = 4 if kv_cache == "int4_kivi_sink" else 0
+            group_size = 32
+
+            class _KiviDynamicCache(DynamicCache):
+                def __init__(self):
+                    super().__init__()
+                    self._seen: dict[int, int] = {}
+                    self._k_q_end: dict[int, int] = {}
+
+                def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                    start = self._seen.get(layer_idx, 0)
+                    seq = int(key_states.shape[-2])
+                    self._seen[layer_idx] = start + seq
+                    v_q = _fq_per_token_with_sink(value_states, 15.0, start, sink_tokens)
+                    keys, values = super().update(key_states, v_q, layer_idx, *args, **kwargs)
+                    total_seq = int(keys.shape[-2])
+                    # Causal per-channel quantization: never peek at future target tokens in parallel TF chunk.
+                    limit = total_seq if (start == 0 or seq == 1) else start
+                    q_end = self._k_q_end.get(layer_idx, sink_tokens)
+                    n_groups = max(0, (limit - q_end) // group_size)
+                    if n_groups > 0:
+                        next_end = q_end + n_groups * group_size
+                        deq = _fq_per_channel_group(keys[:, :, q_end:next_end, :], 15.0, group_size)
+                        keys[:, :, q_end:next_end, :] = deq
+                        if hasattr(self, "layers") and layer_idx < len(self.layers):
+                            layer_obj = self.layers[layer_idx]
+                            if hasattr(layer_obj, "keys") and layer_obj.keys.data_ptr() != keys.data_ptr():
+                                layer_obj.keys[:, :, q_end:next_end, :] = deq
+                        self._k_q_end[layer_idx] = next_end
+                    return keys, values
+
+            return _KiviDynamicCache()
+
+        raise ValueError(f"Unsupported kv_cache mode: {kv_cache}")
 
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
@@ -212,6 +294,9 @@ def run_hf_trace(
                         break
                     next_input = torch.tensor([[chosen]], device=device, dtype=torch.long)
 
+        if kv_cache != "none" and torch.cuda.is_available():
+            past = None
+            torch.cuda.empty_cache()
         elapsed = max(1e-6, time.perf_counter() - t_start)
         tps = len(gen_tokens) / elapsed
         vram_mb = (torch.cuda.max_memory_allocated() / (1024 * 1024)) if torch.cuda.is_available() else 0.0
@@ -256,7 +341,7 @@ def run_hf_trace(
         if progress_every and (idx % progress_every == 0 or idx == total):
             wall = time.perf_counter() - run_start
             eta = (wall / idx) * (total - idx)
-            print(f"[{idx}/{total}] {model_id} ({precision}) elapsed={wall:.1f}s eta={eta:.1f}s")
+            print(f"[{idx}/{total}] {model_id} ({precision}) elapsed={wall:.1f}s eta={eta:.1f}s", flush=True)
 
     save_traces(traces, out_path)
     return traces

@@ -494,9 +494,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_api.add_argument("--base-url", required=True, help="e.g. http://127.0.0.1:8080")
     p_api.add_argument("--model", required=True, help="Model label stored in traces.")
     p_api.add_argument("--precision", default="api", help="e.g. bf16, q8_0, q5_k_m, q4_k_m, iq4_xs_ko")
-    p_api.add_argument("--backend", choices=["llama-cpp", "openai"], default="llama-cpp")
+    p_api.add_argument("--backend", choices=["llama-cpp", "openai", "vllm", "ollama"], default="llama-cpp")
     p_api.add_argument("--prompts", required=True, help="Path to diagnostic prompt JSONL.")
-    p_api.add_argument("--teacher-forcing-from", help="Align token positions to a baseline trace JSONL (llama-cpp backend).")
+    p_api.add_argument("--teacher-forcing-from", help="Align token positions to a baseline trace JSONL (llama-cpp or vllm backend).")
     p_api.add_argument("--no-chat-template", action="store_true")
     p_api.add_argument("--api-key")
     p_api.add_argument("--vram-mb", type=float, default=0.0, help="Optional measured server VRAM in MB.")
@@ -511,7 +511,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--prompts", required=True, help="Path to diagnostic prompt JSONL.")
     p_run.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="fp16")
     p_run.add_argument("--keep-fp16", help="Comma-separated layer groups/prefixes kept in FP16 (e.g. first_4 or first_4,last_4).")
-    p_run.add_argument("--kv-cache", choices=["none", "int8", "int4"], default="none", help="Simulate asymmetric per-token KV-cache quantization.")
+    p_run.add_argument(
+        "--kv-cache",
+        choices=["none", "int8", "int4", "int4_sink", "int4_kivi", "int4_kivi_sink"],
+        default="none",
+        help="Simulate KV-cache quantization (int8, int4, int4_sink, int4_kivi, int4_kivi_sink).",
+    )
     p_run.add_argument("--teacher-forcing-from", help="Align token positions to a baseline FP16 trace JSONL.")
     p_run.add_argument("--no-chat-template", action="store_true", help="Send raw prompt text without chat template.")
     p_run.add_argument("--trust-remote-code", action="store_true", help="Allow HuggingFace custom model code (needed for older transformers with EXAONE).")

@@ -38,8 +38,13 @@ from facet import (
     summarize_layer_sensitivity,
     validate_prompts,
 )
-from facet.cli import _parse_run_spec, main as cli_main
-from facet.runner_api import parse_llama_completion_probs, parse_openai_logprobs, run_api_trace
+from facet.cli import _parse_run_spec, build_parser, main as cli_main
+from facet.runner_api import (
+    parse_llama_completion_probs,
+    parse_openai_logprobs,
+    parse_vllm_echo_logprobs,
+    run_api_trace,
+)
 
 
 class DivergenceMathTests(unittest.TestCase):
@@ -479,6 +484,138 @@ class ApiRunnerTests(unittest.TestCase):
             comp = compare_runs(base, tf, label_base="fp16", label_cand="q8_0")
             self.assertAlmostEqual(comp["prompts"][0]["tokens"][0]["kl"], 0.0, places=6)
             self.assertFalse(comp["prompts"][0]["tokens"][0]["top1_flip"])
+
+    def test_kv_cache_cli_accepts_kivi_and_sink_modes(self) -> None:
+        parser = build_parser()
+        for mode in ("none", "int8", "int4", "int4_sink", "int4_kivi", "int4_kivi_sink"):
+            args = parser.parse_args(["run-hf", "--model", "demo", "--prompts", "p.jsonl", "--kv-cache", mode, "--out", "o.jsonl"])
+            self.assertEqual(args.kv_cache, mode)
+
+    def test_run_api_vllm_echo_teacher_forcing(self) -> None:
+        def fake_post(url: str, payload: dict, _headers: dict, _timeout: float) -> dict:
+            if url.endswith("/v1/completions"):
+                self.assertTrue(payload["echo"])
+                self.assertEqual(payload["max_tokens"], 0)
+                return {
+                    "choices": [
+                        {
+                            "logprobs": {
+                                "tokens": ["4+4?", "8", "원"],
+                                "token_logprobs": [None, math.log(0.8), math.log(0.9)],
+                                "top_logprobs": [
+                                    {},
+                                    {"8": math.log(0.8), "9": math.log(0.2)},
+                                    {"원": math.log(0.9), "달러": math.log(0.1)},
+                                ],
+                            }
+                        }
+                    ]
+                }
+            raise AssertionError(f"Unexpected URL: {url}")
+
+        with tempfile.TemporaryDirectory() as td:
+            prompts = Path(td) / "p.jsonl"
+            prompts.write_text(
+                json.dumps({"id": "V1", "category": "arithmetic", "prompt": "4+4?", "expected": "8원"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            base_out = Path(td) / "base.jsonl"
+            base = [
+                PromptTrace(
+                    id="V1",
+                    category="arithmetic",
+                    model="demo-vllm",
+                    precision="fp16",
+                    prompt="4+4?",
+                    output="8원",
+                    ttft_ms=10.0,
+                    tps=50.0,
+                    vram_mb=1000.0,
+                    expected="8원",
+                    tokens=[
+                        TokenStep(pos=0, token="8", token_id=23, prob=0.95, top_k=[{"token": "8", "prob": 0.95}, {"token": "9", "prob": 0.05}]),
+                        TokenStep(pos=1, token="원", token_id=24, prob=0.98, top_k=[{"token": "원", "prob": 0.98}]),
+                    ],
+                )
+            ]
+            save_traces(base, base_out)
+            tf_out = Path(td) / "tf.jsonl"
+            tf = run_api_trace(
+                "http://127.0.0.1:8000",
+                "demo-vllm",
+                prompts,
+                tf_out,
+                backend="vllm",
+                precision="awq4",
+                teacher_forcing_from=base_out,
+                post_fn=fake_post,
+                progress_every=0,
+            )
+            self.assertEqual(len(tf), 1)
+            self.assertTrue(tf[0].meta["teacher_forced"])
+            self.assertAlmostEqual(tf[0].tokens[0].prob, 0.8, places=5)
+            self.assertAlmostEqual(tf[0].tokens[1].prob, 0.9, places=5)
+            comp = compare_runs(base, tf, label_base="fp16", label_cand="awq4")
+            self.assertGreater(comp["summary"]["mean_kl"], 0.0)
+
+    def test_run_api_ollama_chat_with_and_without_logprobs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            prompts = Path(td) / "p.jsonl"
+            prompts.write_text(
+                json.dumps({"id": "O1", "category": "arithmetic", "prompt": "2+2?", "expected": "4"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+
+            def post_with_lp(url: str, _payload: dict, _headers: dict, _timeout: float) -> dict:
+                self.assertTrue(url.endswith("/v1/chat/completions"))
+                return {
+                    "choices": [
+                        {
+                            "message": {"content": "4"},
+                            "logprobs": {"content": [{"token": "4", "logprob": math.log(0.99), "top_logprobs": [{"token": "4", "logprob": math.log(0.99)}]}]},
+                        }
+                    ]
+                }
+
+            tr_lp = run_api_trace(
+                "http://127.0.0.1:11434",
+                "qwen2.5:7b",
+                prompts,
+                Path(td) / "o_lp.jsonl",
+                backend="ollama",
+                precision="ollama_q4",
+                post_fn=post_with_lp,
+                progress_every=0,
+            )
+            self.assertTrue(tr_lp[0].passed)
+            self.assertEqual(len(tr_lp[0].tokens), 1)
+            self.assertNotIn("ollama_fallback", tr_lp[0].meta)
+
+            def post_fallback(url: str, _payload: dict, _headers: dict, _timeout: float) -> dict:
+                if url.endswith("/v1/chat/completions"):
+                    return {"choices": [{"message": {"content": "4"}, "logprobs": None}]}
+                self.assertTrue(url.endswith("/api/chat"))
+                return {
+                    "message": {"content": "4"},
+                    "eval_count": 10,
+                    "eval_duration": 200_000_000,
+                    "prompt_eval_duration": 50_000_000,
+                }
+
+            tr_fb = run_api_trace(
+                "http://127.0.0.1:11434",
+                "qwen2.5:7b",
+                prompts,
+                Path(td) / "o_fb.jsonl",
+                backend="ollama",
+                precision="ollama_q4",
+                post_fn=post_fallback,
+                progress_every=0,
+            )
+            self.assertTrue(tr_fb[0].passed)
+            self.assertTrue(tr_fb[0].meta["ollama_fallback"])
+            self.assertAlmostEqual(tr_fb[0].tps, 50.0, places=3)
+            self.assertAlmostEqual(tr_fb[0].ttft_ms, 50.0, places=3)
 
 
 class GateAndLongCtxTests(unittest.TestCase):

@@ -9,10 +9,11 @@
 
 Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`) at the **token probability level** — pinpointing exactly which Korean diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first — then scans **layer sensitivity**, measures **mixed-precision recovery**, and renders standalone interactive **X-ray & Matrix HTML dashboards**.
 
-- **Live Real X-ray Demos (`RTX 4070 SUPER 12GB`, 180q):**
-  - [`EXAONE-3.5-2.4B-Instruct` (`FP16` vs `NF4`)](https://jsm0976.github.io/demos/facet-xray.html)
-  - [`Qwen2.5-3B-Instruct` (`FP16` vs `NF4`)](https://jsm0976.github.io/demos/facet-xray-qwen.html)
-  - [`v0.2.0` Unified Matrix Dashboard](https://jsm0976.github.io/demos/facet-matrix.html)
+- **Live Real X-ray Demos (`RTX 4070 SUPER 12GB`):**
+  - [`v0.8.0` Unified Matrix Dashboard (38 runs · Pareto + Layer Heatmap)](https://jsm0976.github.io/demos/facet-matrix.html)
+  - [`Qwen2.5-3B-Instruct` (`FP16` vs `KIVI+Sink INT4 KV`)](https://jsm0976.github.io/demos/facet-xray-kivi.html)
+  - [`EXAONE-3.5-2.4B-Instruct` (`FP16` vs `NF4`, 180q)](https://jsm0976.github.io/demos/facet-xray.html)
+  - [`Qwen2.5-3B-Instruct` (`FP16` vs `NF4`, 180q)](https://jsm0976.github.io/demos/facet-xray-qwen.html)
 - **Zero runtime dependencies** for validation, axis-aware scoring, divergence math (`KL` / `JS` / entropy / top-1 flips), matrix aggregation, recovery reports, and HTML X-ray rendering.
 - **Exact `token_id` teacher-forced scoring** (`--teacher-forcing-from`) keeps true 1:1 token alignment between `FP16`/`BF16` and quantized runs — avoiding BPE byte-fallback drift on Korean tokens.
 
@@ -195,6 +196,53 @@ Evaluated via `_FakeQuantDynamicCache` (per-token, per-head asymmetric uniform m
 
 ---
 
+## Real Results — `v0.8.0` (KIVI KV-Cache Recovery, `7B`/`7.8B` GGUF & Ollama/vLLM Backends)
+
+Full reports & unified **38-run** cross-format dashboard (`v0.30`–`v0.80`): [`results/v0.80/`](results/v0.80/) ([`all_formats_matrix.md`](results/v0.80/all_formats_matrix.md), [`all_formats_matrix.html`](results/v0.80/all_formats_matrix.html)).
+
+### 1. Resolving `Qwen2.5-3B` `INT4` KV-Cache Collapse (KIVI Per-Channel Key + Attention Sink)
+
+Added causal `--kv-cache int4_sink|int4_kivi|int4_kivi_sink` modes in [`src/facet/runner_hf.py`](src/facet/runner_hf.py) (per-channel Key quantization in completed 32-token blocks, per-token Value quantization, optional 4 FP16 sink tokens — zero future leakage in teacher forcing).
+
+| Model | Suite | Config | Mean KL | Δ vs `kv_int4` | p95 KL | Max KL | Top-1 Flip | Free-Gen Acc | Peak VRAM |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Qwen2.5-3B` | `long_ctx` (18q) | `fp16+kv_int4` | 15.8555 | — | 16.1181 | 16.12 | 100.00% (107) | 0.0% | 9,094 MB |
+| `Qwen2.5-3B` | `long_ctx` (18q) | `fp16+kv_int4_sink` | 16.1150 | `+1.6%` | 16.1181 | 16.12 | 100.00% (107) | 0.0% | 9,089 MB |
+| `Qwen2.5-3B` | `long_ctx` (18q) | **`fp16+kv_int4_kivi`** | **0.0019** | **`-100.0%`** | **0.0051** | **0.09** | **0.00%** (0) | **100.0%** | 9,094 MB |
+| `Qwen2.5-3B` | `long_ctx` (18q) | **`fp16+kv_int4_kivi_sink`** | **0.0020** | **`-100.0%`** | 0.0106 | **0.08** | **0.00%** (0) | **100.0%** | 9,094 MB |
+| `Qwen2.5-3B` | `long_ctx` (18q) | **`nf4+kv_int4_kivi_sink`** | **0.0009** | **`-100.0%`** | **0.0056** | **0.04** | **0.00%** (0) | **100.0%** | **5,174 MB** (`-3,920 MB`) |
+| `Qwen2.5-3B` | `60q v2` | `fp16+kv_int4` | 10.0005 | — | 16.1181 | 16.12 | 79.15% (1,382) | 3.3% | 6,048 MB |
+| `Qwen2.5-3B` | `60q v2` | `fp16+kv_int4_sink` | 9.5547 | `-4.5%` | 16.1180 | 16.12 | 77.78% (1,358) | 0.0% | 6,048 MB |
+| `Qwen2.5-3B` | `60q v2` | `fp16+kv_int4_kivi` | 0.1296 | `-98.7%` | 0.5224 | 15.19 | 5.50% (96) | **70.0%** | 6,048 MB |
+| `Qwen2.5-3B` | `60q v2` | **`fp16+kv_int4_kivi_sink`** | **0.1023** | **`-99.0%`** | **0.4413** | 14.87 | **4.70%** (82) | 66.7% | 6,048 MB |
+| `Qwen2.5-3B` | `60q v2` | `nf4+kv_int4_kivi_sink` | 0.3687 | `-96.3%` | 1.6919 | 16.03 | 12.08% (211) | 65.0% | **2,132 MB** (`-3,916 MB`) |
+| `EXAONE-3.5-2.4B` | `60q v2` | `fp16+kv_int4` | 0.1202 | — | 0.6056 | 8.58 | 5.74% (101) | 61.7% | 4,698 MB |
+| `EXAONE-3.5-2.4B` | `60q v2` | **`fp16+kv_int4_kivi_sink`** | **0.0196** | **`-83.7%`** | **0.0695** | **1.64** | **1.88%** (33) | **68.3%** | 4,698 MB |
+| `EXAONE-3.5-2.4B` | `60q v2` | `nf4+kv_int4` | 0.2294 | `+90.8%` | 1.1240 | 13.89 | 7.56% (133) | 65.0% | 2,243 MB (`-2,455 MB`) |
+| `EXAONE-3.5-2.4B` | `60q v2` | **`nf4+kv_int4_kivi_sink`** | **0.1184** | **`-1.5%`** | 0.6254 | 10.48 | 5.97% (105) | 65.0% | **2,243 MB** (`-2,455 MB`) |
+
+> **Key finding:** Protecting attention sinks alone (`int4_sink`) fails completely on `Qwen2.5-3B` (`16.12` KL, `0.0%` Acc). Switching Keys to **per-channel quantization (KIVI, `group_size=32`)** eliminates the collapse: **`long_ctx` drops from `15.86 → 0.0019` KL (`0` flips, `100.0%` Acc)**, and **`60q v2` drops `-99.0%` (`10.00 → 0.1023` KL, `4.70%` flips)** — even outperforming `EXAONE-2.4B`'s naive `kv_int4` by **`6.1×`** (`0.1202 → 0.0196` KL). Full recovery reports: [`qwen-3b_longctx_kivi_recovery.md`](results/v0.80/qwen-3b_longctx_kivi_recovery.md), [`qwen-3b_v2_kivi_recovery.md`](results/v0.80/qwen-3b_v2_kivi_recovery.md), [`exaone-2-4b_v2_kivi_recovery.md`](results/v0.80/exaone-2-4b_v2_kivi_recovery.md).
+
+### 2. `7B` / `7.8B` Real GGUF Benchmarks (`60q v2` · `-ngl 99`, `-c 2048`)
+
+| Model | Source / Quant | Mean KL | p95 KL | Max KL | Top-1 Flip | Est. VRAM | Free-Gen Acc |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `EXAONE-3.5-7.8B-GGUF` | `Q8_0` (`LGAI-EXAONE`) | **0.0136** | **0.0023** | 14.30 | **0.48%** (8) | 8,021 MB | 70.0% → **70.0%** |
+| `EXAONE-3.5-7.8B-GGUF` | `Q4_K_M` (`LGAI-EXAONE`) | **0.0917** | 0.2037 | 16.12 | **3.45%** (58) | **4,817 MB** | 70.0% → **73.3%** |
+| `EXAONE-3.5-7.8B-GGUF` | `IQ4_XS` (`LGAI-EXAONE`) | 0.0986 | 0.2167 | 16.12 | 4.04% (68) | **4,441 MB** | 70.0% → 70.0% |
+| `Qwen2.5-7B-GGUF` | `Q8_0` (`bartowski`*) | 0.1952 | 0.2420 | 16.12 | 4.33% (52) | 7,537 MB | 71.7% → 70.0% |
+| `Qwen2.5-7B-GGUF` | `Q4_K_M` (`bartowski`*) | 0.2495 | 0.5019 | 16.12 | 6.91% (83) | **4,668 MB** | 71.7% → 70.0% |
+| `Qwen2.5-7B-GGUF` | `IQ4_XS` (`bartowski`*) | 0.3238 | 0.7283 | 16.12 | 7.91% (95) | **4,138 MB** | 71.7% → 70.0% |
+
+*(\*Caveat: `EXAONE-3.5-7.8B` baseline & quants all come from official `LGAI-EXAONE/EXAONE-3.5-7.8B-Instruct-GGUF` (`BF16` Acc `70.0%`). `Qwen2.5-7B` uses official `Qwen/Qwen2.5-7B-Instruct-GGUF` `FP16` (`71.7%`) against `bartowski/Qwen2.5-7B-Instruct-GGUF` quants, so even `Q8_0` reflects minor cross-source conversion/rounding spikes (`HA03/HA08/HA10`). Both `7B`/`7.8B` baselines ran hybrid `-ngl 16 -c 2048` on 64 GB RAM; all quantized builds ran 100% GPU `-ngl 99`. Compared with `v0.30` `EXAONE-7.8B` `bitsandbytes NF4` (`7,018 MB`, `68.3%`), `GGUF Q4_K_M` saves **2.2 GB VRAM** while achieving **`73.3%` Acc**.)*
+
+### 3. Live Local `Ollama` & `vLLM` Serving Verification
+
+- **`--backend ollama`** tries `/v1/chat/completions` (`logprobs: true`) and falls back cleanly to native `/api/chat` when an Ollama build omits logprobs. Verified live on local `qwen2.5:7b` (`60q v2`, `32.8s`): **`41/60` (`68.3%`)**, **`60/60` logprobs** (`fallback=0`), **`42.1 tok/s`** ([`ollama_qwen2-5-7b_v2_score.md`](results/v0.80/ollama_qwen2-5-7b_v2_score.md)).
+- **`--backend vllm`** supports free-gen `/v1/chat/completions` and exact tail-aligned `--teacher-forcing-from` via `/v1/completions` (`echo: true, max_tokens: 0`).
+
+---
+
 ## Install
 
 ```bash
@@ -244,7 +292,11 @@ facet recovery --baseline base.jsonl --run nf4=nf4_tf.jsonl,nf4_free.jsonl --run
 
 # KV-cache quantization check on the 18-prompt Korean long-context needle suite
 facet validate examples/ko_longctx_v1.jsonl
-facet run-hf --model LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct --prompts examples/ko_longctx_v1.jsonl --precision nf4 --kv-cache int4 --teacher-forcing-from runs/v0.70/exaone-2-4b_longctx_fp16.jsonl --out out/longctx_nf4_kv4_tf.jsonl
+facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts examples/ko_longctx_v1.jsonl --precision nf4 --kv-cache int4_kivi_sink --teacher-forcing-from runs/v0.70/qwen-3b_longctx_fp16.jsonl --out out/longctx_nf4_kivi_sink_tf.jsonl
+
+# One-click Ollama & vLLM serving backends (zero runtime deps)
+facet run-api --backend ollama --base-url http://127.0.0.1:11434 --model qwen2.5:7b --precision ollama_q4 --prompts examples/ko_diagnostic_v2.jsonl --out out/ollama.jsonl
+facet run-api --backend vllm --base-url http://127.0.0.1:8000 --model Qwen/Qwen2.5-7B-Instruct-AWQ --precision awq4 --prompts examples/ko_diagnostic_v2.jsonl --teacher-forcing-from out/vllm_fp16.jsonl --out out/vllm_awq_tf.jsonl
 
 # CI regression gate (returns exit code 0 on PASS, 1 on FAIL)
 facet gate --from-report results/v0.60/exaone-2-4b-gguf_v2_bf16_vs_q8_0.html --max-mean-kl 0.05 --max-flip-rate 0.02 --max-axis-kl citation=0.05 --out out/gate.md
@@ -277,6 +329,7 @@ python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Ins
 - [x] `v0.5.0`: Projection-level sensitivity scan (`--preset projections`), Pareto budget optimizer (`facet recommend --budget-mb` with `llama.cpp --override-tensor` regex hints), 50:50 mixed `calib_ko_en_128.jsonl`, and per-layer AWQ MSE grid-search calibration ablation (`results/v0.50/`).
 - [x] `v0.6.0`: Zero-dependency `facet run-api` (`llama-cpp` KV-cached teacher forcing w/ UTF-8 split-byte alignment + `openai` backend), real `GGUF` (`Q8_0`/`Q5_K_M`/`Q4_K_M`) benchmarks, and real packed `llama-imatrix` `IQ4_XS` (`none`/`en`/`ko`/`ko_en`) ablation (`results/v0.60/`).
 - [x] `v0.7.0`: KV-cache quantization diagnostics (`--kv-cache int8|int4` + 18q Korean `ko_longctx_v1.jsonl`), `facet gate` CI regression gate (PASS/FAIL exit codes), and unified Pareto/heatmap matrix dashboard v2 (`results/v0.70/`).
+- [x] `v0.8.0`: Causal KIVI per-channel Key + attention sink KV-cache recovery (`int4_sink`/`int4_kivi`/`int4_kivi_sink`), `7B`/`7.8B` real GGUF benchmarks (`Q8_0`/`Q4_K_M`/`IQ4_XS`), and zero-dep `ollama`/`vllm` backends (`results/v0.80/`).
 
 ---
 

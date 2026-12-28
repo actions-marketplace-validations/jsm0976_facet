@@ -1,11 +1,13 @@
-"""Zero-dependency HTTP API runner for GGUF / llama-server / OpenAI-compatible backends.
+"""Zero-dependency HTTP API runner for GGUF / llama-server / vLLM / Ollama / OpenAI-compatible backends.
 
 Uses only Python stdlib (`urllib`, `json`, `math`, `time`) so `facet run-api`
 works out of the box with zero extra dependencies against:
-  - `llama-server` (`--backend llama-cpp`) — supports exact `token_id`
-    teacher-forced scoring via `/tokenize` + `/completion` prompt logprobs!
-  - OpenAI-compatible servers (`--backend openai`, e.g. `vLLM`, `Ollama`,
-    or `llama-server /v1/chat/completions`) — greedy free-gen logprobs.
+  - `llama-server` (`--backend llama-cpp`) — exact `token_id` teacher-forced scoring.
+  - `vLLM` (`--backend vllm`) — OpenAI-compat `/v1/chat/completions` free-gen &
+    `/v1/completions` `echo: true` teacher-forced scoring.
+  - `Ollama` (`--backend ollama`) — `/v1/chat/completions` logprobs with automatic
+    fallback to native `/api/chat` when logprobs are omitted.
+  - OpenAI-compatible servers (`--backend openai`) — greedy free-gen logprobs.
 """
 
 from __future__ import annotations
@@ -21,7 +23,7 @@ from typing import Any, Callable, Literal
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output
 
-ApiBackend = Literal["llama-cpp", "openai"]
+ApiBackend = Literal["llama-cpp", "openai", "vllm", "ollama"]
 PostFn = Callable[[str, dict[str, Any], dict[str, str], float], dict[str, Any]]
 
 
@@ -165,6 +167,46 @@ def _tokenize_llama(
     return [int(t) for t in toks]
 
 
+def parse_vllm_echo_logprobs(
+    logprobs_obj: dict[str, Any],
+    base_steps: list[TokenStep],
+    *,
+    top_k: int = 5,
+) -> list[TokenStep]:
+    """Align tail `len(base_steps)` entries from vLLM `/v1/completions` `echo=True` response."""
+    tokens = logprobs_obj.get("tokens") or []
+    token_lps = logprobs_obj.get("token_logprobs") or []
+    top_lps = logprobs_obj.get("top_logprobs") or []
+    n = len(base_steps)
+    start = max(0, len(tokens) - n)
+    steps: list[TokenStep] = []
+    for pos, base_step in enumerate(base_steps):
+        idx = start + pos
+        base_tok = base_step.token
+        tid = base_step.token_id
+        if idx >= len(tokens):
+            steps.append(TokenStep(pos=pos, token=base_tok, token_id=tid, prob=0.0, top_k=[{"token": base_tok, "prob": 0.0}]))
+            continue
+        tok_str = str(tokens[idx])
+        top_map = top_lps[idx] if idx < len(top_lps) and isinstance(top_lps[idx], dict) else {}
+        top_items = sorted(
+            ({"token": str(k), "prob": _safe_exp(v)} for k, v in top_map.items()),
+            key=lambda x: x["prob"],
+            reverse=True,
+        )[:top_k]
+        raw_lp = token_lps[idx] if idx < len(token_lps) else None
+        if base_tok in top_map:
+            prob = _safe_exp(top_map[base_tok])
+        elif tok_str == base_tok and raw_lp is not None:
+            prob = _safe_exp(raw_lp)
+        else:
+            prob = 0.0
+        if not top_items:
+            top_items = [{"token": tok_str, "prob": _safe_exp(raw_lp)}]
+        steps.append(TokenStep(pos=pos, token=base_tok, token_id=tid, prob=prob, top_k=top_items))
+    return steps
+
+
 def run_api_trace(
     base_url: str,
     model_id: str,
@@ -191,8 +233,8 @@ def run_api_trace(
     prompts = load_prompts(prompts_path)
     teacher_map: dict[str, list[TokenStep]] = {}
     if teacher_forcing_from:
-        if backend != "llama-cpp":
-            raise ValueError("--teacher-forcing-from is currently supported with --backend llama-cpp")
+        if backend not in ("llama-cpp", "vllm"):
+            raise ValueError("--teacher-forcing-from is currently supported with --backend llama-cpp or vllm")
         for tr in load_traces(teacher_forcing_from):
             teacher_map[tr.id] = list(tr.tokens)
 
@@ -356,6 +398,79 @@ def run_api_trace(
                 if expected
                 else None
             )
+        elif backend == "vllm" and pid in teacher_map and teacher_map[pid]:
+            teacher_mode = True
+            base_steps = teacher_map[pid]
+            target_text = "".join(s.token for s in base_steps)
+            payload = {
+                "model": model_id,
+                "prompt": raw_prompt + target_text,
+                "max_tokens": 0,
+                "echo": True,
+                "logprobs": top_k,
+                "temperature": 0.0,
+            }
+            res = do_post(f"{url}/v1/completions", payload, headers, timeout)
+            elapsed = max(1e-6, time.perf_counter() - t0)
+            choice = (res.get("choices") or [{}])[0]
+            lp_obj = choice.get("logprobs") or {}
+            steps = parse_vllm_echo_logprobs(lp_obj, base_steps, top_k=top_k)
+            output_text = target_text
+            tps = len(steps) / elapsed
+            ttft_ms = elapsed * 1000.0
+            passed = None
+        elif backend == "ollama":
+            use_fallback = False
+            res = {}
+            payload = {
+                "model": model_id,
+                "messages": [{"role": "user", "content": raw_prompt}],
+                "temperature": 0.0,
+                "max_tokens": max_new_tokens,
+                "logprobs": True,
+                "top_logprobs": top_k,
+                "seed": 0,
+            }
+            try:
+                res = do_post(f"{url}/v1/chat/completions", payload, headers, timeout)
+                choice = (res.get("choices") or [{}])[0]
+                content_lp = (choice.get("logprobs") or {}).get("content") or []
+                if content_lp:
+                    elapsed = max(1e-6, time.perf_counter() - t0)
+                    msg = choice.get("message") or {}
+                    output_text = str(msg.get("content", ""))
+                    steps = parse_openai_logprobs(content_lp, top_k=top_k)
+                    tps = len(steps) / elapsed
+                    ttft_ms = elapsed * 1000.0
+                else:
+                    use_fallback = True
+            except RuntimeError as exc:
+                if "HTTP 400" in str(exc) or "HTTP 404" in str(exc):
+                    use_fallback = True
+                else:
+                    raise
+            if use_fallback:
+                chat_payload = {
+                    "model": model_id,
+                    "messages": [{"role": "user", "content": raw_prompt}],
+                    "stream": False,
+                    "options": {"temperature": 0.0, "num_predict": max_new_tokens, "seed": 0},
+                }
+                res = do_post(f"{url}/api/chat", chat_payload, headers, timeout)
+                elapsed = max(1e-6, time.perf_counter() - t0)
+                output_text = str((res.get("message") or {}).get("content", ""))
+                steps = []
+                eval_count = float(res.get("eval_count") or 0.0)
+                eval_ns = float(res.get("eval_duration") or 0.0)
+                prompt_ns = float(res.get("prompt_eval_duration") or 0.0)
+                tps = (eval_count / (eval_ns / 1e9)) if eval_ns > 0 and eval_count > 0 else 0.0
+                ttft_ms = (prompt_ns / 1e6) if prompt_ns > 0 else (elapsed * 1000.0)
+                omitted_prob_pos = [-1]
+            passed = (
+                score_output(category, output_text, expected, accepted=item.get("accepted"), meta=item.get("meta"))
+                if expected
+                else None
+            )
         else:
             payload = {
                 "model": model_id,
@@ -402,7 +517,8 @@ def run_api_trace(
                     "chat_template": use_chat_template,
                     "base_url": url,
                     **({"missing_prob_positions": missing_prob_pos} if teacher_mode and missing_prob_pos else {}),
-                    **({"omitted_prob_positions": omitted_prob_pos} if not teacher_mode and omitted_prob_pos else {}),
+                    **({"omitted_prob_positions": omitted_prob_pos} if not teacher_mode and omitted_prob_pos and omitted_prob_pos != [-1] else {}),
+                    **({"ollama_fallback": True} if omitted_prob_pos == [-1] else {}),
                     **dict(item.get("meta", {})),
                 },
             )
