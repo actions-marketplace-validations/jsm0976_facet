@@ -96,6 +96,38 @@ Using [`scripts/run_calib_ptq_ablation.py`](scripts/run_calib_ptq_ablation.py) (
 
 ---
 
+## Real Results — `v0.5.0` (Projection Sensitivity, Pareto Recommender & AWQ Grid-Search Calibration)
+
+Full reports & JSON scan outputs: [`results/v0.50/`](results/v0.50/).
+
+### 1. Pareto Mixed-Precision Recovery (`facet layer-scan --preset projections` → `facet recommend`)
+
+Instead of keeping entire 4-layer blocks in `FP16`, `facet recommend --budget-mb` selects the highest-efficiency non-overlapping projection subset (`down_proj`, `o_proj`, `attn`, `mlp`) and outputs both `--keep-fp16` flags and `llama.cpp --override-tensor` regex hints.
+
+| Model | Config | Mean KL | Δ vs Uniform | p95 KL | Max KL | Top-1 Flip | Peak VRAM | Δ VRAM |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `EXAONE-3.5-2.4B` | `nf4` | 0.1023 | — | 0.5702 | 9.47 | 5.74% (101) | 2,322 MB | — |
+| `EXAONE-3.5-2.4B` | **`nf4+first_4:down_proj,o_proj`** | **0.0825** | **`-19.4%`** | **0.4164** | **4.16** | **5.06%** (89) | 2,653 MB | **`+331 MB`** |
+| `EXAONE-3.5-2.4B` | `nf4+first_4` (full block) | 0.0776 | `-24.2%` | 0.4571 | 4.33 | 5.23% (92) | 3,272 MB | `+949 MB` |
+| `Qwen2.5-3B` | `nf4` | 0.3559 | — | 1.7169 | 16.12 | 11.11% (194) | 2,226 MB | — |
+| `Qwen2.5-3B` | **`nf4+first_4:attn,last_4:attn`** | **0.3290** | **`-7.6%`** | 1.5805 | **15.62** | 10.65% (186) | 2,328 MB | **`+103 MB`** |
+| `Qwen2.5-3B` | `nf4+first_4` (full block) | 0.3230 | `-9.3%` | 1.5229 | 15.96 | 10.25% (179) | 2,660 MB | `+434 MB` |
+
+> **Key finding:** On `EXAONE-2.4B`, keeping only `first_4:down_proj,o_proj` uses **`-65%` less extra VRAM** than full `first_4` (`+331` vs `+949 MB`) while delivering **better `p95 KL` (`0.4164` vs `0.4571`), `Max KL` (`4.16` vs `4.33`), and fewer flips (`89` vs `92`)**. On `Qwen2.5-3B`, `first_4:attn,last_4:attn` recovers **82% of full `first_4`'s KL drop in just `+103 MB` (`-76%` VRAM)**! On `Qwen2.5-7B`, [`qwen-7b_recommend.md`](results/v0.50/qwen-7b_recommend.md) identifies `last_4:down_proj,last_4:attn,first_4:o_proj` (`+650 MB`, est. `+0.0556` KL drop — `1.7×` full `last_4`'s estimate in half the VRAM).
+
+### 2. True AWQ Per-Layer MSE Grid-Search Calibration (`KO` vs `EN` vs `KO+EN` 50:50)
+
+Upgraded [`scripts/run_calib_ptq_ablation.py`](scripts/run_calib_ptq_ablation.py) with `--grid-search` (`α ∈ {0.0, 0.2, 0.4, 0.6, 0.8}` per linear layer minimizing output MSE) and matched 50:50 mixed [`examples/calib_ko_en_128.jsonl`](examples/calib_ko_en_128.jsonl) (zero leakage against both `v1` and `v2`):
+
+| Model | `rtn4` | `awq-en-128` | `awq-ko-128` | `awq-ko-en-128` |
+| --- | ---: | ---: | ---: | ---: |
+| [`EXAONE-3.5-2.4B`](results/v0.50/exaone-2-4b_grid_calib_ablation.md) | 0.1755 (`6.82%` flip) | 0.1211 (`-31.0%`, `5.97%`) | 0.1053 (`-40.0%`, `5.62%`, **`Max 5.81`**) | **0.1028 (`-41.4%`, `p95 0.5137`, `5.23%` flip)** |
+| [`Qwen2.5-3B`](results/v0.50/qwen-3b_grid_calib_ablation.md) | 0.6130 (`15.69%` flip) | 0.4452 (`-27.4%`, `12.31%`) | **0.3579 (`-41.6%`, `12.03%`)** | 0.3995 (`-34.8%`, **`p95 1.7180`, `11.34%` flip**) |
+
+> **Reversal vs fixed `α=0.5`:** With per-layer MSE grid search (`α* ≈ 0.38–0.47`), **`awq-ko-128` beats `awq-en-128` on BOTH models** (including `Qwen2.5-3B`, reversing the `v0.4.0` fixed-`α` result!), and **50:50 mixed `awq-ko-en-128`** achieves the **lowest Top-1 Flip Rate and lowest `p95 KL` on both models** while eliminating `Qwen2.5-3B`'s `grammar` spike (`2.2806 → 0.8436`).
+
+---
+
 ## Install
 
 ```bash
@@ -131,9 +163,10 @@ facet xray examples/sample_fp16.jsonl examples/sample_int4.jsonl --autoscore --o
 facet matrix results/v0.20 --format md
 facet matrix results/v0.40 --pattern "*_v2_fp16_vs_*.html" --format html --out out/matrix.html
 
-# Layer sensitivity scan & mixed-precision NF4 run (GPU)
-facet layer-scan --model Qwen/Qwen2.5-3B-Instruct --baseline runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --precision nf4 --out out/layer_scan.md
-facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts examples/ko_diagnostic_v2.jsonl --precision nf4 --keep-fp16 first_4,last_4 --teacher-forcing-from runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --out out/mixed_tf.jsonl
+# Layer sensitivity scan, Pareto recommendation & mixed-precision NF4 run
+facet layer-scan --model Qwen/Qwen2.5-3B-Instruct --baseline runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --preset projections --precision nf4 --out out/proj_scan.md --json-out out/proj_scan.json
+facet recommend out/proj_scan.json --budget-mb 500 --num-layers 36 --out out/recommend.md
+facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts examples/ko_diagnostic_v2.jsonl --precision nf4 --keep-fp16 first_4:attn,last_4:attn --teacher-forcing-from runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --out out/mixed_tf.jsonl
 
 # Compare uniform vs mixed-precision recovery (zero deps, Windows-safe `label=tf[,free]`)
 facet recovery --baseline base.jsonl --run nf4=nf4_tf.jsonl,nf4_free.jsonl --run nf4+first_4=mp_tf.jsonl,mp_free.jsonl --out out/recovery.md
@@ -159,7 +192,10 @@ python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Ins
 - [x] `v0.2.0`: Real `EXAONE-3.5-2.4B` & `Qwen2.5-3B` runs (`FP16` vs `INT8` vs `NF4`) on `RTX 4070 SUPER 12GB`, checked-in reports & live interactive X-ray demos.
 - [x] `v0.2.1` / `v0.2.2`: 3-column interactive X-ray workbench, `facet matrix` dashboard, flip taxonomy, 60q hard stress suite (`ko_diagnostic_v2.jsonl`).
 - [x] `v0.3.0`: `7B`/`7.8B` scale sweep (`Qwen2.5-7B` INT8/NF4, `EXAONE-3.5-7.8B` NF4) + pure-PyTorch AWQ-style KO vs EN calibration ablation (`calib_{ko,en}_128.jsonl`).
-- [x] `v0.4.0`: Cross-scale layer sensitivity scan (`2.4B`/`3B`/`7B`), `--keep-fp16` mixed-precision CLI, `facet recovery` report generator, and real mixed-precision recovery benchmarks (`-17.8%` to `-39.0%` Mean KL).
+- [x] `v0.4.0` / `v0.4.1`: Cross-scale layer sensitivity scan (`2.4B`/`3B`/`7B`), `--keep-fp16` mixed-precision CLI, `facet recovery` report generator (with POSIX & Windows path parsing fix in `v0.4.1`), and real mixed-precision recovery benchmarks (`-17.8%` to `-39.0%` Mean KL).
+- [x] `v0.5.0`: Projection-level sensitivity scan (`--preset projections`), Pareto budget optimizer (`facet recommend --budget-mb` with `llama.cpp --override-tensor` regex hints), 50:50 mixed `calib_ko_en_128.jsonl`, and per-layer AWQ MSE grid-search calibration ablation (`results/v0.50/`).
+- [ ] `v0.6.0`: Real `GGUF` (`llama.cpp` / `Ollama` API logprobs) runner & `imatrix` KO vs EN ablation.
+- [ ] `v0.7.0`: KV-cache quantization diagnostics, `facet gate` CI regression gate, and unified Pareto/heatmap matrix dashboard v2.
 
 ---
 

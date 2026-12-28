@@ -10,7 +10,10 @@ from typing import Sequence
 
 from facet.divergence import compare_runs
 from facet.layer_scan import (
+    SCAN_PRESETS,
+    recommend_mixed_precision,
     render_layer_report_md,
+    render_recommend_md,
     render_recovery_report_md,
     run_layer_scan_hf,
     save_layer_report,
@@ -151,24 +154,45 @@ def _cmd_matrix(args: argparse.Namespace) -> int:
 
 
 def _cmd_layer_scan(args: argparse.Namespace) -> int:
+    if args.preset and args.groups == "embed,first_4,middle,last_4,lm_head":
+        groups = SCAN_PRESETS[args.preset]
+    else:
+        groups = tuple(g.strip() for g in args.groups.split(",") if g.strip())
     rows = run_layer_scan_hf(
         args.model,
         args.baseline,
-        groups=tuple(g.strip() for g in args.groups.split(",") if g.strip()),
+        groups=groups,
         precision=args.precision,
         max_prompts=args.max_prompts,
         trust_remote_code=args.trust_remote_code,
     )
+    title = f"facet Layer Sensitivity — {args.model} ({args.precision.upper()})"
+    if args.json_out:
+        save_layer_report(rows, args.json_out, fmt="json", title=title)
+        print(f"wrote {args.json_out}")
     if args.out:
-        save_layer_report(rows, args.out, fmt=args.format, title=f"facet Layer Sensitivity — {args.model} ({args.precision.upper()})")
+        save_layer_report(rows, args.out, fmt=args.format, title=title)
         print(f"wrote {args.out}")
-    else:
+    elif not args.json_out:
         if args.format == "json":
             sys.stdout.write(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
         else:
-            sys.stdout.write(
-                render_layer_report_md(rows, title=f"facet Layer Sensitivity — {args.model} ({args.precision.upper()})")
-            )
+            sys.stdout.write(render_layer_report_md(rows, title=title))
+    return 0
+
+
+def _cmd_recommend(args: argparse.Namespace) -> int:
+    rows = json.loads(Path(args.scan_json).read_text(encoding="utf-8-sig"))
+    rec = recommend_mixed_precision(
+        rows,
+        budget_mb=args.budget_mb,
+        max_groups=args.max_groups,
+        num_layers=args.num_layers,
+    )
+    if args.format == "json":
+        _write_or_print(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(render_recommend_md(rec, title=args.title), args.out)
     return 0
 
 
@@ -331,12 +355,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_ls.add_argument("--model", required=True)
     p_ls.add_argument("--baseline", required=True, help="Baseline FP16 trace JSONL with token_id values.")
     p_ls.add_argument("--groups", default="embed,first_4,middle,last_4,lm_head")
+    p_ls.add_argument("--preset", choices=sorted(SCAN_PRESETS.keys()), help="Named scan preset (blocks or projections).")
     p_ls.add_argument("--precision", choices=["int8", "nf4"], default="nf4")
     p_ls.add_argument("--max-prompts", type=int, default=24)
     p_ls.add_argument("--trust-remote-code", action="store_true")
     p_ls.add_argument("--format", choices=["md", "json"], default="md")
+    p_ls.add_argument("--json-out", help="Optional path to also write JSON scan output alongside --out.")
     p_ls.add_argument("--out")
     p_ls.set_defaults(func=_cmd_layer_scan)
+
+    p_rec_opt = sub.add_parser("recommend", help="Recommend Pareto-optimal --keep-fp16 recipe within a VRAM budget.")
+    p_rec_opt.add_argument("scan_json", help="JSON report produced by `facet layer-scan --json-out`.")
+    p_rec_opt.add_argument("--budget-mb", type=float, required=True, help="Maximum extra FP16 weight VRAM budget in MB.")
+    p_rec_opt.add_argument("--max-groups", type=int, default=3)
+    p_rec_opt.add_argument("--num-layers", type=int, help="Optional transformer layer count for exact overlap & llama.cpp regex.")
+    p_rec_opt.add_argument("--title", default="facet Mixed-Precision Recommendation")
+    p_rec_opt.add_argument("--format", choices=["md", "json"], default="md")
+    p_rec_opt.add_argument("--out")
+    p_rec_opt.set_defaults(func=_cmd_recommend)
 
     p_rec = sub.add_parser("recovery", help="Compare uniform vs mixed-precision quantized runs.")
     p_rec.add_argument("--baseline", required=True, help="Full-precision baseline trace JSONL.")

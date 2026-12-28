@@ -1,12 +1,14 @@
-"""Layer-group quantization sensitivity analysis & mixed-precision recovery (v0.4.0).
+"""Layer-group quantization sensitivity analysis & mixed-precision recovery (v0.5.0).
 
-Pure-stdlib ranking/reporting helpers plus lazy-imported GPU runner hook so
-`facet` keeps zero runtime dependencies on CPU machines.
+Pure-stdlib ranking, Pareto VRAM-budget recommendation, and reporting helpers
+plus lazy-imported GPU runner hook so `facet` keeps zero runtime dependencies
+on CPU machines.
 """
 
 from __future__ import annotations
 
 import gc
+import itertools
 import json
 import re
 from pathlib import Path
@@ -14,6 +16,67 @@ from typing import Any, Sequence
 
 _FIRST_N_RE = re.compile(r"^first_(\d+)$")
 _LAST_N_RE = re.compile(r"^last_(\d+)$")
+_LAYER_K_RE = re.compile(r"^layer_(\d+)$")
+
+_ATTN_PROJS = {"q_proj", "k_proj", "v_proj", "o_proj"}
+_MLP_PROJS = {"gate_proj", "up_proj", "down_proj"}
+_LLAMA_TENSOR_MAP = {
+    "attn": "attn_",
+    "mlp": "ffn_",
+    "q_proj": "attn_q",
+    "k_proj": "attn_k",
+    "v_proj": "attn_v",
+    "o_proj": "attn_output",
+    "gate_proj": "ffn_gate",
+    "up_proj": "ffn_up",
+    "down_proj": "ffn_down",
+}
+
+SCAN_PRESETS: dict[str, tuple[str, ...]] = {
+    "blocks": ("embed", "first_4", "middle", "last_4", "lm_head"),
+    "projections": (
+        "first_4:attn",
+        "first_4:mlp",
+        "first_4:down_proj",
+        "first_4:o_proj",
+        "middle:down_proj",
+        "last_4:attn",
+        "last_4:mlp",
+        "last_4:down_proj",
+    ),
+}
+
+
+def _resolve_subspec(subspec: str | None) -> str:
+    if not subspec:
+        return ""
+    if subspec == "attn":
+        return ".self_attn"
+    if subspec == "mlp":
+        return ".mlp"
+    if subspec in _ATTN_PROJS:
+        return f".self_attn.{subspec}"
+    if subspec in _MLP_PROJS:
+        return f".mlp.{subspec}"
+    raise ValueError(f"Unsupported layer subspec: {subspec!r}")
+
+
+def _layer_indices_for_base(base: str, num_layers: int) -> list[int] | None:
+    if base == "all":
+        return list(range(num_layers))
+    if base == "middle":
+        start = max(0, num_layers // 2 - 2)
+        end = min(num_layers, num_layers // 2 + 2)
+        return list(range(start, end))
+    if (m := _FIRST_N_RE.match(base)) is not None:
+        return list(range(min(int(m.group(1)), num_layers)))
+    if (m := _LAST_N_RE.match(base)) is not None:
+        n = min(int(m.group(1)), num_layers)
+        return list(range(max(0, num_layers - n), num_layers))
+    if (m := _LAYER_K_RE.match(base)) is not None:
+        k = int(m.group(1))
+        return [k] if 0 <= k < num_layers else []
+    return None
 
 
 def expand_skip_groups(
@@ -22,13 +85,14 @@ def expand_skip_groups(
     *,
     preserve_lm_head: bool = True,
 ) -> list[str]:
-    """Expand semantic layer-group specs into ``llm_int8_skip_modules`` entries.
+    """Expand semantic layer-group / projection specs into ``llm_int8_skip_modules``.
 
-    Supports ``embed``, ``lm_head``, ``first_N`` (e.g. ``first_4``), ``middle``,
-    ``last_N`` (e.g. ``last_4``), as well as raw module prefixes such as
-    ``model.layers.0``. Always appends ``lm_head`` when non-empty and
-    ``preserve_lm_head=True`` so transformers does not override its default
-    exclusion and quantize tied ``lm_head`` into a broken ``Linear4bit``.
+    Supports base groups ``embed``, ``lm_head``, ``first_N``, ``last_N``,
+    ``middle``, ``all``, ``layer_K``, plus optional ``:<subspec>`` suffixes
+    (``attn``, ``mlp``, ``q_proj``, ``k_proj``, ``v_proj``, ``o_proj``,
+    ``gate_proj``, ``up_proj``, ``down_proj``) and raw module paths. Always
+    appends ``lm_head`` when non-empty and ``preserve_lm_head=True`` so
+    transformers does not quantize tied ``lm_head`` into a broken ``Linear4bit``.
     """
     if not spec:
         return []
@@ -41,24 +105,86 @@ def expand_skip_groups(
     for item in items:
         if item == "lm_head":
             out.append("lm_head")
-        elif item == "embed":
+            continue
+        if item == "embed":
             out.append("model.embed_tokens")
-        elif item == "middle":
-            start = max(0, num_layers // 2 - 2)
-            end = min(num_layers, num_layers // 2 + 2)
-            out.extend(f"model.layers.{i}" for i in range(start, end))
-        elif (m := _FIRST_N_RE.match(item)) is not None:
-            n = min(int(m.group(1)), num_layers)
-            out.extend(f"model.layers.{i}" for i in range(n))
-        elif (m := _LAST_N_RE.match(item)) is not None:
-            n = min(int(m.group(1)), num_layers)
-            out.extend(f"model.layers.{i}" for i in range(max(0, num_layers - n), num_layers))
+            continue
+        base, subspec = item.split(":", 1) if ":" in item else (item, None)
+        indices = _layer_indices_for_base(base, num_layers)
+        if indices is not None:
+            suffix = _resolve_subspec(subspec)
+            out.extend(f"model.layers.{i}{suffix}" for i in indices)
         else:
             out.append(item)
 
     if preserve_lm_head and "lm_head" not in out:
         out.append("lm_head")
     return list(dict.fromkeys(out))
+
+
+def _group_coverage(group: str, num_layers: int | None) -> tuple[set[int], str] | None:
+    """Return (layer_indices, scope) for overlap checks between candidate groups."""
+    if group in ("embed", "lm_head"):
+        return None
+    base, subspec = group.split(":", 1) if ":" in group else (group, "block")
+    if num_layers is not None:
+        idxs = _layer_indices_for_base(base, num_layers)
+        if idxs is not None:
+            return set(idxs), subspec
+    # Fallback symbolic index markers when num_layers is unknown.
+    sym_map = {"first_4": {0, 1, 2, 3}, "middle": {100, 101, 102, 103}, "last_4": {200, 201, 202, 203}}
+    if base in sym_map:
+        return sym_map[base], subspec
+    return None
+
+
+def _scopes_overlap(a: str, b: str) -> bool:
+    if a == b or "block" in (a, b):
+        return True
+    if a == "attn" and b in _ATTN_PROJS:
+        return True
+    if b == "attn" and a in _ATTN_PROJS:
+        return True
+    if a == "mlp" and b in _MLP_PROJS:
+        return True
+    if b == "mlp" and a in _MLP_PROJS:
+        return True
+    return False
+
+
+def _groups_overlap(ga: str, gb: str, num_layers: int | None) -> bool:
+    ca = _group_coverage(ga, num_layers)
+    cb = _group_coverage(gb, num_layers)
+    if ca is None or cb is None:
+        return ga == gb
+    ia, sa = ca
+    ib, sb = cb
+    if not (ia & ib):
+        return False
+    return _scopes_overlap(sa, sb)
+
+
+def _to_llama_override_regex(groups: Sequence[str], num_layers: int | None) -> str:
+    """Generate a best-effort `llama.cpp --override-tensor` regex hint."""
+    parts: list[str] = []
+    for g in groups:
+        if g in ("embed", "lm_head"):
+            parts.append("output\\.weight=F16" if g == "lm_head" else "token_embd\\.weight=F16")
+            continue
+        base, subspec = g.split(":", 1) if ":" in g else (g, None)
+        if num_layers is not None and (idxs := _layer_indices_for_base(base, num_layers)) is not None:
+            blk = "(" + "|".join(str(i) for i in idxs) + ")"
+        else:
+            blk = f"<{base}>"
+        if not subspec:
+            parts.append(f"blk\\.{blk}\\..*\\.weight=F16")
+        else:
+            tok = _LLAMA_TENSOR_MAP.get(subspec, subspec)
+            if subspec in ("attn", "mlp"):
+                parts.append(f"blk\\.{blk}\\.{tok}.*\\.weight=F16")
+            else:
+                parts.append(f"blk\\.{blk}\\.{tok}\\.weight=F16")
+    return " , ".join(parts)
 
 
 def summarize_layer_sensitivity(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -68,6 +194,7 @@ def summarize_layer_sensitivity(rows: Sequence[dict[str, Any]]) -> list[dict[str
     out: list[dict[str, Any]] = []
     for idx, row in enumerate(ranked, start=1):
         drop = float(row.get("kl_drop", 0.0))
+        extra_vram = float(row.get("extra_vram_mb", 0.0))
         entry: dict[str, Any] = {
             "rank": idx,
             "group": str(row["group"]),
@@ -75,7 +202,8 @@ def summarize_layer_sensitivity(rows: Sequence[dict[str, Any]]) -> list[dict[str
             "restored_kl": round(float(row.get("restored_kl", 0.0)), 6),
             "kl_drop": round(drop, 6),
             "recovery_share_pct": round((max(0.0, drop) / total_drop) * 100.0, 1) if total_drop > 0 else 0.0,
-            "extra_vram_mb": round(float(row.get("extra_vram_mb", 0.0)), 1),
+            "extra_vram_mb": round(extra_vram, 1),
+            "kl_per_100mb": round((drop / extra_vram) * 100.0, 4) if extra_vram > 0 else 0.0,
         }
         if "base_vram_mb" in row:
             entry["base_vram_mb"] = round(float(row["base_vram_mb"]), 1)
@@ -85,18 +213,128 @@ def summarize_layer_sensitivity(rows: Sequence[dict[str, Any]]) -> list[dict[str
     return out
 
 
+def recommend_mixed_precision(
+    scan_rows: Sequence[dict[str, Any]],
+    *,
+    budget_mb: float,
+    max_groups: int = 3,
+    num_layers: int | None = None,
+) -> dict[str, Any]:
+    """Select the highest estimated KL recovery non-overlapping subset within ``budget_mb``."""
+    candidates = [
+        {
+            "group": str(r["group"]),
+            "kl_drop": float(r.get("kl_drop", 0.0)),
+            "extra_vram_mb": float(r.get("extra_vram_mb", 0.0)),
+            "kl_per_100mb": round((float(r.get("kl_drop", 0.0)) / float(r.get("extra_vram_mb", 1.0))) * 100.0, 4),
+        }
+        for r in scan_rows
+        if float(r.get("kl_drop", 0.0)) > 0.0 and float(r.get("extra_vram_mb", 0.0)) > 0.0
+    ]
+    ranked_eff = sorted(candidates, key=lambda c: c["kl_per_100mb"], reverse=True)
+
+    best_combo: tuple[dict[str, Any], ...] = ()
+    best_drop = -1.0
+    best_vram = float("inf")
+    limit = min(max_groups, len(candidates))
+
+    for k in range(1, limit + 1):
+        for combo in itertools.combinations(candidates, k):
+            vram = sum(c["extra_vram_mb"] for c in combo)
+            if vram > budget_mb:
+                continue
+            overlap = False
+            for i in range(len(combo)):
+                for j in range(i + 1, len(combo)):
+                    if _groups_overlap(combo[i]["group"], combo[j]["group"], num_layers):
+                        overlap = True
+                        break
+                if overlap:
+                    break
+            if overlap:
+                continue
+            drop = sum(c["kl_drop"] for c in combo)
+            if drop > best_drop + 1e-12 or (abs(drop - best_drop) <= 1e-12 and vram < best_vram):
+                best_drop = drop
+                best_vram = vram
+                best_combo = combo
+
+    selected_groups = [c["group"] for c in best_combo]
+    return {
+        "budget_mb": round(float(budget_mb), 1),
+        "max_groups": max_groups,
+        "num_layers": num_layers,
+        "selected": [dict(c) for c in best_combo],
+        "est_kl_drop": round(sum(c["kl_drop"] for c in best_combo), 6),
+        "est_vram_mb": round(sum(c["extra_vram_mb"] for c in best_combo), 1),
+        "keep_fp16_flag": ",".join(selected_groups),
+        "llama_override_regex": _to_llama_override_regex(selected_groups, num_layers),
+        "ranked_efficiency": ranked_eff,
+    }
+
+
+def render_recommend_md(
+    rec: dict[str, Any],
+    *,
+    title: str = "facet Mixed-Precision Recommendation",
+) -> str:
+    """Render a Pareto budget recommendation report in Markdown."""
+    lines = [
+        f"# {title}",
+        "",
+        f"- **VRAM Budget:** `{rec['budget_mb']:.0f} MB` (max `{rec['max_groups']}` non-overlapping groups)",
+    ]
+    if rec["selected"]:
+        lines.extend(
+            [
+                f"- **Recommended `--keep-fp16`:** `{rec['keep_fp16_flag']}`",
+                f"- **Estimated KL Drop (additive):** **`{rec['est_kl_drop']:+.4f}`** · **Est. Extra VRAM:** `+{rec['est_vram_mb']:.0f} MB`",
+                f"- **`llama.cpp` override hint:** `{rec['llama_override_regex']}`",
+                "",
+                "```bash",
+                f"facet run-hf --model <MODEL_ID> --prompts examples/ko_diagnostic_v2.jsonl --precision nf4 --keep-fp16 {rec['keep_fp16_flag']} --out out/mixed.jsonl",
+                "```",
+            ]
+        )
+    else:
+        lines.append("- **No positive-recovery group fits within this VRAM budget.**")
+
+    lines.extend(
+        [
+            "",
+            "## Efficiency Ranking (KL Drop per 100 MB VRAM)",
+            "",
+            "| Rank | Group | KL Drop | Extra VRAM | KL Drop / 100 MB | Selected |",
+            "| ---: | --- | ---: | ---: | ---: | :---: |",
+        ]
+    )
+    selected_set = {c["group"] for c in rec["selected"]}
+    for idx, c in enumerate(rec["ranked_efficiency"], start=1):
+        mark = "✅" if c["group"] in selected_set else ""
+        lines.append(
+            f"| {idx} | `{c['group']}` | **{c['kl_drop']:+.4f}** | +{c['extra_vram_mb']:.0f} MB | {c['kl_per_100mb']:.4f} | {mark} |"
+        )
+    lines.extend(
+        [
+            "",
+            "> Note: Combined KL drop is an **additive estimate** from independent single-group scans; verify end-to-end with `facet run-hf --keep-fp16` + `facet recovery`.",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
 def render_layer_report_md(rows: Sequence[dict[str, Any]], *, title: str = "facet Layer Sensitivity") -> str:
     ranked = summarize_layer_sensitivity(rows)
     lines = [
         f"# {title}",
         "",
-        "| Rank | Layer Group (kept FP16) | Base KL | Restored KL | KL Drop | Share | Extra Weight VRAM |",
-        "| ---: | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| Rank | Layer Group (kept FP16) | Base KL | Restored KL | KL Drop | Share | Extra Weight VRAM | KL / 100 MB |",
+        "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for r in ranked:
         lines.append(
             f"| {r['rank']} | `{r['group']}` | {r['baseline_kl']:.4f} | {r['restored_kl']:.4f} | "
-            f"**{r['kl_drop']:+.4f}** | {r['recovery_share_pct']:.1f}% | +{r['extra_vram_mb']:.0f} MB |"
+            f"**{r['kl_drop']:+.4f}** | {r['recovery_share_pct']:.1f}% | +{r['extra_vram_mb']:.0f} MB | {r['kl_per_100mb']:.4f} |"
         )
     lines.extend(
         [
@@ -156,7 +394,7 @@ def run_layer_scan_hf(
     model_id: str,
     baseline_trace: str | Path,
     *,
-    groups: Sequence[str] = ("embed", "first_4", "middle", "last_4", "lm_head"),
+    groups: Sequence[str] = SCAN_PRESETS["blocks"],
     precision: str = "nf4",
     max_prompts: int = 24,
     trust_remote_code: bool = False,

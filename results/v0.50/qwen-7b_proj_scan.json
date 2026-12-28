@@ -1,0 +1,98 @@
+[
+  {
+    "rank": 1,
+    "group": "last_4:mlp",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.123277,
+    "kl_drop": 0.037999,
+    "recovery_share_pct": 25.1,
+    "extra_vram_mb": 1162.8,
+    "kl_per_100mb": 0.0033,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 6465.1
+  },
+  {
+    "rank": 2,
+    "group": "first_4:mlp",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.128474,
+    "kl_drop": 0.032802,
+    "recovery_share_pct": 21.7,
+    "extra_vram_mb": 1170.1,
+    "kl_per_100mb": 0.0028,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 6472.3
+  },
+  {
+    "rank": 3,
+    "group": "last_4:down_proj",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.134649,
+    "kl_drop": 0.026628,
+    "recovery_share_pct": 17.6,
+    "extra_vram_mb": 392.5,
+    "kl_per_100mb": 0.0068,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 5694.8
+  },
+  {
+    "rank": 4,
+    "group": "last_4:attn",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.146167,
+    "kl_drop": 0.015109,
+    "recovery_share_pct": 10.0,
+    "extra_vram_mb": 176.4,
+    "kl_per_100mb": 0.0086,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 5478.7
+  },
+  {
+    "rank": 5,
+    "group": "first_4:o_proj",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.147428,
+    "kl_drop": 0.013848,
+    "recovery_share_pct": 9.2,
+    "extra_vram_mb": 81.2,
+    "kl_per_100mb": 0.0171,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 5383.5
+  },
+  {
+    "rank": 6,
+    "group": "first_4:down_proj",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.148773,
+    "kl_drop": 0.012503,
+    "recovery_share_pct": 8.3,
+    "extra_vram_mb": 395.8,
+    "kl_per_100mb": 0.0032,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 5698.1
+  },
+  {
+    "rank": 7,
+    "group": "first_4:attn",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.148958,
+    "kl_drop": 0.012318,
+    "recovery_share_pct": 8.1,
+    "extra_vram_mb": 181.4,
+    "kl_per_100mb": 0.0068,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 5483.7
+  },
+  {
+    "rank": 8,
+    "group": "middle:down_proj",
+    "baseline_kl": 0.161276,
+    "restored_kl": 0.165001,
+    "kl_drop": -0.003725,
+    "recovery_share_pct": 0.0,
+    "extra_vram_mb": 395.1,
+    "kl_per_100mb": -0.0009,
+    "base_vram_mb": 5302.3,
+    "restored_vram_mb": 5697.3
+  }
+]

@@ -23,9 +23,11 @@ from facet import (
     kl_divergence,
     load_prompts,
     load_traces,
+    recommend_mixed_precision,
     render_layer_report_md,
     render_matrix_html,
     render_matrix_md,
+    render_recommend_md,
     render_recovery_report_md,
     render_xray_html,
     save_traces,
@@ -255,6 +257,76 @@ class MatrixAndLayerScanTests(unittest.TestCase):
             ["model.layers.3", "model.layers.4", "model.layers.5", "model.layers.6", "lm_head"],
         )
         self.assertEqual(expand_skip_groups("model.layers.0", 10, preserve_lm_head=False), ["model.layers.0"])
+        self.assertEqual(
+            expand_skip_groups("first_2:attn", 10),
+            ["model.layers.0.self_attn", "model.layers.1.self_attn", "lm_head"],
+        )
+        self.assertEqual(
+            expand_skip_groups("last_2:down_proj", 10),
+            ["model.layers.8.mlp.down_proj", "model.layers.9.mlp.down_proj", "lm_head"],
+        )
+        self.assertEqual(
+            expand_skip_groups("all:o_proj", 3),
+            ["model.layers.0.self_attn.o_proj", "model.layers.1.self_attn.o_proj", "model.layers.2.self_attn.o_proj", "lm_head"],
+        )
+        self.assertEqual(
+            expand_skip_groups("layer_0:mlp", 10),
+            ["model.layers.0.mlp", "lm_head"],
+        )
+
+    def test_recommend_mixed_precision_and_cli(self) -> None:
+        scan_rows = [
+            {"group": "first_4:mlp", "kl_drop": 0.06, "extra_vram_mb": 400},
+            {"group": "first_4:down_proj", "kl_drop": 0.04, "extra_vram_mb": 140},
+            {"group": "first_4:o_proj", "kl_drop": 0.02, "extra_vram_mb": 80},
+            {"group": "last_4:down_proj", "kl_drop": 0.03, "extra_vram_mb": 140},
+            {"group": "embed", "kl_drop": 0.0, "extra_vram_mb": 9},
+        ]
+        rec = recommend_mixed_precision(scan_rows, budget_mb=380, max_groups=3, num_layers=28)
+        selected = {c["group"] for c in rec["selected"]}
+        # first_4:mlp (400MB) exceeds budget; all three non-overlapping projections fit (360MB).
+        self.assertEqual(selected, {"first_4:down_proj", "first_4:o_proj", "last_4:down_proj"})
+        self.assertAlmostEqual(rec["est_vram_mb"], 360.0, places=1)
+        self.assertIn("ffn_down", rec["llama_override_regex"])
+        md = render_recommend_md(rec)
+        self.assertIn("--keep-fp16", md)
+        self.assertIn("additive estimate", md)
+
+        # Ensure overlapping pair (first_4:mlp + first_4:down_proj) is never selected together.
+        rec2 = recommend_mixed_precision(scan_rows, budget_mb=600, max_groups=2, num_layers=28)
+        sel2 = {c["group"] for c in rec2["selected"]}
+        self.assertFalse({"first_4:mlp", "first_4:down_proj"} <= sel2)
+        self.assertEqual(sel2, {"first_4:mlp", "last_4:down_proj"})
+
+        with tempfile.TemporaryDirectory() as td:
+            in_json = Path(td) / "scan.json"
+            out_md = Path(td) / "rec.md"
+            in_json.write_text(json.dumps(scan_rows), encoding="utf-8")
+            rc = cli_main(["recommend", str(in_json), "--budget-mb", "380", "--num-layers", "28", "--out", str(out_md)])
+            self.assertEqual(rc, 0)
+            self.assertIn("first_4:down_proj", out_md.read_text(encoding="utf-8"))
+
+    def test_calib_ko_en_mixed_balanced_and_no_leakage(self) -> None:
+        path = ROOT / "examples" / "calib_ko_en_128.jsonl"
+        if not path.exists():
+            self.skipTest("calib_ko_en_128.jsonl not generated yet")
+        rows = load_prompts(path)
+        self.assertEqual(len(rows), 128)
+        self.assertEqual(len({r["id"] for r in rows}), 128)
+        self.assertEqual(len({r["text"] for r in rows}), 128)
+        ko_cnt = sum(1 for r in rows if r["source_lang"] == "ko")
+        en_cnt = sum(1 for r in rows if r["source_lang"] == "en")
+        self.assertEqual((ko_cnt, en_cnt), (64, 64))
+        domains: dict[str, int] = {}
+        for r in rows:
+            domains[r["domain"]] = domains.get(r["domain"], 0) + 1
+        self.assertEqual(domains, {"legal_policy": 32, "tech_systems": 32, "finance_data": 32, "general_reasoning": 32})
+        for eval_name in ("ko_diagnostic_v1.jsonl", "ko_diagnostic_v2.jsonl"):
+            eval_norm = ["".join(r["prompt"].split()).lower() for r in load_prompts(ROOT / "examples" / eval_name)]
+            for r in rows:
+                nt = "".join(r["text"].split()).lower()
+                for ep in eval_norm:
+                    self.assertNotIn(nt, ep)
 
     def test_parse_run_spec_posix_and_windows(self) -> None:
         self.assertEqual(

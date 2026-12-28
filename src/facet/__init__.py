@@ -2,8 +2,11 @@
 
 from facet.divergence import compare_runs, compare_token, entropy, js_divergence, kl_divergence
 from facet.layer_scan import (
+    SCAN_PRESETS,
     expand_skip_groups,
+    recommend_mixed_precision,
     render_layer_report_md,
+    render_recommend_md,
     render_recovery_report_md,
     summarize_layer_sensitivity,
 )
@@ -12,10 +15,11 @@ from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
 from facet.xray import render_xray_html
 
-__version__ = "0.4.1"
+__version__ = "0.5.0"
 
 __all__ = [
     "PromptTrace",
+    "SCAN_PRESETS",
     "TokenStep",
     "__version__",
     "build_matrix",
@@ -28,9 +32,11 @@ __all__ = [
     "kl_divergence",
     "load_prompts",
     "load_traces",
+    "recommend_mixed_precision",
     "render_layer_report_md",
     "render_matrix_html",
     "render_matrix_md",
+    "render_recommend_md",
     "render_recovery_report_md",
     "render_xray_html",
     "save_traces",

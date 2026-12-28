@@ -1,0 +1,73 @@
+{
+  "budget_mb": 800.0,
+  "max_groups": 3,
+  "num_layers": 28,
+  "selected": [
+    {
+      "group": "last_4:down_proj",
+      "kl_drop": 0.026628,
+      "extra_vram_mb": 392.5,
+      "kl_per_100mb": 0.0068
+    },
+    {
+      "group": "last_4:attn",
+      "kl_drop": 0.015109,
+      "extra_vram_mb": 176.4,
+      "kl_per_100mb": 0.0086
+    },
+    {
+      "group": "first_4:o_proj",
+      "kl_drop": 0.013848,
+      "extra_vram_mb": 81.2,
+      "kl_per_100mb": 0.0171
+    }
+  ],
+  "est_kl_drop": 0.055585,
+  "est_vram_mb": 650.1,
+  "keep_fp16_flag": "last_4:down_proj,last_4:attn,first_4:o_proj",
+  "llama_override_regex": "blk\\.(24|25|26|27)\\.ffn_down\\.weight=F16 , blk\\.(24|25|26|27)\\.attn_.*\\.weight=F16 , blk\\.(0|1|2|3)\\.attn_output\\.weight=F16",
+  "ranked_efficiency": [
+    {
+      "group": "first_4:o_proj",
+      "kl_drop": 0.013848,
+      "extra_vram_mb": 81.2,
+      "kl_per_100mb": 0.0171
+    },
+    {
+      "group": "last_4:attn",
+      "kl_drop": 0.015109,
+      "extra_vram_mb": 176.4,
+      "kl_per_100mb": 0.0086
+    },
+    {
+      "group": "last_4:down_proj",
+      "kl_drop": 0.026628,
+      "extra_vram_mb": 392.5,
+      "kl_per_100mb": 0.0068
+    },
+    {
+      "group": "first_4:attn",
+      "kl_drop": 0.012318,
+      "extra_vram_mb": 181.4,
+      "kl_per_100mb": 0.0068
+    },
+    {
+      "group": "last_4:mlp",
+      "kl_drop": 0.037999,
+      "extra_vram_mb": 1162.8,
+      "kl_per_100mb": 0.0033
+    },
+    {
+      "group": "first_4:down_proj",
+      "kl_drop": 0.012503,
+      "extra_vram_mb": 395.8,
+      "kl_per_100mb": 0.0032
+    },
+    {
+      "group": "first_4:mlp",
+      "kl_drop": 0.032802,
+      "extra_vram_mb": 1170.1,
+      "kl_per_100mb": 0.0028
+    }
+  ]
+}

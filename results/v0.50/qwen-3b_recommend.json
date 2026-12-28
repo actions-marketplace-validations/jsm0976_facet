@@ -1,0 +1,49 @@
+{
+  "budget_mb": 500.0,
+  "max_groups": 3,
+  "num_layers": 36,
+  "selected": [
+    {
+      "group": "first_4:mlp",
+      "kl_drop": 0.042795,
+      "extra_vram_mb": 389.0,
+      "kl_per_100mb": 0.011
+    },
+    {
+      "group": "first_4:attn",
+      "kl_drop": 0.0248,
+      "extra_vram_mb": 62.0,
+      "kl_per_100mb": 0.04
+    }
+  ],
+  "est_kl_drop": 0.067595,
+  "est_vram_mb": 451.0,
+  "keep_fp16_flag": "first_4:mlp,first_4:attn",
+  "llama_override_regex": "blk\\.(0|1|2|3)\\.ffn_.*\\.weight=F16 , blk\\.(0|1|2|3)\\.attn_.*\\.weight=F16",
+  "ranked_efficiency": [
+    {
+      "group": "first_4:attn",
+      "kl_drop": 0.0248,
+      "extra_vram_mb": 62.0,
+      "kl_per_100mb": 0.04
+    },
+    {
+      "group": "last_4:attn",
+      "kl_drop": 0.009793,
+      "extra_vram_mb": 62.0,
+      "kl_per_100mb": 0.0158
+    },
+    {
+      "group": "first_4:mlp",
+      "kl_drop": 0.042795,
+      "extra_vram_mb": 389.0,
+      "kl_per_100mb": 0.011
+    },
+    {
+      "group": "last_4:mlp",
+      "kl_drop": 0.025191,
+      "extra_vram_mb": 401.2,
+      "kl_per_100mb": 0.0063
+    }
+  ]
+}

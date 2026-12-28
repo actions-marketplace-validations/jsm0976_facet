@@ -24,7 +24,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KO_OUT = ROOT / "examples" / "calib_ko_128.jsonl"
 EN_OUT = ROOT / "examples" / "calib_en_128.jsonl"
+MIXED_OUT = ROOT / "examples" / "calib_ko_en_128.jsonl"
 EVAL_PATH = ROOT / "examples" / "ko_diagnostic_v1.jsonl"
+EVAL_V2_PATH = ROOT / "examples" / "ko_diagnostic_v2.jsonl"
 
 KO_LEGAL = [
     "공공기관은 개인정보를 수집할 때 목적과 보유 기간을 사전에 명확히 고지하고 정보주체의 동의를 얻어야 한다.",
@@ -346,31 +348,56 @@ def _write_set(lang: str, domain_map: list[tuple[str, list[str]]], out_path: Pat
     return texts
 
 
+def _write_mixed_set(
+    ko_domains: list[tuple[str, list[str]]],
+    en_domains: list[tuple[str, list[str]]],
+    out_path: Path,
+) -> list[str]:
+    rows: list[dict] = []
+    texts: list[str] = []
+    counter = 1
+    for (domain, ko_items), (en_domain, en_items) in zip(ko_domains, en_domains):
+        assert domain == en_domain
+        for txt in ko_items[:16]:
+            rows.append({"id": f"CM{counter:03d}", "lang": "ko_en", "source_lang": "ko", "domain": domain, "text": txt})
+            texts.append(txt)
+            counter += 1
+        for txt in en_items[:16]:
+            rows.append({"id": f"CM{counter:03d}", "lang": "ko_en", "source_lang": "en", "domain": domain, "text": txt})
+            texts.append(txt)
+            counter += 1
+    assert len(rows) == 128, f"ko_en: expected 128, got {len(rows)}"
+    assert len(set(texts)) == 128, "ko_en: duplicate texts found"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+    return texts
+
+
 def main() -> None:
-    ko_texts = _write_set(
-        "ko",
-        [
-            ("legal_policy", KO_LEGAL),
-            ("tech_systems", KO_TECH),
-            ("finance_data", KO_FINANCE),
-            ("general_reasoning", KO_GENERAL),
-        ],
-        KO_OUT,
-    )
-    en_texts = _write_set(
-        "en",
-        [
-            ("legal_policy", EN_LEGAL),
-            ("tech_systems", EN_TECH),
-            ("finance_data", EN_FINANCE),
-            ("general_reasoning", EN_GENERAL),
-        ],
-        EN_OUT,
-    )
-    _check_leakage(ko_texts, EVAL_PATH)
+    ko_domains = [
+        ("legal_policy", KO_LEGAL),
+        ("tech_systems", KO_TECH),
+        ("finance_data", KO_FINANCE),
+        ("general_reasoning", KO_GENERAL),
+    ]
+    en_domains = [
+        ("legal_policy", EN_LEGAL),
+        ("tech_systems", EN_TECH),
+        ("finance_data", EN_FINANCE),
+        ("general_reasoning", EN_GENERAL),
+    ]
+    ko_texts = _write_set("ko", ko_domains, KO_OUT)
+    en_texts = _write_set("en", en_domains, EN_OUT)
+    mixed_texts = _write_mixed_set(ko_domains, en_domains, MIXED_OUT)
+    for ep in (EVAL_PATH, EVAL_V2_PATH):
+        if ep.exists():
+            _check_leakage(ko_texts, ep)
+            _check_leakage(en_texts, ep)
+            _check_leakage(mixed_texts, ep)
     print(f"wrote {len(ko_texts)} Korean passages -> {KO_OUT}")
     print(f"wrote {len(en_texts)} English passages -> {EN_OUT}")
-    print("zero leakage verified against examples/ko_diagnostic_v1.jsonl")
+    print(f"wrote {len(mixed_texts)} mixed KO/EN passages -> {MIXED_OUT}")
+    print("zero leakage verified against examples/ko_diagnostic_v1.jsonl and ko_diagnostic_v2.jsonl")
 
 
 if __name__ == "__main__":
