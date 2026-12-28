@@ -159,6 +159,42 @@ Measured via zero-dependency [`facet run-api --backend llama-cpp`](src/facet/run
 
 ---
 
+## Real Results — `v0.7.0` (KV-Cache Quantization Diagnostics, CI Gate & Unified Matrix v2)
+
+Full reports, CI gate examples, and unified 26-run cross-format Pareto dashboard: [`results/v0.70/`](results/v0.70/) ([`all_formats_matrix.md`](results/v0.70/all_formats_matrix.md), [`all_formats_matrix.html`](results/v0.70/all_formats_matrix.html)).
+
+### 1. KV-Cache Quantization (`--kv-cache int8|int4` · Simulated Per-Token Asymmetric Fake Quant)
+
+Evaluated via `_FakeQuantDynamicCache` (per-token, per-head asymmetric uniform min-max quantization along `head_dim`, `qmax=255` for `INT8` / `qmax=15` for `INT4`) on both the **18-prompt Korean needle-in-a-haystack suite** ([`examples/ko_longctx_v1.jsonl`](examples/ko_longctx_v1.jsonl), ~1.5K/2.5K/3.5K tokens) and **60q hard stress suite v2**.
+
+*(Methodological note: fake quantization stores dequantized FP16 tensors in `DynamicCache`, so `fp16+kv_int8` and `fp16+kv_int4` report identical peak VRAM to `fp16` — they isolate **precision/accuracy impact**, while `nf4+kv_int4` shows real weight-VRAM savings.)*
+
+| Model | Suite | Config | Mean KL | p95 KL | Max KL | Top-1 Flip | Free-Gen Acc | Peak VRAM |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `EXAONE-3.5-2.4B` | `long_ctx` (18q) | `fp16+kv_int8` | **0.0000** | 0.0002 | 0.00 | **0.00%** (0) | **100.0%** | 7,757 MB |
+| `EXAONE-3.5-2.4B` | `long_ctx` (18q) | `fp16+kv_int4` | **0.0031** | 0.0237 | 0.05 | **0.00%** (0) | **100.0%** | 7,757 MB |
+| `EXAONE-3.5-2.4B` | `long_ctx` (18q) | `nf4+kv_int4` | **0.0095** | 0.0500 | 0.22 | **0.00%** (0) | **100.0%** | 5,688 MB (`-2,069 MB`) |
+| `EXAONE-3.5-2.4B` | `60q v2` | `fp16+kv_int8` | **0.0015** | 0.0015 | 0.57 | **0.28%** (5) | **71.7%** | 4,698 MB |
+| `EXAONE-3.5-2.4B` | `60q v2` | `fp16+kv_int4` | 0.1202 | 0.6056 | 8.58 | 5.74% (101) | 61.7% | 4,698 MB |
+| `EXAONE-3.5-2.4B` | `60q v2` | `nf4+kv_int4` | 0.2294 | 1.1240 | 13.89 | 7.56% (133) | 65.0% | 2,243 MB (`-2,455 MB`) |
+| `Qwen2.5-3B` | `long_ctx` (18q) | `fp16+kv_int8` | **0.0001** | 0.0001 | 0.00 | **0.00%** (0) | **100.0%** | 9,094 MB |
+| `Qwen2.5-3B` | `long_ctx` (18q) | **`fp16+kv_int4`** | **15.8555** | 16.1181 | 16.12 | **100.00%** (107) | **0.0%** | 9,094 MB |
+| `Qwen2.5-3B` | `long_ctx` (18q) | **`nf4+kv_int4`** | **16.1150** | 16.1181 | 16.12 | **100.00%** (107) | **0.0%** | 5,174 MB (`-3,920 MB`) |
+| `Qwen2.5-3B` | `60q v2` | `fp16+kv_int8` | **0.0277** | 0.0398 | 16.12 | **1.95%** (34) | **68.3%** | 6,048 MB |
+| `Qwen2.5-3B` | `60q v2` | **`fp16+kv_int4`** | **10.0005** | 16.1181 | 16.12 | **79.15%** (1,382) | **3.3%** | 6,048 MB |
+| `Qwen2.5-3B` | `60q v2` | **`nf4+kv_int4`** | **9.7299** | 16.1180 | 16.12 | **77.49%** (1,353) | **3.3%** | 2,131 MB (`-3,917 MB`) |
+
+> **Key finding:** **`INT8` KV-cache** is virtually lossless on both architectures (`0.0000–0.0001` KL on `long_ctx`, `0.0015–0.0277` KL on `60q v2`). By contrast, naive uncalibrated per-token **`INT4` KV-cache** stays intact on `EXAONE-2.4B` long-context retrieval (`0.0031–0.0095` KL, `0` flips, `100%` Acc) while **catastrophically collapsing `Qwen2.5-3B`** (`10.00–16.12` KL, `77–100%` flips, `0.0–3.3%` Acc) across all 6 diagnostic axes — demonstrating why `Qwen2.5` attention requires channel-wise key quantization or outlier protection at 4-bit KV precision.
+
+### 2. CI Regression Gate (`facet gate`) & Unified Matrix Dashboard v2
+
+- **`facet gate`** reads a comparison report (`--from-report`) or aligned trace pair and enforces `--max-mean-kl`, `--max-flip-rate`, and repeatable `--max-axis-kl AXIS=LIMIT`, exiting `0` on **PASS** and `1` on **FAIL** for GitHub Actions/CI pipelines:
+  - [`gate_pass_exaone_q8.md`](results/v0.70/gate_pass_exaone_q8.md): `EXAONE-2.4B Q8_0` (`mean_kl 0.0040 <= 0.05`, `flip 0.74% <= 2%`, `citation 0.0037 <= 0.05`) → **✅ PASS (exit `0`)**.
+  - [`gate_fail_qwen_nf4.md`](results/v0.70/gate_fail_qwen_nf4.md): `Qwen2.5-3B NF4` (`mean_kl 0.3559`, `flip 11.11%`, `citation 0.2915`) → **❌ FAIL (exit `1`)**.
+- **`facet matrix --layer-scan label=scan.json`** adds an inline SVG **VRAM vs. Mean KL Pareto frontier scatter plot** (`#pareto-svg`) and optional **Layer Sensitivity Heatmap** (`#layer-card`) with zero JS/runtime dependencies. [`all_formats_matrix.html`](results/v0.70/all_formats_matrix.html) aggregates **26 runs across `v0.30`–`v0.70`** (`INT8`, `NF4`, mixed-precision `--keep-fp16`, `GGUF Q8_0/Q5_K_M/Q4_K_M`, `llama-imatrix IQ4_XS`, and `KV-cache INT8/INT4`) alongside `EXAONE-2.4B`, `Qwen2.5-3B`, and `Qwen2.5-7B` projection sensitivity heatmaps.
+
+---
+
 ## Install
 
 ```bash
@@ -205,6 +241,16 @@ facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts examples/ko_diagnostic_v
 
 # Compare uniform vs mixed-precision recovery (zero deps, Windows-safe `label=tf[,free]`)
 facet recovery --baseline base.jsonl --run nf4=nf4_tf.jsonl,nf4_free.jsonl --run nf4+first_4=mp_tf.jsonl,mp_free.jsonl --out out/recovery.md
+
+# KV-cache quantization check on the 18-prompt Korean long-context needle suite
+facet validate examples/ko_longctx_v1.jsonl
+facet run-hf --model LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct --prompts examples/ko_longctx_v1.jsonl --precision nf4 --kv-cache int4 --teacher-forcing-from runs/v0.70/exaone-2-4b_longctx_fp16.jsonl --out out/longctx_nf4_kv4_tf.jsonl
+
+# CI regression gate (returns exit code 0 on PASS, 1 on FAIL)
+facet gate --from-report results/v0.60/exaone-2-4b-gguf_v2_bf16_vs_q8_0.html --max-mean-kl 0.05 --max-flip-rate 0.02 --max-axis-kl citation=0.05 --out out/gate.md
+
+# Unified Matrix v2 dashboard with inline SVG Pareto frontier + layer sensitivity heatmap
+facet matrix results/v0.70 --pattern "*_vs_*.html" --format html --layer-scan "EXAONE-2.4B=results/v0.50/exaone-2-4b_proj_scan.json" --layer-scan "Qwen2.5-3B=results/v0.50/qwen-3b_proj_scan.json" --layer-scan "Qwen2.5-7B=results/v0.50/qwen-7b_proj_scan.json" --out out/matrix_v2.html
 ```
 
 On Windows desktops with an NVIDIA GPU:
@@ -230,7 +276,7 @@ python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Ins
 - [x] `v0.4.0` / `v0.4.1`: Cross-scale layer sensitivity scan (`2.4B`/`3B`/`7B`), `--keep-fp16` mixed-precision CLI, `facet recovery` report generator (with POSIX & Windows path parsing fix in `v0.4.1`), and real mixed-precision recovery benchmarks (`-17.8%` to `-39.0%` Mean KL).
 - [x] `v0.5.0`: Projection-level sensitivity scan (`--preset projections`), Pareto budget optimizer (`facet recommend --budget-mb` with `llama.cpp --override-tensor` regex hints), 50:50 mixed `calib_ko_en_128.jsonl`, and per-layer AWQ MSE grid-search calibration ablation (`results/v0.50/`).
 - [x] `v0.6.0`: Zero-dependency `facet run-api` (`llama-cpp` KV-cached teacher forcing w/ UTF-8 split-byte alignment + `openai` backend), real `GGUF` (`Q8_0`/`Q5_K_M`/`Q4_K_M`) benchmarks, and real packed `llama-imatrix` `IQ4_XS` (`none`/`en`/`ko`/`ko_en`) ablation (`results/v0.60/`).
-- [ ] `v0.7.0`: KV-cache quantization diagnostics, `facet gate` CI regression gate, and unified Pareto/heatmap matrix dashboard v2.
+- [x] `v0.7.0`: KV-cache quantization diagnostics (`--kv-cache int8|int4` + 18q Korean `ko_longctx_v1.jsonl`), `facet gate` CI regression gate (PASS/FAIL exit codes), and unified Pareto/heatmap matrix dashboard v2 (`results/v0.70/`).
 
 ---
 

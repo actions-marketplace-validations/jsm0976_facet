@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Sequence
 
 from facet.divergence import compare_runs
+from facet.gate import evaluate_gate, render_gate_md
 from facet.layer_scan import (
     SCAN_PRESETS,
     recommend_mixed_precision,
@@ -18,7 +19,7 @@ from facet.layer_scan import (
     run_layer_scan_hf,
     save_layer_report,
 )
-from facet.matrix import build_matrix, render_matrix_html, render_matrix_md
+from facet.matrix import _load_comparison, _parse_score_md, build_matrix, render_matrix_html, render_matrix_md
 from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
@@ -148,10 +149,69 @@ def _cmd_matrix(args: argparse.Namespace) -> int:
         _write_or_print(json.dumps(matrix, ensure_ascii=False, indent=2) + "\n", args.out)
     elif args.format == "html":
         links = json.loads(Path(args.links_json).read_text(encoding="utf-8-sig")) if args.links_json else None
-        _write_or_print(render_matrix_html(matrix, title=args.title, xray_links=links), args.out)
+        layer_scans: list[dict] = []
+        for spec in args.layer_scan or []:
+            if "=" in spec:
+                lbl, path = spec.split("=", 1)
+            else:
+                lbl, path = Path(path_str := spec).stem, path_str
+            rows = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+            layer_scans.append({"label": lbl, "rows": rows})
+        _write_or_print(
+            render_matrix_html(matrix, title=args.title, xray_links=links, layer_scans=layer_scans),
+            args.out,
+        )
     else:
         _write_or_print(render_matrix_md(matrix), args.out)
     return 0
+
+
+def _cmd_gate(args: argparse.Namespace) -> int:
+    if args.from_report:
+        comp = _load_comparison(Path(args.from_report))
+    else:
+        if not args.baseline or not args.candidate:
+            raise ValueError("Provide either `baseline candidate` JSONLs or `--from-report`.")
+        base = load_traces(args.baseline)
+        cand = load_traces(args.candidate)
+        if args.autoscore:
+            prompts = load_prompts(args.prompts) if args.prompts else None
+            score_traces(base, prompts)
+            score_traces(cand, prompts)
+        comp = compare_runs(base, cand)
+
+    axis_limits: dict[str, float] = {}
+    for item in args.max_axis_kl or []:
+        if "=" not in item:
+            raise ValueError(f"Invalid --max-axis-kl {item!r}; expected AXIS=FLOAT")
+        ax, val = item.split("=", 1)
+        axis_limits[ax.strip()] = float(val)
+
+    base_acc = None
+    cand_acc = None
+    if args.base_score:
+        sc = _parse_score_md(Path(args.base_score))
+        base_acc = sc["accuracy"] if sc else None
+    if args.cand_score:
+        sc = _parse_score_md(Path(args.cand_score))
+        cand_acc = sc["accuracy"] if sc else None
+
+    result = evaluate_gate(
+        comp,
+        max_mean_kl=args.max_mean_kl,
+        max_p95_kl=args.max_p95_kl,
+        max_kl=args.max_kl,
+        max_flip_rate=args.max_flip_rate,
+        max_axis_kl=axis_limits or None,
+        max_acc_drop_pp=args.max_acc_drop_pp,
+        base_acc=base_acc,
+        cand_acc=cand_acc,
+    )
+    if args.format == "json":
+        _write_or_print(json.dumps(result, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(render_gate_md(result, title=args.title), args.out)
+    return 0 if result["passed"] else 1
 
 
 def _cmd_layer_scan(args: argparse.Namespace) -> int:
@@ -314,6 +374,7 @@ def _cmd_run_hf(args: argparse.Namespace) -> int:
         use_chat_template=not args.no_chat_template,
         trust_remote_code=args.trust_remote_code,
         keep_fp16=args.keep_fp16,
+        kv_cache=args.kv_cache,
     )
     print(f"saved {len(traces)} traces to {args.out}")
     return 0
@@ -369,8 +430,28 @@ def build_parser() -> argparse.ArgumentParser:
     p_mat.add_argument("--format", choices=["md", "json", "html"], default="md")
     p_mat.add_argument("--title", default="facet Matrix — Korean LLM Quantization Comparison")
     p_mat.add_argument("--links-json", help="Optional JSON mapping source_file -> live X-ray URL.")
+    p_mat.add_argument("--layer-scan", action="append", help="Repeatable `label=scan.json` to embed Layer Sensitivity Heatmap.")
     p_mat.add_argument("--out")
     p_mat.set_defaults(func=_cmd_matrix)
+
+    p_gate = sub.add_parser("gate", help="CI regression gate: exits 0 on pass, 1 on threshold violation.")
+    p_gate.add_argument("baseline", nargs="?")
+    p_gate.add_argument("candidate", nargs="?")
+    p_gate.add_argument("--from-report", help="Existing compare JSON or X-ray HTML report.")
+    p_gate.add_argument("--autoscore", action="store_true")
+    p_gate.add_argument("--prompts")
+    p_gate.add_argument("--max-mean-kl", type=float)
+    p_gate.add_argument("--max-p95-kl", type=float)
+    p_gate.add_argument("--max-kl", type=float)
+    p_gate.add_argument("--max-flip-rate", type=float, help="Maximum allowed top-1 flip rate fraction (e.g. 0.05 = 5%%).")
+    p_gate.add_argument("--max-axis-kl", action="append", help="Repeatable AXIS=FLOAT limit (e.g. citation=0.20).")
+    p_gate.add_argument("--base-score", help="Optional baseline *_score.md for --max-acc-drop-pp.")
+    p_gate.add_argument("--cand-score", help="Optional candidate *_score.md for --max-acc-drop-pp.")
+    p_gate.add_argument("--max-acc-drop-pp", type=float)
+    p_gate.add_argument("--title", default="facet CI Regression Gate")
+    p_gate.add_argument("--format", choices=["md", "json"], default="md")
+    p_gate.add_argument("--out")
+    p_gate.set_defaults(func=_cmd_gate)
 
     p_ls = sub.add_parser("layer-scan", help="Measure KL recovery when keeping one layer group in FP16 (GPU).")
     p_ls.add_argument("--model", required=True)
@@ -430,6 +511,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--prompts", required=True, help="Path to diagnostic prompt JSONL.")
     p_run.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="fp16")
     p_run.add_argument("--keep-fp16", help="Comma-separated layer groups/prefixes kept in FP16 (e.g. first_4 or first_4,last_4).")
+    p_run.add_argument("--kv-cache", choices=["none", "int8", "int4"], default="none", help="Simulate asymmetric per-token KV-cache quantization.")
     p_run.add_argument("--teacher-forcing-from", help="Align token positions to a baseline FP16 trace JSONL.")
     p_run.add_argument("--no-chat-template", action="store_true", help="Send raw prompt text without chat template.")
     p_run.add_argument("--trust-remote-code", action="store_true", help="Allow HuggingFace custom model code (needed for older transformers with EXAONE).")

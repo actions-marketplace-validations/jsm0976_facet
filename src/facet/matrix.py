@@ -119,10 +119,21 @@ def build_matrix(
             prefix, mode = stem.split("_fp16_vs_", 1)
             base_score = _parse_score_md(sdir / f"{prefix}_fp16_score.md")
             cand_score = _parse_score_md(sdir / f"{prefix}_{mode}_score.md")
+            if cand_score is None:
+                cand_score = _parse_score_md(path.parent / f"{prefix}_{mode}_score.md")
         elif "_bf16_vs_" in stem:
             prefix, mode = stem.split("_bf16_vs_", 1)
             base_score = _parse_score_md(sdir / f"{prefix}_bf16_score.md")
             cand_score = _parse_score_md(sdir / f"{prefix}_{mode}_score.md")
+            if cand_score is None:
+                cand_score = _parse_score_md(path.parent / f"{prefix}_{mode}_score.md")
+        if base_score is None and sdir.exists():
+            slug_hint = short_m.lower().split("-instruct")[0]
+            for suffix in ("_fp16_score.md", "_bf16_score.md"):
+                matches = sorted(sdir.glob(f"*{slug_hint}*{suffix}"))
+                if matches:
+                    base_score = _parse_score_md(matches[0])
+                    break
 
         for pr in comp.get("prompts", []):
             for tk in pr.get("tokens", []):
@@ -271,10 +282,11 @@ def render_matrix_html(
     *,
     title: str = "facet Matrix — Korean LLM Quantization Comparison",
     xray_links: dict[str, str] | None = None,
+    layer_scans: Sequence[dict[str, Any]] | None = None,
 ) -> str:
-    """Render standalone warm-editorial HTML matrix dashboard."""
+    """Render standalone warm-editorial HTML matrix dashboard v2 (with Pareto SVG & layer heatmap)."""
     payload = json.dumps(
-        {**matrix, "xray_links": xray_links or {}},
+        {**matrix, "xray_links": xray_links or {}, "layer_scans": list(layer_scans or [])},
         ensure_ascii=False,
     ).replace("</", "<\\/")
 
@@ -352,6 +364,22 @@ def render_matrix_html(
   <div class="card">
     <div class="card-head"><h2>Summary — Model × Precision</h2></div>
     <table id="summary-table"></table>
+  </div>
+
+  <div class="card" id="pareto-card" style="display:none">
+    <div class="card-head">
+      <h2>VRAM vs. Mean KL — Pareto Frontier</h2>
+      <span class="mono" style="font-size:11.5px;color:var(--teal)">lower-left is better · teal line = non-dominated frontier</span>
+    </div>
+    <div id="pareto-wrap"></div>
+  </div>
+
+  <div class="card" id="layer-card" style="display:none">
+    <div class="card-head">
+      <h2>Layer / Projection Sensitivity Heatmap (KL Drop when kept FP16)</h2>
+      <span class="mono" style="font-size:11.5px;color:var(--muted)">higher green = bigger recovery</span>
+    </div>
+    <table id="layer-table"></table>
   </div>
 
   <div class="card">
@@ -475,6 +503,69 @@ document.getElementById("spikes-table").innerHTML = `
       <td><span class="tag">${{esc(sp.taxonomy)}}</span></td>
     </tr>`;
   }}).join("")}}</tbody>`;
+
+// --- Pareto Frontier SVG (VRAM vs Mean KL) ---
+const pts = M.runs.filter(r => typeof r.cand_vram_mb === "number" && r.cand_vram_mb > 0);
+if (pts.length >= 2) {{
+  document.getElementById("pareto-card").style.display = "block";
+  const W = 820, H = 300, PL = 64, PR = 26, PT = 22, PB = 42;
+  const xs = pts.map(p => p.cand_vram_mb), ys = pts.map(p => p.mean_kl);
+  const minX = Math.max(0, Math.min(...xs) * 0.9), maxX = Math.max(...xs) * 1.08;
+  const minY = 0, maxY = Math.max(0.05, Math.max(...ys) * 1.15);
+  const sx = x => PL + ((x - minX) / Math.max(1, maxX - minX)) * (W - PL - PR);
+  const sy = y => H - PB - ((y - minY) / Math.max(1e-6, maxY - minY)) * (H - PT - PB);
+  const sorted = [...pts].sort((a, b) => a.cand_vram_mb - b.cand_vram_mb || a.mean_kl - b.mean_kl);
+  const frontier = [];
+  let bestKl = Infinity;
+  for (const p of sorted) {{
+    if (p.mean_kl < bestKl - 1e-9) {{ frontier.push(p); bestKl = p.mean_kl; }}
+  }}
+  const poly = frontier.map(p => `${{sx(p.cand_vram_mb).toFixed(1)}},${{sy(p.mean_kl).toFixed(1)}}`).join(" ");
+  const grid = [0, 0.25, 0.5, 0.75, 1].map(t => {{
+    const yv = minY + t * (maxY - minY), yy = sy(yv);
+    return `<line x1="${{PL}}" y1="${{yy.toFixed(1)}}" x2="${{W-PR}}" y2="${{yy.toFixed(1)}}" stroke="#e4e1db" stroke-dasharray="3,3"/>` +
+           `<text x="${{PL-8}}" y="${{(yy+4).toFixed(1)}}" text-anchor="end" font-size="10.5" fill="#76726a" font-family="monospace">${{yv.toFixed(2)}}</text>`;
+  }}).join("");
+  const xticks = [0, 0.25, 0.5, 0.75, 1].map(t => {{
+    const xv = minX + t * (maxX - minX), xx = sx(xv);
+    return `<text x="${{xx.toFixed(1)}}" y="${{H-PB+18}}" text-anchor="middle" font-size="10.5" fill="#76726a" font-family="monospace">${{Math.round(xv)}} MB</text>`;
+  }}).join("");
+  const fSet = new Set(frontier.map(p => p.label));
+  const dots = pts.map(p => {{
+    const cx = sx(p.cand_vram_mb), cy = sy(p.mean_kl), onF = fSet.has(p.label);
+    const shortLbl = p.label.replace("-Instruct-GGUF", "").replace("-Instruct", "");
+    return `<g><title>${{esc(p.label)}}: ${{Math.round(p.cand_vram_mb)}} MB, Mean KL=${{p.mean_kl.toFixed(4)}}, Flip=${{(p.top1_flip_rate*100).toFixed(2)}}%</title>` +
+           `<circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{onF?6:4.5}}" fill="${{onF?'#1e6b52':'#1d3557'}}" stroke="#fff" stroke-width="1.5"/>` +
+           `<text x="${{(cx+7).toFixed(1)}}" y="${{(cy-5).toFixed(1)}}" font-size="9.5" fill="#4a4843" font-family="monospace">${{esc(shortLbl)}}</text></g>`;
+  }}).join("");
+  document.getElementById("pareto-wrap").innerHTML =
+    `<svg id="pareto-svg" viewBox="0 0 ${{W}} ${{H}}" style="width:100%;max-width:${{W}}px;height:auto;display:block">` +
+    `${{grid}}<line x1="${{PL}}" y1="${{PT}}" x2="${{PL}}" y2="${{H-PB}}" stroke="#b5b0a6"/>` +
+    `<line x1="${{PL}}" y1="${{H-PB}}" x2="${{W-PR}}" y2="${{H-PB}}" stroke="#b5b0a6"/>` +
+    `${{xticks}}<text x="${{(PL+W-PR)/2}}" y="${{H-6}}" text-anchor="middle" font-size="11" fill="#4a4843">Candidate Peak / Loaded VRAM (MB)</text>` +
+    `<text transform="rotate(-90 15 ${{(PT+H-PB)/2}})" x="15" y="${{(PT+H-PB)/2}}" text-anchor="middle" font-size="11" fill="#4a4843">Mean KL (nats)</text>` +
+    `<polyline fill="none" stroke="#1e6b52" stroke-width="2" stroke-dasharray="5,3" points="${{poly}}"/>` +
+    `${{dots}}</svg>`;
+}}
+
+// --- Optional Layer Sensitivity Heatmap ---
+if (M.layer_scans && M.layer_scans.length > 0) {{
+  document.getElementById("layer-card").style.display = "block";
+  const allGroups = [];
+  M.layer_scans.forEach(s => (s.rows || []).forEach(r => {{ if (!allGroups.includes(r.group)) allGroups.push(r.group); }}));
+  const maxDrop = Math.max(0.001, ...M.layer_scans.flatMap(s => (s.rows || []).map(r => r.kl_drop || 0)));
+  const head = `<thead><tr><th>Group</th>${{M.layer_scans.map(s => `<th class="num" style="text-align:center">${{esc(s.label)}}</th>`).join("")}}</tr></thead>`;
+  const body = allGroups.map(g => `<tr><td class="mono"><strong>${{esc(g)}}</strong></td>` +
+    M.layer_scans.map(s => {{
+      const row = (s.rows || []).find(r => r.group === g);
+      if (!row) return `<td class="heat-cell" style="background:#f6f5f2;color:var(--muted)">—</td>`;
+      const d = row.kl_drop || 0;
+      const bg = d <= 0 ? "#f8d2d2" : (d / maxDrop > 0.65 ? "#bfe3d1" : (d / maxDrop > 0.30 ? "#dff0e8" : "#eef6f2"));
+      const fg = d <= 0 ? "#7a1f1f" : "#14503d";
+      return `<td class="heat-cell" style="background:${{bg}};color:${{fg}}">${{d>=0?'+':''}}${{d.toFixed(4)}}<br><span style="font-size:10px;font-weight:400">+${{Math.round(row.extra_vram_mb||0)}} MB</span></td>`;
+    }}).join("") + `</tr>`).join("");
+  document.getElementById("layer-table").innerHTML = head + `<tbody>${{body}}</tbody>`;
+}}
 </script>
 </body>
 </html>

@@ -18,12 +18,14 @@ from facet import (
     compare_runs,
     compare_token,
     entropy,
+    evaluate_gate,
     expand_skip_groups,
     js_divergence,
     kl_divergence,
     load_prompts,
     load_traces,
     recommend_mixed_precision,
+    render_gate_md,
     render_layer_report_md,
     render_matrix_html,
     render_matrix_md,
@@ -477,6 +479,57 @@ class ApiRunnerTests(unittest.TestCase):
             comp = compare_runs(base, tf, label_base="fp16", label_cand="q8_0")
             self.assertAlmostEqual(comp["prompts"][0]["tokens"][0]["kl"], 0.0, places=6)
             self.assertFalse(comp["prompts"][0]["tokens"][0]["top1_flip"])
+
+
+class GateAndLongCtxTests(unittest.TestCase):
+    def test_gate_pass_and_fail_cli(self) -> None:
+        a = str(ROOT / "examples" / "sample_fp16.jsonl")
+        b = str(ROOT / "examples" / "sample_int4.jsonl")
+        fp16 = load_traces(a)
+        int4 = load_traces(b)
+        comp = compare_runs(fp16, int4)
+
+        ok_res = evaluate_gate(comp, max_mean_kl=10.0, max_flip_rate=1.0, max_acc_drop_pp=100.0, base_acc=0.8, cand_acc=0.7)
+        self.assertTrue(ok_res["passed"])
+        self.assertIn("PASS", render_gate_md(ok_res))
+
+        bad_res = evaluate_gate(comp, max_mean_kl=0.001, max_axis_kl={"citation": 0.001}, max_acc_drop_pp=5.0, base_acc=0.8, cand_acc=0.6)
+        self.assertFalse(bad_res["passed"])
+        self.assertGreaterEqual(bad_res["failed_count"], 2)
+        self.assertIn("FAIL", render_gate_md(bad_res))
+
+        with tempfile.TemporaryDirectory() as td:
+            out_pass = Path(td) / "pass.md"
+            out_fail = Path(td) / "fail.md"
+            self.assertEqual(cli_main(["gate", a, b, "--max-mean-kl", "10.0", "--out", str(out_pass)]), 0)
+            self.assertEqual(cli_main(["gate", a, b, "--max-mean-kl", "0.001", "--out", str(out_fail)]), 1)
+            self.assertIn("PASS", out_pass.read_text(encoding="utf-8"))
+            self.assertIn("FAIL", out_fail.read_text(encoding="utf-8"))
+
+    def test_ko_longctx_v1_valid(self) -> None:
+        path = ROOT / "examples" / "ko_longctx_v1.jsonl"
+        if not path.exists():
+            self.skipTest("ko_longctx_v1.jsonl not generated yet")
+        report = validate_prompts(path)
+        self.assertTrue(report["valid"], report["errors"])
+        self.assertEqual(report["total"], 18)
+        self.assertEqual(report["by_category"], {"long_ctx": 18})
+
+    def test_matrix_html_v2_pareto_and_layer_heatmap(self) -> None:
+        res_dir = ROOT / "results" / "v0.20"
+        if not res_dir.exists():
+            self.skipTest("results/v0.20 not present")
+        mat = build_matrix([res_dir])
+        scans = [
+            {
+                "label": "EXAONE-2.4B",
+                "rows": [{"group": "first_4", "kl_drop": 0.0164, "extra_vram_mb": 958}],
+            }
+        ]
+        html = render_matrix_html(mat, layer_scans=scans)
+        self.assertIn("pareto-svg", html)
+        self.assertIn("layer-card", html)
+        self.assertIn("EXAONE-2.4B", html)
 
     def test_parse_run_spec_posix_and_windows(self) -> None:
         self.assertEqual(

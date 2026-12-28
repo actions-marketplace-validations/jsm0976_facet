@@ -16,6 +16,7 @@ from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output
 
 PrecisionMode = Literal["fp16", "bf16", "int8", "nf4"]
+KvCacheMode = Literal["none", "int8", "int4"]
 
 
 def _format_prompt(tokenizer, prompt_text: str, use_chat_template: bool) -> str:
@@ -37,6 +38,7 @@ def run_hf_trace(
     use_chat_template: bool = True,
     trust_remote_code: bool = False,
     keep_fp16: str | Sequence[str] | None = None,
+    kv_cache: KvCacheMode = "none",
     progress_every: int = 20,
 ) -> list[PromptTrace]:
     """Run greedy decoding (or teacher-forced scoring) and dump token-level top-k probs.
@@ -92,6 +94,27 @@ def run_hf_trace(
     else:
         raise ValueError(f"Unsupported precision mode: {precision}")
 
+    def _make_kv_cache():
+        if kv_cache == "none":
+            return None
+        from transformers.cache_utils import DynamicCache
+
+        qmax = 255.0 if kv_cache == "int8" else 15.0
+
+        def _fq(t: torch.Tensor) -> torch.Tensor:
+            f = t.float()
+            tmin = f.amin(dim=-1, keepdim=True)
+            tmax = f.amax(dim=-1, keepdim=True)
+            scale = (tmax - tmin).clamp(min=1e-8) / qmax
+            q = torch.round((f - tmin) / scale).clamp(0.0, qmax)
+            return (q * scale + tmin).to(t.dtype)
+
+        class _FakeQuantDynamicCache(DynamicCache):
+            def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                return super().update(_fq(key_states), _fq(value_states), layer_idx, *args, **kwargs)
+
+        return _FakeQuantDynamicCache()
+
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats()
@@ -131,10 +154,19 @@ def run_hf_trace(
                     if any(tid is None or tid == tokenizer.unk_token_id for tid in target_ids):
                         target_ids = tokenizer("".join(raw_toks), add_special_tokens=False)["input_ids"]
                 target_tensor = torch.tensor([target_ids], device=device, dtype=torch.long)
-                combined = torch.cat([enc["input_ids"], target_tensor], dim=1)
-                out = model(input_ids=combined)
-                ttft_ms = (time.perf_counter() - t_start) * 1000.0
-                logits = out.logits[0, prompt_len - 1 : prompt_len - 1 + len(target_ids)]
+                if kv_cache != "none":
+                    cache = _make_kv_cache()
+                    if prompt_len > 1:
+                        model(input_ids=enc["input_ids"][:, :-1], past_key_values=cache, use_cache=True)
+                    step_in = torch.cat([enc["input_ids"][:, -1:], target_tensor], dim=1)
+                    out = model(input_ids=step_in, past_key_values=cache, use_cache=True)
+                    ttft_ms = (time.perf_counter() - t_start) * 1000.0
+                    logits = out.logits[0, : len(target_ids)]
+                else:
+                    combined = torch.cat([enc["input_ids"], target_tensor], dim=1)
+                    out = model(input_ids=combined)
+                    ttft_ms = (time.perf_counter() - t_start) * 1000.0
+                    logits = out.logits[0, prompt_len - 1 : prompt_len - 1 + len(target_ids)]
                 probs_all = torch.softmax(logits.float(), dim=-1)
                 for pos, tid in enumerate(target_ids):
                     probs = probs_all[pos]
@@ -153,7 +185,7 @@ def run_hf_trace(
                     )
                 gen_tokens = target_ids
             else:
-                past = None
+                past = _make_kv_cache() if kv_cache != "none" else None
                 next_input = enc["input_ids"]
                 for pos in range(max_new_tokens):
                     out = model(input_ids=next_input, past_key_values=past, use_cache=True)
@@ -215,6 +247,7 @@ def run_hf_trace(
                     "teacher_forced": teacher_mode,
                     "chat_template": bool(use_chat_template and getattr(tokenizer, "chat_template", None)),
                     **({"keep_fp16": resolved_skips} if resolved_skips else {}),
+                    **({"kv_cache": kv_cache} if kv_cache != "none" else {}),
                     **dict(item.get("meta", {})),
                 },
             )

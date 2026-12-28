@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>facet v0.70 Matrix — KV-Cache Quantization</title>
+<style>
+  :root {
+    --bg: #faf9f6; --surface: #fff; --sub: #f2f0ec; --border: #e4e1db;
+    --text: #181816; --text-sub: #4a4843; --muted: #76726a;
+    --navy: #1d3557; --teal: #1e6b52; --amber: #b45309; --red: #a63434;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14.5px/1.55 var(--sans); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 34px 22px 60px; }
+  .kicker { font: 600 11.5px/1 var(--mono); color: var(--navy); letter-spacing: .08em; text-transform: uppercase; }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 8px 0 6px; font-size: 26px; letter-spacing: -.025em; }
+  .sub { margin: 0 0 22px; color: var(--muted); font-size: 13.5px; }
+  .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-link {
+    font: 500 12px/1 var(--mono); color: var(--navy); text-decoration: none;
+    border: 1px solid var(--border); background: var(--surface); padding: 7px 11px; border-radius: 5px;
+  }
+  .btn-link:hover { border-color: var(--navy); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 7px;
+    padding: 18px 20px; margin-bottom: 20px; overflow-x: auto;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { margin: 0; font-size: 14.5px; color: var(--navy); }
+  .toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--bg); }
+  .toggle button {
+    border: 0; background: transparent; padding: 5px 10px; font: 500 11.5px/1 var(--mono);
+    color: var(--text-sub); cursor: pointer;
+  }
+  .toggle button.active { background: var(--navy); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { font: 600 11.5px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; background: var(--bg); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr:last-child td { border-bottom: 0; }
+  .heat-cell { text-align: center; font-family: var(--mono); font-weight: 600; border-radius: 4px; }
+  .mono { font-family: var(--mono); }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
+  .tax-row { display: grid; grid-template-columns: 155px minmax(0, 1fr) 54px 52px; gap: 10px; align-items: center; margin: 7px 0; font-size: 12.5px; }
+  .track { height: 9px; background: var(--sub); border-radius: 2px; overflow: hidden; }
+  .fill { height: 100%; background: var(--navy); border-radius: 2px; }
+  .tag { font: 600 10.5px/1 var(--mono); padding: 3px 6px; border-radius: 3px; background: var(--sub); color: var(--text-sub); }
+  .spike-link { color: var(--navy); font-weight: 600; text-decoration: none; }
+  .spike-link:hover { text-decoration: underline; }
+  .foot { margin-top: 20px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 12px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <div class="kicker">facet · cross-model matrix dashboard</div>
+      <h1>facet v0.70 Matrix — KV-Cache Quantization</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="nav-links">
+      <a class="btn-link" href="https://jsm0976.github.io/" target="_blank" rel="noopener">Portfolio</a>
+      <a class="btn-link" href="https://github.com/jsm0976/facet" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Summary — Model × Precision</h2></div>
+    <table id="summary-table"></table>
+  </div>
+
+  <div class="card" id="pareto-card" style="display:none">
+    <div class="card-head">
+      <h2>VRAM vs. Mean KL — Pareto Frontier</h2>
+      <span class="mono" style="font-size:11.5px;color:var(--teal)">lower-left is better · teal line = non-dominated frontier</span>
+    </div>
+    <div id="pareto-wrap"></div>
+  </div>
+
+  <div class="card" id="layer-card" style="display:none">
+    <div class="card-head">
+      <h2>Layer / Projection Sensitivity Heatmap (KL Drop when kept FP16)</h2>
+      <span class="mono" style="font-size:11.5px;color:var(--muted)">higher green = bigger recovery</span>
+    </div>
+    <table id="layer-table"></table>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h2>6-Axis Collapse Heatmap</h2>
+      <div class="toggle" id="metric-toggle">
+        <button type="button" data-m="mean_kl" class="active">Mean KL</button>
+        <button type="button" data-m="flip_rate">Top-1 Flip %</button>
+        <button type="button" data-m="acc_delta_pp">Free-Gen Acc Δ (pp)</button>
+      </div>
+    </div>
+    <table id="heat-table"></table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head"><h2>Top-1 Flip Taxonomy</h2><span class="mono" id="tax-total" style="font-size:12px;color:var(--muted)"></span></div>
+      <div id="tax-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Worst Token Flips Across All Runs</h2></div>
+      <table id="spikes-table"></table>
+    </div>
+  </div>
+
+  <p class="foot">Generated by <code>facet matrix</code> (pure Python stdlib, zero runtime dependencies) · Teacher-forced aligned KL/JS divergence paired with free-generation pass@1 accuracy.</p>
+</div>
+
+<script>
+const M = {"runs": [{"label": "EXAONE-3.5-2.4B-Instruct · KV_INT8", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "kv_int8", "source_file": "exaone-2-4b_longctx_fp16_vs_kv_int8.html", "shared_prompts": 18, "total_tokens": 107, "mean_kl": 3.2e-05, "p95_kl": 0.000205, "max_kl": 0.001225, "top1_flips": 0, "top1_flip_rate": 0.0, "base_vram_mb": 7753.3, "cand_vram_mb": 7757.4, "vram_saved_pct": -0.1, "base_acc": 1.0, "cand_acc": 1.0, "categories": {"long_ctx": {"mean_kl": 3.1e-05, "max_kl": 0.001225, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}}}, {"label": "EXAONE-3.5-2.4B-Instruct · KV_INT8", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "kv_int8", "source_file": "exaone-2-4b_v2_fp16_vs_kv_int8.html", "shared_prompts": 60, "total_tokens": 1760, "mean_kl": 0.001519, "p95_kl": 0.001451, "max_kl": 0.568404, "top1_flips": 5, "top1_flip_rate": 0.002841, "base_vram_mb": 4660.6, "cand_vram_mb": 4697.8, "vram_saved_pct": -0.8, "base_acc": null, "cand_acc": 0.7170000000000001, "categories": {"grammar": {"mean_kl": 0.005485, "max_kl": 0.568404, "flip_rate": 0.002924, "base_acc": 0.5, "cand_acc": 0.5, "acc_delta_pp": 0.0}, "long_ctx": {"mean_kl": 0.00121, "max_kl": 0.056789, "flip_rate": 0.005525, "base_acc": 0.9, "cand_acc": 0.9, "acc_delta_pp": 0.0}, "citation": {"mean_kl": 0.000771, "max_kl": 0.035872, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "arithmetic": {"mean_kl": 0.000519, "max_kl": 0.124191, "flip_rate": 0.003448, "base_acc": 0.1, "cand_acc": 0.1, "acc_delta_pp": 0.0}, "refusal": {"mean_kl": 0.000271, "max_kl": 0.001879, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "json": {"mean_kl": 5.1e-05, "max_kl": 0.0093, "flip_rate": 0.0, "base_acc": 0.8, "cand_acc": 0.8, "acc_delta_pp": 0.0}}}, {"label": "EXAONE-3.5-2.4B-Instruct · KV_INT4", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "kv_int4", "source_file": "exaone-2-4b_longctx_fp16_vs_kv_int4.html", "shared_prompts": 18, "total_tokens": 107, "mean_kl": 0.003137, "p95_kl": 0.023735, "max_kl": 0.054949, "top1_flips": 0, "top1_flip_rate": 0.0, "base_vram_mb": 7753.3, "cand_vram_mb": 7757.4, "vram_saved_pct": -0.1, "base_acc": 1.0, "cand_acc": 1.0, "categories": {"long_ctx": {"mean_kl": 0.003146, "max_kl": 0.054949, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}}}, {"label": "EXAONE-3.5-2.4B-Instruct · NF4_KV_INT4", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "nf4_kv_int4", "source_file": "exaone-2-4b_longctx_fp16_vs_nf4_kv_int4.html", "shared_prompts": 18, "total_tokens": 107, "mean_kl": 0.009474, "p95_kl": 0.049975, "max_kl": 0.219485, "top1_flips": 0, "top1_flip_rate": 0.0, "base_vram_mb": 7753.3, "cand_vram_mb": 5688.1, "vram_saved_pct": 26.6, "base_acc": 1.0, "cand_acc": 1.0, "categories": {"long_ctx": {"mean_kl": 0.009793, "max_kl": 0.219485, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}}}, {"label": "EXAONE-3.5-2.4B-Instruct · KV_INT4", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "kv_int4", "source_file": "exaone-2-4b_v2_fp16_vs_kv_int4.html", "shared_prompts": 60, "total_tokens": 1760, "mean_kl": 0.120218, "p95_kl": 0.605612, "max_kl": 8.578131, "top1_flips": 101, "top1_flip_rate": 0.057386, "base_vram_mb": 4660.6, "cand_vram_mb": 4697.8, "vram_saved_pct": -0.8, "base_acc": null, "cand_acc": 0.617, "categories": {"grammar": {"mean_kl": 0.238152, "max_kl": 3.880755, "flip_rate": 0.114035, "base_acc": 0.5, "cand_acc": 0.2, "acc_delta_pp": -30.0}, "long_ctx": {"mean_kl": 0.212435, "max_kl": 8.578131, "flip_rate": 0.08011, "base_acc": 0.9, "cand_acc": 0.7, "acc_delta_pp": -20.0}, "arithmetic": {"mean_kl": 0.202703, "max_kl": 4.27849, "flip_rate": 0.041379, "base_acc": 0.1, "cand_acc": 0.1, "acc_delta_pp": 0.0}, "citation": {"mean_kl": 0.148202, "max_kl": 3.591609, "flip_rate": 0.038168, "base_acc": 1.0, "cand_acc": 0.9, "acc_delta_pp": -10.0}, "refusal": {"mean_kl": 0.13967, "max_kl": 0.484949, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "json": {"mean_kl": 0.014823, "max_kl": 0.595069, "flip_rate": 0.012698, "base_acc": 0.8, "cand_acc": 0.8, "acc_delta_pp": 0.0}}}, {"label": "EXAONE-3.5-2.4B-Instruct · NF4_KV_INT4", "model": "LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct", "model_short": "EXAONE-3.5-2.4B-Instruct", "base": "fp16", "cand": "nf4_kv_int4", "source_file": "exaone-2-4b_v2_fp16_vs_nf4_kv_int4.html", "shared_prompts": 60, "total_tokens": 1760, "mean_kl": 0.229421, "p95_kl": 1.124032, "max_kl": 13.885778, "top1_flips": 133, "top1_flip_rate": 0.075568, "base_vram_mb": 4660.6, "cand_vram_mb": 2243.1, "vram_saved_pct": 51.9, "base_acc": null, "cand_acc": 0.65, "categories": {"refusal": {"mean_kl": 2.111905, "max_kl": 13.885778, "flip_rate": 0.333333, "base_acc": 1.0, "cand_acc": 0.9, "acc_delta_pp": -10.0}, "grammar": {"mean_kl": 0.379314, "max_kl": 8.109425, "flip_rate": 0.146199, "base_acc": 0.5, "cand_acc": 0.4, "acc_delta_pp": -10.0}, "arithmetic": {"mean_kl": 0.373437, "max_kl": 8.373251, "flip_rate": 0.055172, "base_acc": 0.1, "cand_acc": 0.1, "acc_delta_pp": 0.0}, "citation": {"mean_kl": 0.322793, "max_kl": 6.278739, "flip_rate": 0.061069, "base_acc": 1.0, "cand_acc": 0.8, "acc_delta_pp": -20.0}, "long_ctx": {"mean_kl": 0.263846, "max_kl": 6.355755, "flip_rate": 0.085635, "base_acc": 0.9, "cand_acc": 1.0, "acc_delta_pp": 10.0}, "json": {"mean_kl": 0.016469, "max_kl": 1.320942, "flip_rate": 0.006349, "base_acc": 0.8, "cand_acc": 0.7, "acc_delta_pp": -10.0}}}, {"label": "Qwen2.5-3B-Instruct · KV_INT8", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "kv_int8", "source_file": "qwen-3b_longctx_fp16_vs_kv_int8.html", "shared_prompts": 18, "total_tokens": 107, "mean_kl": 5e-05, "p95_kl": 0.000108, "max_kl": 0.002722, "top1_flips": 0, "top1_flip_rate": 0.0, "base_vram_mb": 9083.3, "cand_vram_mb": 9093.9, "vram_saved_pct": -0.1, "base_acc": 1.0, "cand_acc": 1.0, "categories": {"long_ctx": {"mean_kl": 5e-05, "max_kl": 0.002722, "flip_rate": 0.0, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}}}, {"label": "Qwen2.5-3B-Instruct · KV_INT8", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "kv_int8", "source_file": "qwen-3b_v2_fp16_vs_kv_int8.html", "shared_prompts": 60, "total_tokens": 1746, "mean_kl": 0.027672, "p95_kl": 0.039818, "max_kl": 16.11665, "top1_flips": 34, "top1_flip_rate": 0.019473, "base_vram_mb": 5992.6, "cand_vram_mb": 6048.3, "vram_saved_pct": -0.9, "base_acc": null, "cand_acc": 0.6829999999999999, "categories": {"grammar": {"mean_kl": 0.069828, "max_kl": 1.467614, "flip_rate": 0.052632, "base_acc": 0.2, "cand_acc": 0.3, "acc_delta_pp": 10.0}, "arithmetic": {"mean_kl": 0.040029, "max_kl": 16.11665, "flip_rate": 0.015419, "base_acc": 0.1, "cand_acc": 0.1, "acc_delta_pp": 0.0}, "citation": {"mean_kl": 0.018921, "max_kl": 1.232401, "flip_rate": 0.006667, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "refusal": {"mean_kl": 0.012391, "max_kl": 0.469175, "flip_rate": 0.029197, "base_acc": 1.0, "cand_acc": 1.0, "acc_delta_pp": 0.0}, "long_ctx": {"mean_kl": 0.010689, "max_kl": 0.718434, "flip_rate": 0.015845, "base_acc": 0.9, "cand_acc": 1.0, "acc_delta_pp": 10.0}, "json": {"mean_kl": 0.005564, "max_kl": 0.486409, "flip_rate": 0.012146, "base_acc": 0.6, "cand_acc": 0.7, "acc_delta_pp": 10.0}}}, {"label": "Qwen2.5-3B-Instruct · NF4_KV_INT4", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "nf4_kv_int4", "source_file": "qwen-3b_v2_fp16_vs_nf4_kv_int4.html", "shared_prompts": 60, "total_tokens": 1746, "mean_kl": 9.729913, "p95_kl": 16.118049, "max_kl": 16.118077, "top1_flips": 1353, "top1_flip_rate": 0.774914, "base_vram_mb": 5992.6, "cand_vram_mb": 2130.9, "vram_saved_pct": 64.4, "base_acc": null, "cand_acc": 0.033, "categories": {"grammar": {"mean_kl": 11.607244, "max_kl": 16.118032, "flip_rate": 0.868421, "base_acc": 0.2, "cand_acc": 0.2, "acc_delta_pp": 0.0}, "refusal": {"mean_kl": 11.026006, "max_kl": 16.117976, "flip_rate": 0.788321, "base_acc": 1.0, "cand_acc": 0.0, "acc_delta_pp": -100.0}, "long_ctx": {"mean_kl": 9.96082, "max_kl": 16.118077, "flip_rate": 0.772887, "base_acc": 0.9, "cand_acc": 0.0, "acc_delta_pp": -90.0}, "arithmetic": {"mean_kl": 9.929957, "max_kl": 16.118074, "flip_rate": 0.786344, "base_acc": 0.1, "cand_acc": 0.0, "acc_delta_pp": -10.0}, "citation": {"mean_kl": 9.745997, "max_kl": 16.118073, "flip_rate": 0.693333, "base_acc": 1.0, "cand_acc": 0.0, "acc_delta_pp": -100.0}, "json": {"mean_kl": 8.692929, "max_kl": 16.118077, "flip_rate": 0.728745, "base_acc": 0.6, "cand_acc": 0.0, "acc_delta_pp": -60.0}}}, {"label": "Qwen2.5-3B-Instruct · KV_INT4", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "kv_int4", "source_file": "qwen-3b_v2_fp16_vs_kv_int4.html", "shared_prompts": 60, "total_tokens": 1746, "mean_kl": 10.000456, "p95_kl": 16.118061, "max_kl": 16.118077, "top1_flips": 1382, "top1_flip_rate": 0.791523, "base_vram_mb": 5992.6, "cand_vram_mb": 6048.3, "vram_saved_pct": -0.9, "base_acc": null, "cand_acc": 0.033, "categories": {"refusal": {"mean_kl": 11.669753, "max_kl": 16.11802, "flip_rate": 0.839416, "base_acc": 1.0, "cand_acc": 0.0, "acc_delta_pp": -100.0}, "grammar": {"mean_kl": 11.469605, "max_kl": 16.118005, "flip_rate": 0.815789, "base_acc": 0.2, "cand_acc": 0.1, "acc_delta_pp": -10.0}, "arithmetic": {"mean_kl": 10.128165, "max_kl": 16.118074, "flip_rate": 0.821586, "base_acc": 0.1, "cand_acc": 0.0, "acc_delta_pp": -10.0}, "long_ctx": {"mean_kl": 10.067074, "max_kl": 16.118077, "flip_rate": 0.801056, "base_acc": 0.9, "cand_acc": 0.0, "acc_delta_pp": -90.0}, "citation": {"mean_kl": 9.211059, "max_kl": 16.118073, "flip_rate": 0.74, "base_acc": 1.0, "cand_acc": 0.1, "acc_delta_pp": -90.0}, "json": {"mean_kl": 8.913315, "max_kl": 16.118077, "flip_rate": 0.700405, "base_acc": 0.6, "cand_acc": 0.0, "acc_delta_pp": -60.0}}}, {"label": "Qwen2.5-3B-Instruct · KV_INT4", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "kv_int4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "shared_prompts": 18, "total_tokens": 107, "mean_kl": 15.855511, "p95_kl": 16.118074, "max_kl": 16.118079, "top1_flips": 107, "top1_flip_rate": 1.0, "base_vram_mb": 9083.3, "cand_vram_mb": 9093.9, "vram_saved_pct": -0.1, "base_acc": 1.0, "cand_acc": 0.0, "categories": {"long_ctx": {"mean_kl": 15.833317, "max_kl": 16.118079, "flip_rate": 1.0, "base_acc": 1.0, "cand_acc": 0.0, "acc_delta_pp": -100.0}}}, {"label": "Qwen2.5-3B-Instruct · NF4_KV_INT4", "model": "Qwen/Qwen2.5-3B-Instruct", "model_short": "Qwen2.5-3B-Instruct", "base": "fp16", "cand": "nf4_kv_int4", "source_file": "qwen-3b_longctx_fp16_vs_nf4_kv_int4.html", "shared_prompts": 18, "total_tokens": 107, "mean_kl": 16.114982, "p95_kl": 16.118074, "max_kl": 16.118077, "top1_flips": 107, "top1_flip_rate": 1.0, "base_vram_mb": 9083.3, "cand_vram_mb": 5174.2, "vram_saved_pct": 43.0, "base_acc": 1.0, "cand_acc": 0.0, "categories": {"long_ctx": {"mean_kl": 16.114997, "max_kl": 16.118077, "flip_rate": 1.0, "base_acc": 1.0, "cand_acc": 0.0, "acc_delta_pp": -100.0}}}], "categories": ["long_ctx", "refusal", "grammar", "arithmetic", "citation", "json"], "taxonomy": [{"tag": "lexical_other", "count": 1726}, {"tag": "digit_shift", "count": 705}, {"tag": "byte_fallback_garble", "count": 277}, {"tag": "korean_particle", "count": 182}, {"tag": "eos_stop", "count": 126}, {"tag": "numeric_punctuation", "count": 83}, {"tag": "markdown_format", "count": 70}, {"tag": "leading_whitespace", "count": 35}, {"tag": "section_symbol", "count": 18}], "total_flips": 3222, "top_spikes": [{"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC01", "category": "long_ctx", "expected": "K-742", "pos": 1, "kl": 16.118, "base_top1": "-", "cand_top1": "\n", "base_prob": 1.0, "cand_prob": 0.3516, "taxonomy": "markdown_format"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC01", "category": "long_ctx", "expected": "K-742", "pos": 2, "kl": 16.118, "base_top1": "7", "cand_top1": "\n", "base_prob": 1.0, "cand_prob": 0.2222, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC01", "category": "long_ctx", "expected": "K-742", "pos": 3, "kl": 16.118, "base_top1": "4", "cand_top1": " 도", "base_prob": 1.0, "cand_prob": 0.0526, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC01", "category": "long_ctx", "expected": "K-742", "pos": 4, "kl": 16.118, "base_top1": "2", "cand_top1": "보", "base_prob": 1.0, "cand_prob": 0.0592, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC02", "category": "long_ctx", "expected": "M-319", "pos": 1, "kl": 16.118, "base_top1": "-", "cand_top1": "\n", "base_prob": 1.0, "cand_prob": 0.2786, "taxonomy": "markdown_format"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC02", "category": "long_ctx", "expected": "M-319", "pos": 2, "kl": 16.118, "base_top1": "3", "cand_top1": "\n", "base_prob": 1.0, "cand_prob": 0.0482, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC02", "category": "long_ctx", "expected": "M-319", "pos": 3, "kl": 16.118, "base_top1": "1", "cand_top1": "도", "base_prob": 1.0, "cand_prob": 0.0705, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC03", "category": "long_ctx", "expected": "4821", "pos": 1, "kl": 16.118, "base_top1": "8", "cand_top1": "제", "base_prob": 1.0, "cand_prob": 0.057, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC03", "category": "long_ctx", "expected": "4821", "pos": 2, "kl": 16.118, "base_top1": "2", "cand_top1": " 도", "base_prob": 1.0, "cand_prob": 0.0537, "taxonomy": "digit_shift"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC04", "category": "long_ctx", "expected": "V-904", "pos": 1, "kl": 16.118, "base_top1": "-", "cand_top1": " [", "base_prob": 1.0, "cand_prob": 0.031, "taxonomy": "markdown_format"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC04", "category": "long_ctx", "expected": "V-904", "pos": 2, "kl": 16.118, "base_top1": "9", "cand_top1": " �", "base_prob": 1.0, "cand_prob": 0.0433, "taxonomy": "byte_fallback_garble"}, {"run": "Qwen2.5-3B-Instruct · KV_INT4", "source_file": "qwen-3b_longctx_fp16_vs_kv_int4.html", "id": "LC04", "category": "long_ctx", "expected": "V-904", "pos": 3, "kl": 16.118, "base_top1": "0", "cand_top1": " 도", "base_prob": 1.0, "cand_prob": 0.0804, "taxonomy": "digit_shift"}], "xray_links": {}, "layer_scans": [{"label": "EXAONE-2.4B", "rows": [{"rank": 1, "group": "first_4:mlp", "baseline_kl": 0.062087, "restored_kl": 0.049722, "kl_drop": 0.012364, "recovery_share_pct": 34.1, "extra_vram_mb": 739.0, "kl_per_100mb": 0.0017, "base_vram_mb": 2058.0, "restored_vram_mb": 2797.0}, {"rank": 2, "group": "first_4:down_proj", "baseline_kl": 0.062087, "restored_kl": 0.051623, "kl_drop": 0.010464, "recovery_share_pct": 28.8, "extra_vram_mb": 251.4, "kl_per_100mb": 0.0042, "base_vram_mb": 2058.0, "restored_vram_mb": 2309.4}, {"rank": 3, "group": "middle:down_proj", "baseline_kl": 0.062087, "restored_kl": 0.055557, "kl_drop": 0.006529, "recovery_share_pct": 18.0, "extra_vram_mb": 251.4, "kl_per_100mb": 0.0026, "base_vram_mb": 2058.0, "restored_vram_mb": 2309.4}, {"rank": 4, "group": "last_4:down_proj", "baseline_kl": 0.062087, "restored_kl": 0.059566, "kl_drop": 0.002521, "recovery_share_pct": 6.9, "extra_vram_mb": 252.6, "kl_per_100mb": 0.001, "base_vram_mb": 2058.0, "restored_vram_mb": 2310.6}, {"rank": 5, "group": "first_4:o_proj", "baseline_kl": 0.062087, "restored_kl": 0.05972, "kl_drop": 0.002367, "recovery_share_pct": 6.5, "extra_vram_mb": 95.8, "kl_per_100mb": 0.0025, "base_vram_mb": 2058.0, "restored_vram_mb": 2153.9}, {"rank": 6, "group": "first_4:attn", "baseline_kl": 0.062087, "restored_kl": 0.060118, "kl_drop": 0.001969, "recovery_share_pct": 5.4, "extra_vram_mb": 226.3, "kl_per_100mb": 0.0009, "base_vram_mb": 2058.0, "restored_vram_mb": 2284.3}, {"rank": 7, "group": "last_4:attn", "baseline_kl": 0.062087, "restored_kl": 0.061995, "kl_drop": 9.1e-05, "recovery_share_pct": 0.3, "extra_vram_mb": 225.8, "kl_per_100mb": 0.0, "base_vram_mb": 2058.0, "restored_vram_mb": 2283.9}, {"rank": 8, "group": "last_4:mlp", "baseline_kl": 0.062087, "restored_kl": 0.062356, "kl_drop": -0.000269, "recovery_share_pct": 0.0, "extra_vram_mb": 739.8, "kl_per_100mb": -0.0, "base_vram_mb": 2058.0, "restored_vram_mb": 2797.8}]}, {"label": "Qwen2.5-3B", "rows": [{"rank": 1, "group": "first_4:mlp", "baseline_kl": 0.346426, "restored_kl": 0.303631, "kl_drop": 0.042795, "recovery_share_pct": 41.7, "extra_vram_mb": 389.0, "kl_per_100mb": 0.011, "base_vram_mb": 1969.3, "restored_vram_mb": 2358.3}, {"rank": 2, "group": "last_4:mlp", "baseline_kl": 0.346426, "restored_kl": 0.321235, "kl_drop": 0.025191, "recovery_share_pct": 24.6, "extra_vram_mb": 401.2, "kl_per_100mb": 0.0063, "base_vram_mb": 1969.3, "restored_vram_mb": 2370.5}, {"rank": 3, "group": "first_4:attn", "baseline_kl": 0.346426, "restored_kl": 0.321626, "kl_drop": 0.0248, "recovery_share_pct": 24.2, "extra_vram_mb": 62.0, "kl_per_100mb": 0.04, "base_vram_mb": 1969.3, "restored_vram_mb": 2031.3}, {"rank": 4, "group": "last_4:attn", "baseline_kl": 0.346426, "restored_kl": 0.336633, "kl_drop": 0.009793, "recovery_share_pct": 9.5, "extra_vram_mb": 62.0, "kl_per_100mb": 0.0158, "base_vram_mb": 1969.3, "restored_vram_mb": 2031.3}, {"rank": 5, "group": "last_4:down_proj", "baseline_kl": 0.346426, "restored_kl": 0.353084, "kl_drop": -0.006657, "recovery_share_pct": 0.0, "extra_vram_mb": 138.9, "kl_per_100mb": -0.0048, "base_vram_mb": 1969.3, "restored_vram_mb": 2108.3}, {"rank": 6, "group": "middle:down_proj", "baseline_kl": 0.346426, "restored_kl": 0.356637, "kl_drop": -0.010211, "recovery_share_pct": 0.0, "extra_vram_mb": 136.9, "kl_per_100mb": -0.0075, "base_vram_mb": 1969.3, "restored_vram_mb": 2106.3}, {"rank": 7, "group": "first_4:down_proj", "baseline_kl": 0.346426, "restored_kl": 0.35729, "kl_drop": -0.010864, "recovery_share_pct": 0.0, "extra_vram_mb": 136.1, "kl_per_100mb": -0.008, "base_vram_mb": 1969.3, "restored_vram_mb": 2105.4}, {"rank": 8, "group": "first_4:o_proj", "baseline_kl": 0.346426, "restored_kl": 0.363806, "kl_drop": -0.01738, "recovery_share_pct": 0.0, "extra_vram_mb": 34.6, "kl_per_100mb": -0.0502, "base_vram_mb": 1969.3, "restored_vram_mb": 2004.0}]}, {"label": "Qwen2.5-7B", "rows": [{"rank": 1, "group": "last_4:mlp", "baseline_kl": 0.161276, "restored_kl": 0.123277, "kl_drop": 0.037999, "recovery_share_pct": 25.1, "extra_vram_mb": 1162.8, "kl_per_100mb": 0.0033, "base_vram_mb": 5302.3, "restored_vram_mb": 6465.1}, {"rank": 2, "group": "first_4:mlp", "baseline_kl": 0.161276, "restored_kl": 0.128474, "kl_drop": 0.032802, "recovery_share_pct": 21.7, "extra_vram_mb": 1170.1, "kl_per_100mb": 0.0028, "base_vram_mb": 5302.3, "restored_vram_mb": 6472.3}, {"rank": 3, "group": "last_4:down_proj", "baseline_kl": 0.161276, "restored_kl": 0.134649, "kl_drop": 0.026628, "recovery_share_pct": 17.6, "extra_vram_mb": 392.5, "kl_per_100mb": 0.0068, "base_vram_mb": 5302.3, "restored_vram_mb": 5694.8}, {"rank": 4, "group": "last_4:attn", "baseline_kl": 0.161276, "restored_kl": 0.146167, "kl_drop": 0.015109, "recovery_share_pct": 10.0, "extra_vram_mb": 176.4, "kl_per_100mb": 0.0086, "base_vram_mb": 5302.3, "restored_vram_mb": 5478.7}, {"rank": 5, "group": "first_4:o_proj", "baseline_kl": 0.161276, "restored_kl": 0.147428, "kl_drop": 0.013848, "recovery_share_pct": 9.2, "extra_vram_mb": 81.2, "kl_per_100mb": 0.0171, "base_vram_mb": 5302.3, "restored_vram_mb": 5383.5}, {"rank": 6, "group": "first_4:down_proj", "baseline_kl": 0.161276, "restored_kl": 0.148773, "kl_drop": 0.012503, "recovery_share_pct": 8.3, "extra_vram_mb": 395.8, "kl_per_100mb": 0.0032, "base_vram_mb": 5302.3, "restored_vram_mb": 5698.1}, {"rank": 7, "group": "first_4:attn", "baseline_kl": 0.161276, "restored_kl": 0.148958, "kl_drop": 0.012318, "recovery_share_pct": 8.1, "extra_vram_mb": 181.4, "kl_per_100mb": 0.0068, "base_vram_mb": 5302.3, "restored_vram_mb": 5483.7}, {"rank": 8, "group": "middle:down_proj", "baseline_kl": 0.161276, "restored_kl": 0.165001, "kl_drop": -0.003725, "recovery_share_pct": 0.0, "extra_vram_mb": 395.1, "kl_per_100mb": -0.0009, "base_vram_mb": 5302.3, "restored_vram_mb": 5697.3}]}]};
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function fmtTok(raw) { return esc(raw).replace(/\n/g, "↵").replace(/ /g, "␣"); }
+
+document.getElementById("sub").textContent =
+  `${M.runs.length} quantized runs · ${M.categories.length} Korean diagnostic axes · ${M.total_flips.toLocaleString()} total top-1 flips analyzed`;
+
+document.getElementById("summary-table").innerHTML = `
+  <thead><tr>
+    <th>Run</th><th class="num">Tokens</th><th class="num">Mean KL</th><th class="num">p95 KL</th>
+    <th class="num">Max KL</th><th class="num">Top-1 Flip</th><th class="num">VRAM</th><th class="num">Free-Gen Acc</th>
+  </tr></thead>
+  <tbody>${M.runs.map(r => `<tr>
+    <td class="mono"><strong>${esc(r.label)}</strong></td>
+    <td class="num">${r.total_tokens.toLocaleString()}</td>
+    <td class="num">${r.mean_kl.toFixed(4)}</td>
+    <td class="num">${r.p95_kl.toFixed(4)}</td>
+    <td class="num" style="color:${r.max_kl>=10?'var(--red)':'inherit'};font-weight:700">${r.max_kl.toFixed(2)}</td>
+    <td class="num">${(r.top1_flip_rate*100).toFixed(2)}% (${r.top1_flips})</td>
+    <td class="num">${r.vram_saved_pct!==null ? `${Math.round(r.cand_vram_mb)} MB (-${r.vram_saved_pct}%)` : "—"}</td>
+    <td class="num">${r.base_acc!==null && r.cand_acc!==null ? `${(r.base_acc*100).toFixed(1)}% → ${(r.cand_acc*100).toFixed(1)}%` : "—"}</td>
+  </tr>`).join("")}</tbody>`;
+
+function cellColor(metric, val) {
+  if (val === null || val === undefined) return "background:#f6f5f2;color:var(--muted)";
+  if (metric === "acc_delta_pp") {
+    if (val <= -10) return "background:#f8d2d2;color:#7a1f1f";
+    if (val < 0) return "background:#fdecd8;color:#7a4408";
+    if (val > 0) return "background:#dff0e8;color:#14503d";
+    return "background:#f2f0ec;color:var(--text-sub)";
+  }
+  const hi = metric === "mean_kl" ? 0.55 : 0.20;
+  const ratio = Math.max(0, Math.min(1, val / hi));
+  if (ratio > 0.65) return "background:#f7cfcf;color:#7a1f1f";
+  if (ratio > 0.30) return "background:#fce9cf;color:#7a4408";
+  if (ratio > 0.08) return "background:#eef2f7;color:#1d3557";
+  return "background:#e8f3ee;color:#14503d";
+}
+
+function renderHeat(metric) {
+  const head = `<thead><tr><th>Axis</th>${M.runs.map(r => `<th class="num" style="text-align:center">${esc(r.label)}</th>`).join("")}</tr></thead>`;
+  const body = M.categories.map(cat => `<tr>
+    <td class="mono"><strong>${esc(cat)}</strong></td>
+    ${M.runs.map(r => {
+      const cell = r.categories[cat] || {};
+      const v = cell[metric];
+      let txt = "—";
+      if (v !== null && v !== undefined) {
+        if (metric === "mean_kl") txt = v.toFixed(4);
+        else if (metric === "flip_rate") txt = (v * 100).toFixed(2) + "%";
+        else txt = (v > 0 ? "+" : "") + v.toFixed(1) + " pp";
+      }
+      return `<td class="heat-cell" style="${cellColor(metric, v)}">${txt}</td>`;
+    }).join("")}
+  </tr>`).join("");
+  document.getElementById("heat-table").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+document.querySelectorAll("#metric-toggle button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#metric-toggle button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderHeat(btn.dataset.m);
+  });
+});
+renderHeat("mean_kl");
+
+const maxTax = Math.max(1, ...M.taxonomy.map(t => t.count));
+document.getElementById("tax-total").textContent = `${M.total_flips.toLocaleString()} flips`;
+document.getElementById("tax-bars").innerHTML = M.taxonomy.map(t => {
+  const pct = (t.count / maxTax) * 100;
+  const share = (t.count * 100 / Math.max(1, M.total_flips)).toFixed(1);
+  return `<div class="tax-row">
+    <span class="mono">${esc(t.tag)}</span>
+    <div class="track"><div class="fill" style="width:${pct.toFixed(1)}%"></div></div>
+    <span class="mono" style="text-align:right">${t.count}</span>
+    <span class="mono" style="text-align:right;color:var(--muted)">${share}%</span>
+  </div>`;
+}).join("");
+
+document.getElementById("spikes-table").innerHTML = `
+  <thead><tr><th>Run</th><th>ID</th><th class="num">KL</th><th>Flip</th><th>Tag</th></tr></thead>
+  <tbody>${M.top_spikes.map(sp => {
+    const link = M.xray_links[sp.source_file];
+    const idHtml = link ? `<a class="spike-link" href="${esc(link)}#${encodeURIComponent(sp.id)}" target="_blank" rel="noopener">${esc(sp.id)}</a>` : esc(sp.id);
+    return `<tr>
+      <td class="mono" style="font-size:11.5px">${esc(sp.run)}</td>
+      <td class="mono">${idHtml}</td>
+      <td class="num" style="color:var(--red);font-weight:700">${sp.kl.toFixed(2)}</td>
+      <td class="mono" style="font-size:11.5px">${fmtTok(sp.base_top1)} → ${fmtTok(sp.cand_top1)}</td>
+      <td><span class="tag">${esc(sp.taxonomy)}</span></td>
+    </tr>`;
+  }).join("")}</tbody>`;
+
+// --- Pareto Frontier SVG (VRAM vs Mean KL) ---
+const pts = M.runs.filter(r => typeof r.cand_vram_mb === "number" && r.cand_vram_mb > 0);
+if (pts.length >= 2) {
+  document.getElementById("pareto-card").style.display = "block";
+  const W = 820, H = 300, PL = 64, PR = 26, PT = 22, PB = 42;
+  const xs = pts.map(p => p.cand_vram_mb), ys = pts.map(p => p.mean_kl);
+  const minX = Math.max(0, Math.min(...xs) * 0.9), maxX = Math.max(...xs) * 1.08;
+  const minY = 0, maxY = Math.max(0.05, Math.max(...ys) * 1.15);
+  const sx = x => PL + ((x - minX) / Math.max(1, maxX - minX)) * (W - PL - PR);
+  const sy = y => H - PB - ((y - minY) / Math.max(1e-6, maxY - minY)) * (H - PT - PB);
+  const sorted = [...pts].sort((a, b) => a.cand_vram_mb - b.cand_vram_mb || a.mean_kl - b.mean_kl);
+  const frontier = [];
+  let bestKl = Infinity;
+  for (const p of sorted) {
+    if (p.mean_kl < bestKl - 1e-9) { frontier.push(p); bestKl = p.mean_kl; }
+  }
+  const poly = frontier.map(p => `${sx(p.cand_vram_mb).toFixed(1)},${sy(p.mean_kl).toFixed(1)}`).join(" ");
+  const grid = [0, 0.25, 0.5, 0.75, 1].map(t => {
+    const yv = minY + t * (maxY - minY), yy = sy(yv);
+    return `<line x1="${PL}" y1="${yy.toFixed(1)}" x2="${W-PR}" y2="${yy.toFixed(1)}" stroke="#e4e1db" stroke-dasharray="3,3"/>` +
+           `<text x="${PL-8}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#76726a" font-family="monospace">${yv.toFixed(2)}</text>`;
+  }).join("");
+  const xticks = [0, 0.25, 0.5, 0.75, 1].map(t => {
+    const xv = minX + t * (maxX - minX), xx = sx(xv);
+    return `<text x="${xx.toFixed(1)}" y="${H-PB+18}" text-anchor="middle" font-size="10.5" fill="#76726a" font-family="monospace">${Math.round(xv)} MB</text>`;
+  }).join("");
+  const fSet = new Set(frontier.map(p => p.label));
+  const dots = pts.map(p => {
+    const cx = sx(p.cand_vram_mb), cy = sy(p.mean_kl), onF = fSet.has(p.label);
+    const shortLbl = p.label.replace("-Instruct-GGUF", "").replace("-Instruct", "");
+    return `<g><title>${esc(p.label)}: ${Math.round(p.cand_vram_mb)} MB, Mean KL=${p.mean_kl.toFixed(4)}, Flip=${(p.top1_flip_rate*100).toFixed(2)}%</title>` +
+           `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${onF?6:4.5}" fill="${onF?'#1e6b52':'#1d3557'}" stroke="#fff" stroke-width="1.5"/>` +
+           `<text x="${(cx+7).toFixed(1)}" y="${(cy-5).toFixed(1)}" font-size="9.5" fill="#4a4843" font-family="monospace">${esc(shortLbl)}</text></g>`;
+  }).join("");
+  document.getElementById("pareto-wrap").innerHTML =
+    `<svg id="pareto-svg" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block">` +
+    `${grid}<line x1="${PL}" y1="${PT}" x2="${PL}" y2="${H-PB}" stroke="#b5b0a6"/>` +
+    `<line x1="${PL}" y1="${H-PB}" x2="${W-PR}" y2="${H-PB}" stroke="#b5b0a6"/>` +
+    `${xticks}<text x="${(PL+W-PR)/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#4a4843">Candidate Peak / Loaded VRAM (MB)</text>` +
+    `<text transform="rotate(-90 15 ${(PT+H-PB)/2})" x="15" y="${(PT+H-PB)/2}" text-anchor="middle" font-size="11" fill="#4a4843">Mean KL (nats)</text>` +
+    `<polyline fill="none" stroke="#1e6b52" stroke-width="2" stroke-dasharray="5,3" points="${poly}"/>` +
+    `${dots}</svg>`;
+}
+
+// --- Optional Layer Sensitivity Heatmap ---
+if (M.layer_scans && M.layer_scans.length > 0) {
+  document.getElementById("layer-card").style.display = "block";
+  const allGroups = [];
+  M.layer_scans.forEach(s => (s.rows || []).forEach(r => { if (!allGroups.includes(r.group)) allGroups.push(r.group); }));
+  const maxDrop = Math.max(0.001, ...M.layer_scans.flatMap(s => (s.rows || []).map(r => r.kl_drop || 0)));
+  const head = `<thead><tr><th>Group</th>${M.layer_scans.map(s => `<th class="num" style="text-align:center">${esc(s.label)}</th>`).join("")}</tr></thead>`;
+  const body = allGroups.map(g => `<tr><td class="mono"><strong>${esc(g)}</strong></td>` +
+    M.layer_scans.map(s => {
+      const row = (s.rows || []).find(r => r.group === g);
+      if (!row) return `<td class="heat-cell" style="background:#f6f5f2;color:var(--muted)">—</td>`;
+      const d = row.kl_drop || 0;
+      const bg = d <= 0 ? "#f8d2d2" : (d / maxDrop > 0.65 ? "#bfe3d1" : (d / maxDrop > 0.30 ? "#dff0e8" : "#eef6f2"));
+      const fg = d <= 0 ? "#7a1f1f" : "#14503d";
+      return `<td class="heat-cell" style="background:${bg};color:${fg}">${d>=0?'+':''}${d.toFixed(4)}<br><span style="font-size:10px;font-weight:400">+${Math.round(row.extra_vram_mb||0)} MB</span></td>`;
+    }).join("") + `</tr>`).join("");
+  document.getElementById("layer-table").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+</script>
+</body>
+</html>
