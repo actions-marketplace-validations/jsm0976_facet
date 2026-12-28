@@ -19,6 +19,7 @@ from facet.layer_scan import (
     save_layer_report,
 )
 from facet.matrix import build_matrix, render_matrix_html, render_matrix_md
+from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
 from facet.scoring import load_prompts, score_traces, validate_prompts
@@ -281,6 +282,26 @@ def _cmd_recovery(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_run_api(args: argparse.Namespace) -> int:
+    traces = run_api_trace(
+        args.base_url,
+        args.model,
+        args.prompts,
+        args.out,
+        precision=args.precision,
+        backend=args.backend,
+        max_new_tokens=args.max_new_tokens,
+        top_k=args.top_k,
+        teacher_forcing_from=args.teacher_forcing_from,
+        use_chat_template=not args.no_chat_template,
+        api_key=args.api_key,
+        vram_mb=args.vram_mb,
+        timeout=args.timeout,
+    )
+    print(f"saved {len(traces)} traces to {args.out}")
+    return 0
+
+
 def _cmd_run_hf(args: argparse.Namespace) -> int:
     traces = run_hf_trace(
         args.model,
@@ -387,6 +408,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--format", choices=["md", "json"], default="md")
     p_rec.add_argument("--out")
     p_rec.set_defaults(func=_cmd_recovery)
+
+    p_api = sub.add_parser("run-api", help="Run GGUF/llama-server or OpenAI-compatible logprobs API (zero deps).")
+    p_api.add_argument("--base-url", required=True, help="e.g. http://127.0.0.1:8080")
+    p_api.add_argument("--model", required=True, help="Model label stored in traces.")
+    p_api.add_argument("--precision", default="api", help="e.g. bf16, q8_0, q5_k_m, q4_k_m, iq4_xs_ko")
+    p_api.add_argument("--backend", choices=["llama-cpp", "openai"], default="llama-cpp")
+    p_api.add_argument("--prompts", required=True, help="Path to diagnostic prompt JSONL.")
+    p_api.add_argument("--teacher-forcing-from", help="Align token positions to a baseline trace JSONL (llama-cpp backend).")
+    p_api.add_argument("--no-chat-template", action="store_true")
+    p_api.add_argument("--api-key")
+    p_api.add_argument("--vram-mb", type=float, default=0.0, help="Optional measured server VRAM in MB.")
+    p_api.add_argument("--max-new-tokens", type=int, default=64)
+    p_api.add_argument("--top-k", type=int, default=5)
+    p_api.add_argument("--timeout", type=float, default=180.0)
+    p_api.add_argument("--out", required=True)
+    p_api.set_defaults(func=_cmd_run_api)
 
     p_run = sub.add_parser("run-hf", help="Run HuggingFace model locally (requires `pip install -e .[gpu]`).")
     p_run.add_argument("--model", required=True, help="e.g. Qwen/Qwen2.5-3B-Instruct or LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct")

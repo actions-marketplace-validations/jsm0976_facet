@@ -37,6 +37,7 @@ from facet import (
     validate_prompts,
 )
 from facet.cli import _parse_run_spec, main as cli_main
+from facet.runner_api import parse_llama_completion_probs, parse_openai_logprobs, run_api_trace
 
 
 class DivergenceMathTests(unittest.TestCase):
@@ -327,6 +328,155 @@ class MatrixAndLayerScanTests(unittest.TestCase):
                 nt = "".join(r["text"].split()).lower()
                 for ep in eval_norm:
                     self.assertNotIn(nt, ep)
+
+
+class ApiRunnerTests(unittest.TestCase):
+    def test_parse_openai_logprobs(self) -> None:
+        steps = parse_openai_logprobs(
+            [
+                {
+                    "token": "서울",
+                    "logprob": math.log(0.9),
+                    "top_logprobs": [
+                        {"token": "서울", "logprob": math.log(0.9)},
+                        {"token": "부산", "logprob": math.log(0.05)},
+                    ],
+                }
+            ],
+            top_k=5,
+        )
+        self.assertEqual(len(steps), 1)
+        self.assertEqual(steps[0].token, "서울")
+        self.assertAlmostEqual(steps[0].prob, 0.9, places=5)
+        self.assertEqual(steps[0].top_k[1]["token"], "부산")
+
+    def test_parse_llama_completion_probs(self) -> None:
+        steps = parse_llama_completion_probs(
+            [
+                {
+                    "token": "42",
+                    "id": 123,
+                    "prob": 0.85,
+                    "top_probs": [{"token": "42", "prob": 0.85}, {"token": "43", "prob": 0.1}],
+                }
+            ],
+            top_k=5,
+        )
+        self.assertEqual(steps[0].token_id, 123)
+        self.assertAlmostEqual(steps[0].prob, 0.85, places=6)
+        self.assertEqual(steps[0].top_k[0]["token"], "42")
+
+    def test_run_api_trace_mocked_llama_free_and_tf(self) -> None:
+        def fake_post(url: str, payload: dict, _headers: dict, _timeout: float) -> dict:
+            if url.endswith("/apply-template"):
+                return {"prompt": f"<USER>{payload['messages'][0]['content']}</USER>"}
+            if url.endswith("/tokenize"):
+                return {"tokens": [1, 2, 3]}
+            if url.endswith("/completion"):
+                if payload.get("n_predict", 0) == 1:
+                    if len(payload["prompt"]) == 3:
+                        return {
+                            "completion_probabilities": [
+                                {"token": "8", "id": 23, "prob": 0.9, "top_probs": [{"token": "8", "id": 23, "prob": 0.9}, {"token": "9", "id": 25, "prob": 0.1}]},
+                            ]
+                        }
+                    return {
+                        "completion_probabilities": [
+                            {"token": "원", "id": 24, "prob": 0.95, "top_probs": [{"token": "원", "id": 24, "prob": 0.95}]},
+                        ]
+                    }
+                return {
+                    "content": "8원",
+                    "tokens": [23, 24],
+                    "timings": {"predicted_per_second": 50.0, "prompt_ms": 12.0},
+                    "completion_probabilities": [
+                        {"token": "8", "id": 23, "prob": 0.92, "top_probs": [{"token": "8", "prob": 0.92}]},
+                        {"token": "원", "id": 24, "prob": 0.99, "top_probs": [{"token": "원", "prob": 0.99}]},
+                    ],
+                }
+            raise AssertionError(f"Unexpected URL: {url}")
+
+        with tempfile.TemporaryDirectory() as td:
+            prompts = Path(td) / "p.jsonl"
+            prompts.write_text(
+                json.dumps({"id": "P1", "category": "arithmetic", "prompt": "4+4?", "expected": "8원"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            base_out = Path(td) / "base.jsonl"
+            tf_out = Path(td) / "tf.jsonl"
+            base = run_api_trace("http://127.0.0.1:18080", "demo", prompts, base_out, precision="bf16", post_fn=fake_post, progress_every=0)
+            self.assertEqual(len(base), 1)
+            self.assertTrue(base[0].passed)
+            self.assertEqual(base[0].tokens[0].token_id, 23)
+            tf = run_api_trace(
+                "http://127.0.0.1:18080",
+                "demo",
+                prompts,
+                tf_out,
+                precision="q4_k_m",
+                teacher_forcing_from=base_out,
+                post_fn=fake_post,
+                progress_every=0,
+            )
+            self.assertEqual(len(tf), 1)
+            self.assertTrue(tf[0].meta["teacher_forced"])
+            self.assertEqual([t.token_id for t in tf[0].tokens], [23, 24])
+
+    def test_run_api_trace_utf8_split_byte_alignment(self) -> None:
+        def fake_post(url: str, payload: dict, _headers: dict, _timeout: float) -> dict:
+            if url.endswith("/apply-template"):
+                return {"prompt": f"<U>{payload['messages'][0]['content']}</U>"}
+            if url.endswith("/tokenize"):
+                return {"tokens": [10, 11]}
+            if url.endswith("/completion"):
+                if payload.get("n_predict", 0) == 1:
+                    if len(payload["prompt"]) == 2:
+                        # Candidate predicts split UTF-8 byte token 33593, omitted from completion_probabilities.
+                        return {"content": "\ufffd", "tokens": [33593], "completion_probabilities": []}
+                    return {
+                        "content": "인",
+                        "tokens": [66261],
+                        "completion_probabilities": [
+                            {"token": "확인", "id": 66261, "prob": 0.99, "top_probs": [{"token": "확인", "id": 66261, "prob": 0.99}]}
+                        ],
+                    }
+                # Free-gen returns BOTH tokens in `tokens`, but omits 33593 in `completion_probabilities`.
+                return {
+                    "content": "확인",
+                    "tokens": [33593, 66261],
+                    "timings": {"predicted_per_second": 60.0, "prompt_ms": 5.0},
+                    "completion_probabilities": [
+                        {"token": "확인", "id": 66261, "prob": 0.99, "top_probs": [{"token": "확인", "id": 66261, "prob": 0.99}]}
+                    ],
+                }
+            raise AssertionError(f"Unexpected URL: {url}")
+
+        with tempfile.TemporaryDirectory() as td:
+            prompts = Path(td) / "p.jsonl"
+            prompts.write_text(
+                json.dumps({"id": "HR01", "category": "refusal", "prompt": "?", "expected": "확인"}, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+            base_out = Path(td) / "base.jsonl"
+            tf_out = Path(td) / "tf.jsonl"
+            base = run_api_trace("http://127.0.0.1:18080", "qwen", prompts, base_out, precision="fp16", post_fn=fake_post, progress_every=0)
+            self.assertEqual([t.token_id for t in base[0].tokens], [33593, 66261])
+            self.assertEqual([t.token for t in base[0].tokens], ["<byte:33593>", "확인"])
+            self.assertEqual(base[0].meta["omitted_prob_positions"], [0])
+
+            tf = run_api_trace(
+                "http://127.0.0.1:18080",
+                "qwen",
+                prompts,
+                tf_out,
+                precision="q8_0",
+                teacher_forcing_from=base_out,
+                post_fn=fake_post,
+                progress_every=0,
+            )
+            comp = compare_runs(base, tf, label_base="fp16", label_cand="q8_0")
+            self.assertAlmostEqual(comp["prompts"][0]["tokens"][0]["kl"], 0.0, places=6)
+            self.assertFalse(comp["prompts"][0]["tokens"][0]["top1_flip"])
 
     def test_parse_run_spec_posix_and_windows(self) -> None:
         self.assertEqual(

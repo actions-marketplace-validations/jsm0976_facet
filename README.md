@@ -128,6 +128,37 @@ Upgraded [`scripts/run_calib_ptq_ablation.py`](scripts/run_calib_ptq_ablation.py
 
 ---
 
+## Real Results — `v0.6.0` (Real GGUF `llama.cpp` `b13747` & `llama-imatrix` `IQ4_XS` Ablation)
+
+Measured via zero-dependency [`facet run-api --backend llama-cpp`](src/facet/runner_api.py) using KV-cached exact token-position teacher forcing (with `<byte:id>` placeholder preservation for `llama-server`'s omitted invalid-UTF-8 split-byte tokens) on `examples/ko_diagnostic_v2.jsonl` (60 hard Korean prompts). Full reports & interactive matrix: [`results/v0.60/`](results/v0.60/) ([`matrix.md`](results/v0.60/matrix.md)).
+
+### 1. Real GGUF vs `bitsandbytes` (`60q v2` on `RTX 4070 SUPER 12GB`)
+
+| Model | Format / Quant | Mean KL | p95 KL | Max KL | Top-1 Flip | VRAM Delta | Free-Gen Acc |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `EXAONE-3.5-2.4B` | `GGUF Q8_0` | **0.0040** | **0.0044** | **0.66** | **0.74%** (13) | 2,986 MB (`-41.9%`) | 71.7% → **71.7%** |
+| `EXAONE-3.5-2.4B` | `GGUF Q5_K_M` | 0.0279 | 0.0860 | 8.31 | 2.78% (49) | 2,196 MB (`-57.3%`) | 71.7% → 68.3% |
+| `EXAONE-3.5-2.4B` | `GGUF IQ4_XS (en imatrix)` | **0.0491** | 0.2558 | **2.75** | **3.47%** (61) | 1,823 MB (`-64.5%`) | 71.7% → 70.0% |
+| `EXAONE-3.5-2.4B` | `GGUF Q4_K_M` | 0.1111 | 0.2889 | 16.12 | 4.43% (78) | 1,970 MB (`-61.7%`) | 71.7% → 70.0% |
+| `Qwen2.5-3B` | `GGUF Q8_0` | **0.0369** | **0.0348** | **7.76** | **2.12%** (32) | 3,526 MB (`-43.7%`) | 65.0% → 61.7% |
+| `Qwen2.5-3B` | `GGUF Q5_K_M` | 0.1262 | 0.3582 | 16.12 | 4.38% (66) | 2,494 MB (`-60.2%`) | 65.0% → **65.0%** |
+| `Qwen2.5-3B` | `GGUF Q4_K_M` | **0.2257** | 0.9148 | 16.12 | **6.83%** (103) | 2,240 MB (`-64.2%`) | 65.0% → 63.3% |
+
+> **Key finding:** On the same 60-prompt Korean stress suite, `llama.cpp` **`Q8_0`** cuts Mean KL by **`4.2×` (`EXAONE`: `0.0168 → 0.0040`)** and **`4.9×` (`Qwen2.5-3B`: `0.1801 → 0.0369`)** versus `bitsandbytes LLM.int8()`, and `Q4_K_M` cuts `Qwen2.5-3B` Mean KL by **`1.58×`** versus `NF4` (`0.3559 → 0.2257`).
+
+### 2. Real Packed `llama-imatrix` `IQ4_XS` Ablation (`EXAONE-3.5-2.4B`, `1.40 GB`, `4.53 BPW`)
+
+| Config ([`exaone-2-4b_imatrix_recovery.md`](results/v0.60/exaone-2-4b_imatrix_recovery.md)) | Mean KL | Δ vs `none` | p95 KL | Max KL | Top-1 Flip | Free-Gen Acc | Notable Axes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `iq4_xs_none` (no imatrix) | 0.0912 | — | 0.4167 | 16.12 | 4.09% (72) | 66.7% | — |
+| **`iq4_xs_en`** | **0.0491** | **`-46.2%`** | **0.2558** | **2.75** | **3.47%** (61) | **70.0%** | `grammar` 0.0977 · `arithmetic` 0.0912 |
+| `iq4_xs_ko` | 0.0559 | `-38.7%` | 0.2646 | 9.73 | 3.92% (69) | 66.7% | **`refusal` 0.0169 · `long_ctx` 0.0541 · `json` 0.0056** |
+| `iq4_xs_ko_en` | 0.0587 | `-35.6%` | 0.2924 | 9.22 | 4.43% (78) | **70.0%** | `long_ctx` 0.0575 · `arithmetic` 0.0924 |
+
+> Every `imatrix` `IQ4_XS` build (`1.83 GB` VRAM) **substantially outperforms `Q4_K_M` (`0.1111` KL, `1.97 GB` VRAM)** — `iq4_xs_en` cuts KL by **`2.26×`** vs `Q4_K_M` and **`2.08×`** vs `bitsandbytes NF4`! While `en` won Mean KL overall at this small 5-chunk (`n_ctx=512`) calibration size, `ko` beat `en` on `refusal` (`0.0169` vs `0.0313`), `long_ctx` (`0.0541` vs `0.0638`), and `json` (`0.0056` vs `0.0058`).
+
+---
+
 ## Install
 
 ```bash
@@ -163,6 +194,10 @@ facet xray examples/sample_fp16.jsonl examples/sample_int4.jsonl --autoscore --o
 facet matrix results/v0.20 --format md
 facet matrix results/v0.40 --pattern "*_v2_fp16_vs_*.html" --format html --out out/matrix.html
 
+# Zero-dependency GGUF / llama-server or OpenAI-compatible API runner
+facet run-api --base-url http://127.0.0.1:8080 --model LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct-GGUF --precision bf16 --prompts examples/ko_diagnostic_v2.jsonl --out out/base.jsonl
+facet run-api --base-url http://127.0.0.1:8080 --model LGAI-EXAONE/EXAONE-3.5-2.4B-Instruct-GGUF --precision q4_k_m --prompts examples/ko_diagnostic_v2.jsonl --teacher-forcing-from out/base.jsonl --out out/q4_tf.jsonl
+
 # Layer sensitivity scan, Pareto recommendation & mixed-precision NF4 run
 facet layer-scan --model Qwen/Qwen2.5-3B-Instruct --baseline runs/v0.30/qwen2-5-3b-instruct_v2_fp16.jsonl --preset projections --precision nf4 --out out/proj_scan.md --json-out out/proj_scan.json
 facet recommend out/proj_scan.json --budget-mb 500 --num-layers 36 --out out/recommend.md
@@ -194,7 +229,7 @@ python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Ins
 - [x] `v0.3.0`: `7B`/`7.8B` scale sweep (`Qwen2.5-7B` INT8/NF4, `EXAONE-3.5-7.8B` NF4) + pure-PyTorch AWQ-style KO vs EN calibration ablation (`calib_{ko,en}_128.jsonl`).
 - [x] `v0.4.0` / `v0.4.1`: Cross-scale layer sensitivity scan (`2.4B`/`3B`/`7B`), `--keep-fp16` mixed-precision CLI, `facet recovery` report generator (with POSIX & Windows path parsing fix in `v0.4.1`), and real mixed-precision recovery benchmarks (`-17.8%` to `-39.0%` Mean KL).
 - [x] `v0.5.0`: Projection-level sensitivity scan (`--preset projections`), Pareto budget optimizer (`facet recommend --budget-mb` with `llama.cpp --override-tensor` regex hints), 50:50 mixed `calib_ko_en_128.jsonl`, and per-layer AWQ MSE grid-search calibration ablation (`results/v0.50/`).
-- [ ] `v0.6.0`: Real `GGUF` (`llama.cpp` / `Ollama` API logprobs) runner & `imatrix` KO vs EN ablation.
+- [x] `v0.6.0`: Zero-dependency `facet run-api` (`llama-cpp` KV-cached teacher forcing w/ UTF-8 split-byte alignment + `openai` backend), real `GGUF` (`Q8_0`/`Q5_K_M`/`Q4_K_M`) benchmarks, and real packed `llama-imatrix` `IQ4_XS` (`none`/`en`/`ko`/`ko_en`) ablation (`results/v0.60/`).
 - [ ] `v0.7.0`: KV-cache quantization diagnostics, `facet gate` CI regression gate, and unified Pareto/heatmap matrix dashboard v2.
 
 ---

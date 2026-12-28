@@ -11,11 +11,12 @@ from facet.layer_scan import (
     summarize_layer_sensitivity,
 )
 from facet.matrix import build_matrix, classify_flip, render_matrix_html, render_matrix_md
+from facet.runner_api import run_api_trace
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
 from facet.xray import render_xray_html
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 __all__ = [
     "PromptTrace",
@@ -39,6 +40,7 @@ __all__ = [
     "render_recommend_md",
     "render_recovery_report_md",
     "render_xray_html",
+    "run_api_trace",
     "save_traces",
     "score_output",
     "score_traces",
