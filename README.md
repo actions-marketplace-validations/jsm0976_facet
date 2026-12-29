@@ -264,6 +264,16 @@ pip install -e ".[gpu]"
 ## Quickstart
 
 ```bash
+# List built-in suites bundled inside the PyPI wheel (no git clone required!)
+facet suites
+facet validate ko_v2
+
+# One-command end-to-end audit (compare + X-ray + auto-diagnose + CI gate + matrix)
+facet audit --baseline sample_fp16 --candidate int4=sample_int4 --max-mean-kl 0.15 --out-dir out/audit
+
+# Automated root-cause diagnosis & recovery prescription on any report
+facet diagnose --from-report results/v0.70/qwen-3b_longctx_fp16_vs_kv_int4.html --out out/diagnose.md
+
 # Validate diagnostic prompt suites (v1: 180q, v2: 60q hard stress)
 facet validate examples/ko_diagnostic_v1.jsonl
 facet validate examples/ko_diagnostic_v2.jsonl
@@ -305,6 +315,18 @@ facet gate --from-report results/v0.60/exaone-2-4b-gguf_v2_bf16_vs_q8_0.html --m
 facet matrix results/v0.70 --pattern "*_vs_*.html" --format html --layer-scan "EXAONE-2.4B=results/v0.50/exaone-2-4b_proj_scan.json" --layer-scan "Qwen2.5-3B=results/v0.50/qwen-3b_proj_scan.json" --layer-scan "Qwen2.5-7B=results/v0.50/qwen-7b_proj_scan.json" --out out/matrix_v2.html
 ```
 
+### Reusable GitHub Action (`action.yml`)
+
+```yaml
+- uses: jsm0976/facet@v0.9.0
+  with:
+    report: reports/fp16_vs_q4.html
+    max-mean-kl: "0.15"
+    max-flip-rate: "0.05"
+    max-axis-kl: "citation=0.20,json=0.10"
+    post-comment: "true"
+```
+
 On Windows desktops with an NVIDIA GPU:
 
 ```powershell
@@ -330,6 +352,7 @@ python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Ins
 - [x] `v0.6.0`: Zero-dependency `facet run-api` (`llama-cpp` KV-cached teacher forcing w/ UTF-8 split-byte alignment + `openai` backend), real `GGUF` (`Q8_0`/`Q5_K_M`/`Q4_K_M`) benchmarks, and real packed `llama-imatrix` `IQ4_XS` (`none`/`en`/`ko`/`ko_en`) ablation (`results/v0.60/`).
 - [x] `v0.7.0`: KV-cache quantization diagnostics (`--kv-cache int8|int4` + 18q Korean `ko_longctx_v1.jsonl`), `facet gate` CI regression gate (PASS/FAIL exit codes), and unified Pareto/heatmap matrix dashboard v2 (`results/v0.70/`).
 - [x] `v0.8.0`: Causal KIVI per-channel Key + attention sink KV-cache recovery (`int4_sink`/`int4_kivi`/`int4_kivi_sink`), `7B`/`7.8B` real GGUF benchmarks (`Q8_0`/`Q4_K_M`/`IQ4_XS`), and zero-dep `ollama`/`vllm` backends (`results/v0.80/`).
+- [x] `v0.9.0`: Wheel-packaged built-in suites (`facet suites`, `src/facet/data/`), automated root-cause `facet diagnose`, one-command `facet audit`, reusable GitHub Action (`action.yml`), and modernized CI (`actions/checkout@v6`, `setup-python@v6`, Python `3.11–3.14`).
 
 ---
 

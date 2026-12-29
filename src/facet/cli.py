@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+from facet.audit import run_audit
+from facet.diagnose import diagnose_comparison, render_diagnose_md
 from facet.divergence import compare_runs
 from facet.gate import evaluate_gate, render_gate_md
 from facet.layer_scan import (
@@ -24,6 +26,7 @@ from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
 from facet.scoring import load_prompts, score_traces, validate_prompts
+from facet.suites import list_suites, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
 
@@ -86,10 +89,10 @@ def _render_score_md(summary: dict, path: str) -> str:
 
 
 def _cmd_compare(args: argparse.Namespace) -> int:
-    base = load_traces(args.baseline)
-    cand = load_traces(args.candidate)
+    base = load_traces(resolve_suite_path(args.baseline))
+    cand = load_traces(resolve_suite_path(args.candidate))
     if args.autoscore:
-        prompts = load_prompts(args.prompts) if args.prompts else None
+        prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
         score_traces(base, prompts)
         score_traces(cand, prompts)
     comp = compare_runs(
@@ -107,10 +110,10 @@ def _cmd_compare(args: argparse.Namespace) -> int:
 
 
 def _cmd_xray(args: argparse.Namespace) -> int:
-    base = load_traces(args.baseline)
-    cand = load_traces(args.candidate)
+    base = load_traces(resolve_suite_path(args.baseline))
+    cand = load_traces(resolve_suite_path(args.candidate))
     if args.autoscore:
-        prompts = load_prompts(args.prompts) if args.prompts else None
+        prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
         score_traces(base, prompts)
         score_traces(cand, prompts)
     comp = compare_runs(
@@ -125,22 +128,110 @@ def _cmd_xray(args: argparse.Namespace) -> int:
 
 
 def _cmd_validate(args: argparse.Namespace) -> int:
-    report = validate_prompts(args.prompts)
+    report = validate_prompts(resolve_suite_path(args.prompts))
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["valid"] else 1
 
 
 def _cmd_score(args: argparse.Namespace) -> int:
-    traces = load_traces(args.traces)
-    prompts = load_prompts(args.prompts) if args.prompts else None
+    traces_path = resolve_suite_path(args.traces)
+    traces = load_traces(traces_path)
+    prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
     summary = score_traces(traces, prompts)
     if args.write:
         save_traces(traces, args.write)
     if args.format == "json":
         _write_or_print(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", args.out)
     else:
-        _write_or_print(_render_score_md(summary, args.traces), args.out)
+        _write_or_print(_render_score_md(summary, str(traces_path)), args.out)
     return 0
+
+
+def _cmd_suites(args: argparse.Namespace) -> int:
+    if args.path:
+        print(str(resolve_suite_path(args.path)))
+        return 0
+    rows = list_suites()
+    if args.format == "json":
+        sys.stdout.write(json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+    else:
+        sys.stdout.write(render_suites_md(rows))
+    return 0
+
+
+def _cmd_diagnose(args: argparse.Namespace) -> int:
+    if args.from_report:
+        comp = _load_comparison(Path(args.from_report))
+    else:
+        if not args.baseline or not args.candidate:
+            raise ValueError("Provide either `baseline candidate` JSONLs/suites or `--from-report`.")
+        base = load_traces(resolve_suite_path(args.baseline))
+        cand = load_traces(resolve_suite_path(args.candidate))
+        if args.autoscore:
+            prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
+            score_traces(base, prompts)
+            score_traces(cand, prompts)
+        comp = compare_runs(base, cand)
+    base_acc = None
+    cand_acc = None
+    if args.base_score:
+        sc = _parse_score_md(Path(args.base_score))
+        base_acc = sc["accuracy"] if sc else None
+    if args.cand_score:
+        sc = _parse_score_md(Path(args.cand_score))
+        cand_acc = sc["accuracy"] if sc else None
+    diag = diagnose_comparison(comp, base_acc=base_acc, cand_acc=cand_acc)
+    if args.format == "json":
+        _write_or_print(json.dumps(diag, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(render_diagnose_md(diag, title=args.title), args.out)
+    return 0
+
+
+def _cmd_audit(args: argparse.Namespace) -> int:
+    cand_specs: list[tuple[str, str, str | None]] = []
+    for spec in args.candidate or []:
+        cand_specs.append(_parse_run_spec(spec))
+    axis_limits: dict[str, float] = {}
+    for item in args.max_axis_kl or []:
+        if "=" not in item:
+            raise ValueError(f"Invalid --max-axis-kl {item!r}; expected AXIS=FLOAT")
+        ax, val = item.split("=", 1)
+        axis_limits[ax.strip()] = float(val)
+    layer_scans: list[dict] = []
+    for spec in args.layer_scan or []:
+        if "=" in spec:
+            lbl, path = spec.split("=", 1)
+        else:
+            lbl, path = Path(spec).stem, spec
+        layer_scans.append({"label": lbl, "rows": json.loads(Path(path).read_text(encoding="utf-8-sig"))})
+    precs = [p.strip() for p in args.precisions.split(",") if p.strip()] if args.precisions else None
+    prompt_target = args.prompts or args.suite
+    res = run_audit(
+        args.out_dir,
+        baseline=args.baseline,
+        candidates=cand_specs or None,
+        model=args.model,
+        prompts=prompt_target,
+        baseline_precision=args.baseline_precision,
+        precisions=precs,
+        kv_cache=args.kv_cache,
+        keep_fp16=args.keep_fp16,
+        max_new_tokens=args.max_new_tokens,
+        trust_remote_code=args.trust_remote_code,
+        label_base=args.label_base,
+        kl_threshold=args.kl_threshold,
+        max_mean_kl=args.max_mean_kl,
+        max_p95_kl=args.max_p95_kl,
+        max_kl=args.max_kl,
+        max_flip_rate=args.max_flip_rate,
+        max_axis_kl=axis_limits or None,
+        max_acc_drop_pp=args.max_acc_drop_pp,
+        layer_scans=layer_scans or None,
+        title=args.title,
+    )
+    print(f"wrote {Path(args.out_dir) / 'audit_summary.md'}")
+    return 0 if res["passed"] else 1
 
 
 def _cmd_matrix(args: argparse.Namespace) -> int:
@@ -172,10 +263,10 @@ def _cmd_gate(args: argparse.Namespace) -> int:
     else:
         if not args.baseline or not args.candidate:
             raise ValueError("Provide either `baseline candidate` JSONLs or `--from-report`.")
-        base = load_traces(args.baseline)
-        cand = load_traces(args.candidate)
+        base = load_traces(resolve_suite_path(args.baseline))
+        cand = load_traces(resolve_suite_path(args.candidate))
         if args.autoscore:
-            prompts = load_prompts(args.prompts) if args.prompts else None
+            prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
             score_traces(base, prompts)
             score_traces(cand, prompts)
         comp = compare_runs(base, cand)
@@ -290,8 +381,8 @@ def _parse_run_spec(spec: str) -> tuple[str, str, str | None]:
 
 
 def _cmd_recovery(args: argparse.Namespace) -> int:
-    base = load_traces(args.baseline)
-    prompts = load_prompts(args.prompts) if args.prompts else None
+    base = load_traces(resolve_suite_path(args.baseline))
+    prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
     if prompts:
         score_traces(base, prompts)
     rows: list[dict] = []
@@ -300,12 +391,12 @@ def _cmd_recovery(args: argparse.Namespace) -> int:
     uniform_vram: float | None = None
     for spec in args.run:
         label, tf_path, free_path = _parse_run_spec(spec)
-        cand_tf = load_traces(tf_path)
+        cand_tf = load_traces(resolve_suite_path(tf_path))
         comp = compare_runs(base, cand_tf, label_base="base", label_cand=label)
         s = comp["summary"]
         free_acc = None
         if free_path:
-            free_tr = load_traces(free_path)
+            free_tr = load_traces(resolve_suite_path(free_path))
             sc = score_traces(free_tr, prompts) if prompts else score_traces(free_tr)
             free_acc = sc["accuracy"]
         if uniform_kl is None:
@@ -346,13 +437,13 @@ def _cmd_run_api(args: argparse.Namespace) -> int:
     traces = run_api_trace(
         args.base_url,
         args.model,
-        args.prompts,
+        resolve_suite_path(args.prompts),
         args.out,
         precision=args.precision,
         backend=args.backend,
         max_new_tokens=args.max_new_tokens,
         top_k=args.top_k,
-        teacher_forcing_from=args.teacher_forcing_from,
+        teacher_forcing_from=resolve_suite_path(args.teacher_forcing_from) if args.teacher_forcing_from else None,
         use_chat_template=not args.no_chat_template,
         api_key=args.api_key,
         vram_mb=args.vram_mb,
@@ -365,12 +456,12 @@ def _cmd_run_api(args: argparse.Namespace) -> int:
 def _cmd_run_hf(args: argparse.Namespace) -> int:
     traces = run_hf_trace(
         args.model,
-        args.prompts,
+        resolve_suite_path(args.prompts),
         args.out,
         precision=args.precision,
         max_new_tokens=args.max_new_tokens,
         top_k=args.top_k,
-        teacher_forcing_from=args.teacher_forcing_from,
+        teacher_forcing_from=resolve_suite_path(args.teacher_forcing_from) if args.teacher_forcing_from else None,
         use_chat_template=not args.no_chat_template,
         trust_remote_code=args.trust_remote_code,
         keep_fp16=args.keep_fp16,
@@ -387,9 +478,52 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_val = sub.add_parser("validate", help="Validate a diagnostic prompt JSONL suite.")
+    p_val = sub.add_parser("validate", help="Validate a diagnostic prompt JSONL suite (path or built-in alias).")
     p_val.add_argument("prompts")
     p_val.set_defaults(func=_cmd_validate)
+
+    p_su = sub.add_parser("suites", help="List or resolve built-in suites bundled inside facet.")
+    p_su.add_argument("--format", choices=["md", "json"], default="md")
+    p_su.add_argument("--path", help="Print resolved filesystem path for a specific built-in suite alias.")
+    p_su.set_defaults(func=_cmd_suites)
+
+    p_dg = sub.add_parser("diagnose", help="Auto-diagnose quantization collapse & recommend concrete fixes.")
+    p_dg.add_argument("baseline", nargs="?")
+    p_dg.add_argument("candidate", nargs="?")
+    p_dg.add_argument("--from-report", help="Existing compare JSON or X-ray HTML report.")
+    p_dg.add_argument("--autoscore", action="store_true")
+    p_dg.add_argument("--prompts")
+    p_dg.add_argument("--base-score")
+    p_dg.add_argument("--cand-score")
+    p_dg.add_argument("--title", default="facet Automated Diagnosis")
+    p_dg.add_argument("--format", choices=["md", "json"], default="md")
+    p_dg.add_argument("--out")
+    p_dg.set_defaults(func=_cmd_diagnose)
+
+    p_au = sub.add_parser("audit", help="One-command end-to-end audit (compare + X-ray + diagnose + gate + matrix).")
+    p_au.add_argument("--out-dir", required=True, help="Directory to write audit reports and dashboards.")
+    p_au.add_argument("--baseline", help="Offline mode: baseline trace JSONL path or built-in alias.")
+    p_au.add_argument("--candidate", action="append", help="Offline mode: repeatable label=tf.jsonl[,free.jsonl].")
+    p_au.add_argument("--model", help="Live GPU mode: HuggingFace model ID.")
+    p_au.add_argument("--suite", default="ko_v2", help="Live GPU mode: built-in suite alias (default: ko_v2).")
+    p_au.add_argument("--prompts", help="Prompt suite path or built-in alias (overrides --suite).")
+    p_au.add_argument("--baseline-precision", choices=["fp16", "bf16"], default="fp16")
+    p_au.add_argument("--precisions", default="int8,nf4", help="Comma-separated candidate precisions for live GPU mode.")
+    p_au.add_argument("--kv-cache", choices=["none", "int8", "int4", "int4_sink", "int4_kivi", "int4_kivi_sink"], default="none")
+    p_au.add_argument("--keep-fp16")
+    p_au.add_argument("--max-new-tokens", type=int, default=64)
+    p_au.add_argument("--trust-remote-code", action="store_true")
+    p_au.add_argument("--label-base")
+    p_au.add_argument("--kl-threshold", type=float, default=0.25)
+    p_au.add_argument("--max-mean-kl", type=float)
+    p_au.add_argument("--max-p95-kl", type=float)
+    p_au.add_argument("--max-kl", type=float)
+    p_au.add_argument("--max-flip-rate", type=float)
+    p_au.add_argument("--max-axis-kl", action="append")
+    p_au.add_argument("--max-acc-drop-pp", type=float)
+    p_au.add_argument("--layer-scan", action="append", help="Repeatable label=scan.json for matrix heatmap.")
+    p_au.add_argument("--title", default="facet Audit Report")
+    p_au.set_defaults(func=_cmd_audit)
 
     p_sc = sub.add_parser("score", help="Score model trace JSONL outputs per Korean diagnostic axis.")
     p_sc.add_argument("traces")

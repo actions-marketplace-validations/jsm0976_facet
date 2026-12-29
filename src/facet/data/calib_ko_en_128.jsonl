@@ -1,0 +1,128 @@
+{"id": "CM001", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "공공기관은 개인정보를 수집할 때 목적과 보유 기간을 사전에 명확히 고지하고 정보주체의 동의를 얻어야 한다."}
+{"id": "CM002", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "전자상거래 사업자는 소비자의 청약 철회 요청을 수령한 뒤 영업일 기준 지정 기한 내에 대금을 반환할 의무를 진다."}
+{"id": "CM003", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "표준 근로계약서에는 임금의 구성 항목, 계산 방법, 지급 시기, 소정근로시간 및 유급휴일 규정이 포함되어야 한다."}
+{"id": "CM004", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "저작권법상 공표된 저작물은 보도, 비평, 교육, 연구 목적의 정당한 범위에서 관행에 합치되게 인용할 수 있다."}
+{"id": "CM005", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "계약 당사자 일방이 중대한 의무를 이행하지 않아 상대방이 상당 기간을 정해 최고했음에도 이행하지 않으면 해지할 수 있다."}
+{"id": "CM006", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "정보통신서비스 제공자는 접근 권한 관리, 전송 구간 암호화, 접속 기록 위변조 방지 등 기술적 보호조치를 적용해야 한다."}
+{"id": "CM007", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "제조물 책임 규정에 따르면 설계상 결함 또는 표시상 결함으로 인해 손해가 발생한 경우 제조업자는 배상 책임을 부담한다."}
+{"id": "CM008", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "행정 절차에서 불이익 처분을 할 때에는 원칙적으로 사전 통지를 거쳐 당사자에게 의견 제출 기회를 부여해야 한다."}
+{"id": "CM009", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "비밀유지 협약의 적용 범위에서 이미 공개된 정보나 독자적으로 개발한 기술 자료는 통상 예외 항목으로 규정한다."}
+{"id": "CM010", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "공정거래 관련 기준은 시장 지배적 지위를 남용해 경쟁 사업자의 활동을 부당하게 방해하는 행위를 엄격히 금지한다."}
+{"id": "CM011", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "보험 약관의 해석이 명백하지 않은 경우에는 다의적으로 해석될 수 있으므로 원칙적으로 계약자에게 유리하게 해석한다."}
+{"id": "CM012", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "연구윤리 지침은 데이터 조작, 변조, 표절을 중대한 부정행위로 분류하며 원자료 보존과 재현 가능성 확보를 요구한다."}
+{"id": "CM013", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "건축물 안전 점검 결과 중대한 결함이 확인되면 관리 주체는 보수·보강 계획을 수립하고 사용 제한 여부를 검토한다."}
+{"id": "CM014", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "임대차 계약 종료 시 임차인은 원상회복 의무를 부담하나 통상적인 사용으로 인한 자연 마모는 제외하는 것이 일반적이다."}
+{"id": "CM015", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "금융소비자 보호 원칙은 상품의 핵심 위험과 수수료 구조를 이해하기 쉽게 설명하고 적합성 평가를 선행하도록 규정한다."}
+{"id": "CM016", "lang": "ko_en", "source_lang": "ko", "domain": "legal_policy", "text": "공공데이터 개방 정책은 비식별 처리와 저작권 확인이 끝난 데이터를 기계 판독 가능한 형식으로 제공하도록 권장한다."}
+{"id": "CM017", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Organizations collecting personal data must clearly disclose the collection purpose and retention period and obtain prior consent."}
+{"id": "CM018", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "An online merchant shall refund customer payments within the statutory business-day window after receiving a valid withdrawal notice."}
+{"id": "CM019", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Standard employment agreements specify wage components, calculation methods, payment dates, working hours, and paid holiday entitlements."}
+{"id": "CM020", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Under copyright principles, published works may be quoted for reporting, criticism, education, or research within fair practice."}
+{"id": "CM021", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "If one party materially breaches a contract and fails to cure after formal notice, the counterparty may terminate the agreement."}
+{"id": "CM022", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Service providers must implement access control, encryption in transit, and tamper-evident audit logging for protected records."}
+{"id": "CM023", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Product liability frameworks hold manufacturers responsible for damages caused by design defects or inadequate warning labels."}
+{"id": "CM024", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Before issuing an adverse administrative decision, authorities generally provide prior notice and an opportunity to submit statements."}
+{"id": "CM025", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Confidentiality agreements normally exclude information that is already public or independently developed without reference to secrets."}
+{"id": "CM026", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Antitrust regulations prohibit dominant firms from abusing market power to unfairly obstruct competing businesses."}
+{"id": "CM027", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "When insurance policy language is genuinely ambiguous, courts typically construe the disputed clause in favor of the policyholder."}
+{"id": "CM028", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Research integrity guidelines classify fabrication, falsification, and plagiarism as serious misconduct and require raw data retention."}
+{"id": "CM029", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "When structural inspections reveal major defects, building managers must draft repair plans and evaluate occupancy restrictions."}
+{"id": "CM030", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "At lease termination, tenants owe restoration duties excluding ordinary wear and tear arising from normal residential use."}
+{"id": "CM031", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Financial consumer protection rules mandate clear disclosure of core risks and fee structures alongside suitability checks."}
+{"id": "CM032", "lang": "ko_en", "source_lang": "en", "domain": "legal_policy", "text": "Open-data policies encourage releasing de-identified, license-cleared datasets in structured machine-readable formats."}
+{"id": "CM033", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "운영체제의 가상 메모리는 페이지 테이블과 TLB를 활용해 논리 주소를 물리 프레임으로 빠르게 변환한다."}
+{"id": "CM034", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "가중치 양자화는 부동소수점 텐서를 정수 격자에 사상해 메모리 대역폭 병목을 줄이는 핵심 추론 최적화 기법이다."}
+{"id": "CM035", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "TCP 혼잡 제어는 느린 시작, 혼잡 회피, 빠른 재전송 단계를 거치며 네트워크 패킷 손실에 동적으로 적응한다."}
+{"id": "CM036", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "데이터베이스의 B+트리는 모든 실제 레코드 포인터를 리프 노드에 저장해 범위 질의와 순차 스캔 성능을 높인다."}
+{"id": "CM037", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "KV 캐시는 자기회귀 디코딩 중 이전 토큰의 키와 값 벡터를 재사용해 계산량을 선형 수준으로 절감한다."}
+{"id": "CM038", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "분산 시스템의 합의 알고리즘은 일부 노드에 장애가 발생해도 로그 일관성과 안전성을 보장하도록 설계된다."}
+{"id": "CM039", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "CPU 캐시 일관성 프로토콜은 멀티코어 환경에서 공유 메모리 블록의 수정 상태를 무효화하거나 갱신해 동기화한다."}
+{"id": "CM040", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "트랜스포머의 멀티헤드 어텐션은 입력 시퀀스를 여러 부분공간에 투영해 문맥 의존성을 병렬로 포착한다."}
+{"id": "CM041", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "REST API 설계에서는 리소스를 명사형 URI로 표현하고 HTTP 메서드와 상태 코드로 행위와 결과를 일관되게 전달한다."}
+{"id": "CM042", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "가비지 컬렉터는 도달 가능성 분석으로 더 이상 참조되지 않는 힙 객체를 회수해 메모리 누수 위험을 낮춘다."}
+{"id": "CM043", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "NF4 양자화 포맷은 정규분포를 따르는 신경망 가중치 특성에 맞춰 비균일 분위수 격자를 배치해 오차를 줄인다."}
+{"id": "CM044", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "인덱스 설계 시 카디널리티가 높은 컬럼을 복합 인덱스 선두에 배치하면 선택도를 높여 불필요한 스캔을 줄일 수 있다."}
+{"id": "CM045", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "컴파일러 최적화 단계에서는 상수 폴딩, 죽은 코드 제거, 루프 불변 코드 이동 같은 변환으로 실행 속도를 개선한다."}
+{"id": "CM046", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "비동기 이벤트 루프는 논블로킹 I/O 다중화를 통해 적은 수의 스레드로 수많은 동시 네트워크 연결을 처리한다."}
+{"id": "CM047", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "해시 테이블에서 충돌이 늘어나면 로드 팩터 임계치를 기준으로 버킷 배열을 리사이징해 평균 조회 시간을 유지한다."}
+{"id": "CM048", "lang": "ko_en", "source_lang": "ko", "domain": "tech_systems", "text": "벡터 검색 인덱스는 HNSW 그래프 탐색을 사용해 고차원 임베딩 공간에서 근사 최근접 이웃을 빠르게 찾는다."}
+{"id": "CM049", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Virtual memory relies on page tables and the translation lookaside buffer to map logical addresses to physical frames quickly."}
+{"id": "CM050", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Weight quantization maps floating-point tensors onto compact integer grids to alleviate memory-bandwidth bottlenecks during inference."}
+{"id": "CM051", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "TCP congestion control dynamically adapts to packet loss through slow start, congestion avoidance, and fast retransmission phases."}
+{"id": "CM052", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Database B+ trees store record pointers exclusively in leaf nodes to accelerate range queries and sequential scans."}
+{"id": "CM053", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "The key-value cache reuses previously computed attention projections during autoregressive decoding to avoid redundant matrix work."}
+{"id": "CM054", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Distributed consensus protocols maintain replicated log consistency and safety even when a minority of nodes crash."}
+{"id": "CM055", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Cache coherence protocols keep shared memory blocks synchronized across CPU cores by invalidating or updating stale lines."}
+{"id": "CM056", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Multi-head self-attention projects tokens into separate subspaces so the transformer captures diverse contextual relations in parallel."}
+{"id": "CM057", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "RESTful APIs model resources as clean noun URIs and communicate actions and outcomes via standard HTTP methods and status codes."}
+{"id": "CM058", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Garbage collectors trace object reachability from root references to reclaim unreachable heap allocations automatically."}
+{"id": "CM059", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "NF4 places non-uniform quantile bins tailored to normally distributed neural weights, reducing low-bit rounding distortion."}
+{"id": "CM060", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Leading composite index columns with high cardinality improves query selectivity and avoids costly full-table scans."}
+{"id": "CM061", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Compiler passes apply constant folding, dead-code elimination, and loop-invariant code motion to speed up generated binaries."}
+{"id": "CM062", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Asynchronous event loops multiplex non-blocking I/O operations so a few threads sustain thousands of concurrent connections."}
+{"id": "CM063", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Hash tables trigger resizing once the load factor crosses a threshold to preserve constant-time average lookup performance."}
+{"id": "CM064", "lang": "ko_en", "source_lang": "en", "domain": "tech_systems", "text": "Approximate nearest-neighbor indexes like HNSW navigate layered proximity graphs to retrieve high-dimensional embeddings rapidly."}
+{"id": "CM065", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "호가창의 매수·매도 잔량 불균형은 단기 체결 압력을 가늠하는 보조 지표로 자주 활용되지만 단독 신호로는 한계가 있다."}
+{"id": "CM066", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "거래량 프로파일은 특정 가격대에서 체결이 집중된 구간을 시각화해 지지와 저항 영역을 객관적으로 식별한다."}
+{"id": "CM067", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "리스크 관리 엔진은 모델 판단과 분리된 독립 계층에 배치해야 예기치 못한 추론 오류로 인한 과대 주문을 막을 수 있다."}
+{"id": "CM068", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "백테스트에서는 미래 시점 데이터가 현재 판단에 섞이는 룩어헤드 바이어스를 차단하는 것이 신뢰성 확보의 출발점이다."}
+{"id": "CM069", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "샤프 비율은 무위험 수익률을 초과한 평균 수익을 수익률 변동성으로 나누어 위험 대비 성과를 비교하는 지표다."}
+{"id": "CM070", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "슬리피지는 주문 제출 시점의 예상 체결가와 실제 체결가 사이의 차이로, 유동성이 낮은 종목일수록 크게 벌어진다."}
+{"id": "CM071", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "분산 투자는 상관계수가 낮은 자산들을 조합해 포트폴리오의 비체계적 위험을 줄이는 기본적인 자산 배분 원리다."}
+{"id": "CM072", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "손익비와 승률은 함께 해석해야 하며, 승률이 낮아도 평균 이익이 평균 손실보다 충분히 크면 기대값은 양수가 된다."}
+{"id": "CM073", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "시장가 주문은 즉시 체결을 보장하지만 호가 공백 구간에서 불리한 가격에 체결될 위험이 지정가 주문보다 높다."}
+{"id": "CM074", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "최대 낙폭은 고점 대비 저점까지의 최대 하락 비율을 나타내며 전략의 심리적·자본적 감내 한계를 점검할 때 쓰인다."}
+{"id": "CM075", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "회계에서 영업현금흐름이 순이익보다 지속적으로 낮다면 매출채권 증가나 재고 누적 여부를 면밀히 확인해야 한다."}
+{"id": "CM076", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "주가수익비율은 동일 업종 평균과 성장률 전망을 함께 비교해야 저평가 여부를 왜곡 없이 판단할 수 있다."}
+{"id": "CM077", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "금리 상승 국면에서는 미래 현금흐름의 할인율이 높아져 듀레이션이 긴 자산의 가격 민감도가 커진다."}
+{"id": "CM078", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "체결 강도는 매수 체결량과 매도 체결량의 비율을 나타내며 장중 모멘텀의 방향성을 보조적으로 점검하는 데 쓰인다."}
+{"id": "CM079", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "외국인과 기관의 연속 순매수 흐름은 수급 개선 신호로 해석되지만 프로그램 매매 여부를 구분해 살펴보는 것이 좋다."}
+{"id": "CM080", "lang": "ko_en", "source_lang": "ko", "domain": "finance_data", "text": "거래 비용과 세금을 반영하지 않은 단기 매매 백테스트는 실제 운용 성과를 과대평가할 가능성이 매우 높다."}
+{"id": "CM081", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Order-book bid-ask imbalance offers a helpful hint of short-term pressure, yet performs poorly when treated as a standalone signal."}
+{"id": "CM082", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Volume profiles highlight price zones with concentrated executions, objectively marking historical support and resistance areas."}
+{"id": "CM083", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Isolating hard risk checks from model inference prevents unexpected reasoning errors from submitting oversized orders."}
+{"id": "CM084", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Preventing look-ahead bias by enforcing strict point-in-time data boundaries is the foundation of trustworthy backtesting."}
+{"id": "CM085", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "The Sharpe ratio scales excess average return above the risk-free rate by return volatility for apples-to-apples comparison."}
+{"id": "CM086", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Slippage captures the gap between expected and realized execution prices and widens sharply in thinly traded securities."}
+{"id": "CM087", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Diversification combines lowly correlated assets to dampen idiosyncratic portfolio risk without sacrificing expected returns."}
+{"id": "CM088", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Win rate must be evaluated beside payoff ratio; modest win rates stay profitable when average winners dwarf average losers."}
+{"id": "CM089", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Market orders guarantee immediate fills yet expose traders to adverse pricing across sparse order-book levels."}
+{"id": "CM090", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Maximum drawdown measures the deepest peak-to-trough decline and tests whether a strategy fits capital and behavioral limits."}
+{"id": "CM091", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "When operating cash flow persistently lags net income, analysts examine rising receivables or swelling inventory balances."}
+{"id": "CM092", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Price-to-earnings multiples should be benchmarked against sector peers and growth expectations rather than judged in isolation."}
+{"id": "CM093", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Rising interest rates lift discount rates on future cash flows, increasing price sensitivity for long-duration assets."}
+{"id": "CM094", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Execution intensity tracks aggressive buy volume relative to sell volume as a secondary check on intraday momentum."}
+{"id": "CM095", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "Sustained institutional accumulation signals improving demand, though program trades should be separated from discretionary flows."}
+{"id": "CM096", "lang": "ko_en", "source_lang": "en", "domain": "finance_data", "text": "High-turnover backtests that omit commissions, taxes, and spread costs systematically overstate live trading performance."}
+{"id": "CM097", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "아침 햇살이 도서관 창문을 비추자 학생들이 조용히 노트를 펼치고 각자의 공부를 시작했다."}
+{"id": "CM098", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "겨울철 실내 적정 습도를 유지하면 호흡기 건조를 예방하고 숙면의 질을 높이는 데 도움이 된다."}
+{"id": "CM099", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "새로운 기술을 익힐 때는 이론을 오래 읽기보다 작은 동작 예제를 직접 구현해 보는 편이 훨씬 빠르다."}
+{"id": "CM100", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "장기 프로젝트는 막연한 목표를 세우기보다 주 단위로 검증 가능한 산출물을 쪼개어 관리하는 것이 효과적이다."}
+{"id": "CM101", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "좋은 기술 문서는 모든 구현 세부를 나열하기보다 문제 정의, 핵심 설계 선택, 한계점을 간결하게 드러낸다."}
+{"id": "CM102", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "산책이나 가벼운 유산소 운동은 책상 앞에 오래 앉아 흐려진 집중력을 회복하는 데 생각보다 큰 효과가 있다."}
+{"id": "CM103", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "회의록을 작성할 때는 논의 흐름을 길게 적기보다 결정 사항, 담당자, 마감 기한 세 가지를 최상단에 정리한다."}
+{"id": "CM104", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "기상 예보의 강수 확률은 비가 오는 시간 길이가 아니라 해당 지역에 비가 내릴 가능성을 수치로 나타낸 것이다."}
+{"id": "CM105", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "식재료를 냉장 보관할 때는 수분이 날아가지 않도록 밀폐 용기에 나누어 담으면 신선도를 오래 유지할 수 있다."}
+{"id": "CM106", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "독서 노트를 남길 때는 책 문장을 그대로 옮겨 적기보다 내 언어로 요약하고 의문점을 한 줄 덧붙이는 것이 좋다."}
+{"id": "CM107", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "팀 협업에서 가장 큰 지연은 코드 작성보다 요구사항의 해석 차이를 늦게 발견하는 데서 자주 발생한다."}
+{"id": "CM108", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "대중교통 노선이 혼잡한 시간대에는 환승 횟수가 한 번 더 늘더라도 정시성이 높은 지하철을 택하는 편이 유리하다."}
+{"id": "CM109", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "실험 결과를 비교할 때는 평균값만 보지 않고 최악의 사례와 분포의 꼬리를 함께 확인해야 숨은 결함을 잡는다."}
+{"id": "CM110", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "충분한 수면은 낮 동안 학습한 단기 기억을 장기 기억으로 전환하고 문제 해결 유연성을 회복시켜 준다."}
+{"id": "CM111", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "복잡한 문제는 입력, 처리, 출력 경계를 종이에 그려 보는 것만으로도 불필요한 의존성이 빠르게 드러난다."}
+{"id": "CM112", "lang": "ko_en", "source_lang": "ko", "domain": "general_reasoning", "text": "겨울 방학에는 여러 가지를 동시에 시작하기보다 포트폴리오의 중심이 될 한두 개 과제에 깊이를 싣는 편이 낫다."}
+{"id": "CM113", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Morning light crossed the library desks as students opened their notebooks and settled quietly into study."}
+{"id": "CM114", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Keeping moderate indoor humidity during winter eases dry airways and supports more restful sleep overnight."}
+{"id": "CM115", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Learning a new technical tool sticks faster when you build a tiny working example instead of passively reading docs."}
+{"id": "CM116", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Long projects move more steadily when vague ambitions are broken into weekly verifiable deliverables."}
+{"id": "CM117", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Clear engineering write-ups emphasize problem framing, core design tradeoffs, and honest limitations over exhaustive trivia."}
+{"id": "CM118", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "A brisk walk restores mental clarity after long hours of staring at dense debugging logs."}
+{"id": "CM119", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Concise meeting notes place decisions, owners, and due dates at the top rather than burying them in narrative prose."}
+{"id": "CM120", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Precipitation probability indicates the likelihood of measurable rain in an area rather than the duration of rainfall."}
+{"id": "CM121", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Storing fresh produce in sealed containers slows moisture loss and keeps ingredients crisp throughout the week."}
+{"id": "CM122", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Summarizing a chapter in your own words with one open question improves retention far better than copying quotes."}
+{"id": "CM123", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Team delays often stem less from slow coding than from discovering mismatched assumptions late in the cycle."}
+{"id": "CM124", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "During rush hour, a reliable rail route with an extra transfer often beats a congested bus stuck in surface traffic."}
+{"id": "CM125", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Comparing experiments requires inspecting tail failures and spread rather than trusting headline averages alone."}
+{"id": "CM126", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Adequate sleep consolidates short-term study memories into durable knowledge and restores flexible problem solving."}
+{"id": "CM127", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "Sketching input, process, and output boundaries on paper quickly exposes hidden coupling inside messy designs."}
+{"id": "CM128", "lang": "ko_en", "source_lang": "en", "domain": "general_reasoning", "text": "During a short winter break, deepening one or two flagship projects beats juggling five shallow prototypes."}

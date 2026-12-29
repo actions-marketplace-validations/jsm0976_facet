@@ -1,0 +1,24 @@
+{
+  "out_dir": "results\\v0.90\\sample_audit",
+  "gate_enabled": true,
+  "passed": true,
+  "base_acc": 1.0,
+  "candidates": [
+    {
+      "label": "int4",
+      "mean_kl": 0.105336,
+      "p95_kl": 0.737832,
+      "max_kl": 0.9065,
+      "flip_rate": 0.129032,
+      "flips": 4,
+      "severity": "DEGRADED",
+      "gate_passed": true,
+      "top_recommendation": "Apply projection-level mixed precision (`--keep-fp16`)",
+      "compare_file": "int4_compare.md",
+      "xray_file": "int4_xray.html",
+      "diagnose_file": "int4_diagnose.md",
+      "gate_file": "int4_gate.md",
+      "score_file": "int4_score.md"
+    }
+  ]
+}

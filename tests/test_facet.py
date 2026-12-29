@@ -11,27 +11,36 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from facet import (
+    BUILTIN_SUITES,
     PromptTrace,
+    SCAN_PRESETS,
     TokenStep,
     build_matrix,
     classify_flip,
     compare_runs,
     compare_token,
+    diagnose_comparison,
     entropy,
     evaluate_gate,
     expand_skip_groups,
     js_divergence,
     kl_divergence,
+    list_suites,
     load_prompts,
     load_traces,
     recommend_mixed_precision,
+    render_audit_summary_md,
+    render_diagnose_md,
     render_gate_md,
     render_layer_report_md,
     render_matrix_html,
     render_matrix_md,
     render_recommend_md,
     render_recovery_report_md,
+    render_suites_md,
     render_xray_html,
+    resolve_suite_path,
+    run_audit,
     save_traces,
     score_output,
     score_traces,
@@ -769,6 +778,92 @@ class GateAndLongCtxTests(unittest.TestCase):
             self.assertAlmostEqual(mat["runs"][0]["base_acc"], 0.7, places=4)
             self.assertAlmostEqual(mat["runs"][0]["cand_acc"], 0.6, places=4)
             self.assertIn("Base → Q", render_matrix_md(mat))
+
+
+class SuitesDiagnoseAuditTests(unittest.TestCase):
+    def test_builtin_suites_list_and_resolve(self) -> None:
+        rows = list_suites()
+        names = {r["name"] for r in rows}
+        self.assertEqual(names, set(BUILTIN_SUITES.keys()))
+        self.assertEqual(len(rows), 9)
+        md = render_suites_md(rows)
+        self.assertIn("`ko_v2`", md)
+
+        ko_v2 = resolve_suite_path("ko_v2")
+        report = validate_prompts(ko_v2)
+        self.assertTrue(report["valid"])
+        self.assertEqual(report["total"], 60)
+
+        self.assertTrue(resolve_suite_path("ko_diagnostic_v2.jsonl").exists())
+        self.assertRaises(FileNotFoundError, resolve_suite_path, "nonexistent_suite_xyz")
+        self.assertEqual(cli_main(["suites", "--format", "json"]), 0)
+
+    def test_diagnose_kv_collapse_and_healthy(self) -> None:
+        # Synthetic collapsed KV-int4 comparison should trigger P0 KIVI recommendation.
+        fp16 = load_traces(resolve_suite_path("sample_fp16"))
+        int4 = load_traces(resolve_suite_path("sample_int4"))
+        comp_kv = compare_runs(fp16, int4, label_base="fp16", label_cand="kv_int4")
+        comp_kv["summary"]["mean_kl"] = 12.5
+        comp_kv["summary"]["top1_flip_rate"] = 0.95
+        diag_kv = diagnose_comparison(comp_kv)
+        self.assertEqual(diag_kv["severity"], "COLLAPSED")
+        self.assertEqual(diag_kv["recommendations"][0]["priority"], "P0")
+        self.assertIn("int4_kivi_sink", diag_kv["recommendations"][0]["command"])
+        self.assertIn("COLLAPSED", render_diagnose_md(diag_kv))
+
+        q8_report = ROOT / "results" / "v0.60" / "exaone-2-4b-gguf_v2_bf16_vs_q8_0.html"
+        if q8_report.exists():
+            with tempfile.TemporaryDirectory() as td:
+                out_json = Path(td) / "diag.json"
+                rc = cli_main(["diagnose", "--from-report", str(q8_report), "--format", "json", "--out", str(out_json)])
+                self.assertEqual(rc, 0)
+                loaded = json.loads(out_json.read_text(encoding="utf-8"))
+                self.assertEqual(loaded["severity"], "HEALTHY")
+
+    def test_audit_offline_pipeline_and_gate_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            out_pass = Path(td) / "audit_pass"
+            rc_ok = cli_main(
+                [
+                    "audit",
+                    "--baseline",
+                    "sample_fp16",
+                    "--candidate",
+                    "int4=sample_int4",
+                    "--max-mean-kl",
+                    "10.0",
+                    "--out-dir",
+                    str(out_pass),
+                ]
+            )
+            self.assertEqual(rc_ok, 0)
+            for fname in ("audit_summary.md", "audit_summary.json", "matrix.md", "matrix.html", "int4_xray.html", "int4_diagnose.md", "int4_gate.md"):
+                self.assertTrue((out_pass / fname).exists(), f"Missing {fname}")
+            self.assertIn("PASS", (out_pass / "audit_summary.md").read_text(encoding="utf-8"))
+
+            out_fail = Path(td) / "audit_fail"
+            rc_fail = cli_main(
+                [
+                    "audit",
+                    "--baseline",
+                    "sample_fp16",
+                    "--candidate",
+                    "int4=sample_int4",
+                    "--max-mean-kl",
+                    "0.001",
+                    "--out-dir",
+                    str(out_fail),
+                ]
+            )
+            self.assertEqual(rc_fail, 1)
+            self.assertIn("FAIL", (out_fail / "audit_summary.md").read_text(encoding="utf-8"))
+
+    def test_action_yml_well_formed(self) -> None:
+        action_path = ROOT / "action.yml"
+        self.assertTrue(action_path.exists())
+        text = action_path.read_text(encoding="utf-8")
+        for needle in ('using: "composite"', "max-mean-kl:", "max-axis-kl:", "gate-report:", "diagnose-report:", "facet gate", "facet diagnose"):
+            self.assertIn(needle, text)
 
 
 if __name__ == "__main__":

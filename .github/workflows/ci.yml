@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install package (editable, zero runtime deps)
@@ -22,6 +22,12 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: CLI smoke checks
         run: |
-          facet compare examples/sample_fp16.jsonl examples/sample_int4.jsonl
-          facet xray examples/sample_fp16.jsonl examples/sample_int4.jsonl --out out/xray.html
+          facet suites
+          facet validate ko_v2
+          facet compare sample_fp16 sample_int4
+          facet diagnose sample_fp16 sample_int4
+          facet audit --baseline sample_fp16 --candidate int4=sample_int4 --out-dir out/audit --max-mean-kl 10.0
+          facet xray sample_fp16 sample_int4 --out out/xray.html
           test -s out/xray.html
+          test -s out/audit/audit_summary.md
+          test -s out/audit/matrix.html

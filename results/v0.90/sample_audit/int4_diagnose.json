@@ -1,0 +1,56 @@
+{
+  "model": "preview-synthetic-3b",
+  "base": "fp16",
+  "cand": "int4",
+  "severity": "DEGRADED",
+  "summary": {
+    "mean_kl": 0.105336,
+    "p95_kl": 0.737832,
+    "max_kl": 0.9065,
+    "top1_flip_rate": 0.129032,
+    "top1_flips": 4,
+    "total_tokens": 31,
+    "base_acc": 1.0,
+    "cand_acc": 0.3333,
+    "acc_drop_pp": 66.67
+  },
+  "worst_axes": [
+    {
+      "category": "refusal",
+      "mean_kl": 0.33839,
+      "max_kl": 0.9065,
+      "flip_rate": 0.333333
+    },
+    {
+      "category": "arithmetic",
+      "mean_kl": 0.128611,
+      "max_kl": 0.7378,
+      "flip_rate": 0.166667
+    }
+  ],
+  "flip_taxonomy": [
+    {
+      "pattern": "digit_shift",
+      "count": 2,
+      "share": 0.5
+    },
+    {
+      "pattern": "lexical_other",
+      "count": 2,
+      "share": 0.5
+    }
+  ],
+  "findings": [
+    "Noticeable degradation: Mean KL `0.1053` nats and Top-1 flip rate `12.90%` (4/31).",
+    "Most affected axis: `refusal` (Mean KL `0.3384`, Max KL `0.91`, Flip `33.33%`).",
+    "Free-gen accuracy shift: `100.0%` → `33.3%` (drop `+66.67 pp`)."
+  ],
+  "recommendations": [
+    {
+      "priority": "P1",
+      "title": "Apply projection-level mixed precision (`--keep-fp16`)",
+      "reason": "Keeping only high-sensitivity projections (`down_proj`, `o_proj`, or `attn` pairs) in FP16 recovers most of the KL drop at a fraction of full-block VRAM overhead.",
+      "command": "facet layer-scan --model preview-synthetic-3b --baseline base.jsonl --preset projections --precision nf4 --json-out out/proj_scan.json && facet recommend out/proj_scan.json --budget-mb 500"
+    }
+  ]
+}

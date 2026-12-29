@@ -1,5 +1,7 @@
 """facet — Quantization collapse analyzer & interactive token-probability X-ray."""
 
+from facet.audit import render_audit_summary_md, run_audit
+from facet.diagnose import diagnose_comparison, render_diagnose_md
 from facet.divergence import compare_runs, compare_token, entropy, js_divergence, kl_divergence
 from facet.gate import evaluate_gate, render_gate_md
 from facet.layer_scan import (
@@ -15,11 +17,13 @@ from facet.matrix import build_matrix, classify_flip, render_matrix_html, render
 from facet.runner_api import run_api_trace
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
+from facet.suites import BUILTIN_SUITES, list_suites, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 __all__ = [
+    "BUILTIN_SUITES",
     "PromptTrace",
     "SCAN_PRESETS",
     "TokenStep",
@@ -28,22 +32,29 @@ __all__ = [
     "classify_flip",
     "compare_runs",
     "compare_token",
+    "diagnose_comparison",
     "entropy",
     "evaluate_gate",
     "expand_skip_groups",
     "js_divergence",
     "kl_divergence",
+    "list_suites",
     "load_prompts",
     "load_traces",
     "recommend_mixed_precision",
+    "render_audit_summary_md",
+    "render_diagnose_md",
     "render_gate_md",
     "render_layer_report_md",
     "render_matrix_html",
     "render_matrix_md",
     "render_recommend_md",
     "render_recovery_report_md",
+    "render_suites_md",
     "render_xray_html",
+    "resolve_suite_path",
     "run_api_trace",
+    "run_audit",
     "save_traces",
     "score_output",
     "score_traces",

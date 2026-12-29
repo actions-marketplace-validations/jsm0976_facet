@@ -1,0 +1,159 @@
+name: "facet Quantization Gate"
+description: "Run zero-dependency facet CI regression gate and automated diagnosis on LLM quantization reports."
+author: "Seongmin Jang"
+
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  report:
+    description: "Path to an existing facet compare JSON or X-ray HTML report."
+    required: false
+    default: ""
+  baseline:
+    description: "Baseline trace JSONL path or built-in suite alias."
+    required: false
+    default: ""
+  candidate:
+    description: "Candidate trace JSONL path or built-in suite alias."
+    required: false
+    default: ""
+  max-mean-kl:
+    description: "Maximum allowed Mean KL (nats)."
+    required: false
+    default: ""
+  max-p95-kl:
+    description: "Maximum allowed p95 KL (nats)."
+    required: false
+    default: ""
+  max-kl:
+    description: "Maximum allowed Max KL (nats)."
+    required: false
+    default: ""
+  max-flip-rate:
+    description: "Maximum allowed Top-1 flip rate fraction (e.g. 0.05 = 5%)."
+    required: false
+    default: ""
+  max-axis-kl:
+    description: "Comma-separated AXIS=FLOAT limits (e.g. citation=0.20,json=0.10)."
+    required: false
+    default: ""
+  max-acc-drop-pp:
+    description: "Maximum allowed accuracy drop in percentage points."
+    required: false
+    default: ""
+  base-score:
+    description: "Optional baseline *_score.md path."
+    required: false
+    default: ""
+  cand-score:
+    description: "Optional candidate *_score.md path."
+    required: false
+    default: ""
+  python-version:
+    description: "Python version for setup-python."
+    required: false
+    default: "3.12"
+  facet-version:
+    description: "Optional PyPI version of facet-llm (empty installs this action repo)."
+    required: false
+    default: ""
+  post-comment:
+    description: "Post gate & diagnosis summary as a PR comment (true/false)."
+    required: false
+    default: "false"
+  github-token:
+    description: "GitHub token used when post-comment is true."
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  passed:
+    description: "Whether the gate passed ('true' or 'false')."
+    value: ${{ steps.run.outputs.passed }}
+  gate-report:
+    description: "Path to generated Markdown gate report."
+    value: ${{ steps.run.outputs.gate_report }}
+  diagnose-report:
+    description: "Path to generated Markdown diagnosis report."
+    value: ${{ steps.run.outputs.diagnose_report }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install facet-llm
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.facet-version }}" ]; then
+          python -m pip install --upgrade "facet-llm==${{ inputs.facet-version }}"
+        else
+          python -m pip install "${{ github.action_path }}"
+        fi
+
+    - name: Run facet gate & diagnose
+      id: run
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+      run: |
+        mkdir -p facet-out
+        GATE_REPORT="facet-out/gate.md"
+        DIAG_REPORT="facet-out/diagnose.md"
+
+        TARGET_ARGS=()
+        if [ -n "${{ inputs.report }}" ]; then
+          TARGET_ARGS+=(--from-report "${{ inputs.report }}")
+        else
+          TARGET_ARGS+=("${{ inputs.baseline }}" "${{ inputs.candidate }}")
+        fi
+
+        GATE_ARGS=("${TARGET_ARGS[@]}" --out "$GATE_REPORT")
+        [ -n "${{ inputs.max-mean-kl }}" ] && GATE_ARGS+=(--max-mean-kl "${{ inputs.max-mean-kl }}")
+        [ -n "${{ inputs.max-p95-kl }}" ] && GATE_ARGS+=(--max-p95-kl "${{ inputs.max-p95-kl }}")
+        [ -n "${{ inputs.max-kl }}" ] && GATE_ARGS+=(--max-kl "${{ inputs.max-kl }}")
+        [ -n "${{ inputs.max-flip-rate }}" ] && GATE_ARGS+=(--max-flip-rate "${{ inputs.max-flip-rate }}")
+        [ -n "${{ inputs.max-acc-drop-pp }}" ] && GATE_ARGS+=(--max-acc-drop-pp "${{ inputs.max-acc-drop-pp }}")
+        [ -n "${{ inputs.base-score }}" ] && GATE_ARGS+=(--base-score "${{ inputs.base-score }}")
+        [ -n "${{ inputs.cand-score }}" ] && GATE_ARGS+=(--cand-score "${{ inputs.cand-score }}")
+        if [ -n "${{ inputs.max-axis-kl }}" ]; then
+          IFS=',' read -ra AXES <<< "${{ inputs.max-axis-kl }}"
+          for ax in "${AXES[@]}"; do
+            ax_trimmed="$(echo "$ax" | xargs)"
+            [ -n "$ax_trimmed" ] && GATE_ARGS+=(--max-axis-kl "$ax_trimmed")
+          done
+        fi
+
+        set +e
+        facet gate "${GATE_ARGS[@]}"
+        RC=$?
+        set -e
+
+        facet diagnose "${TARGET_ARGS[@]}" --out "$DIAG_REPORT"
+
+        {
+          cat "$GATE_REPORT"
+          echo ""
+          cat "$DIAG_REPORT"
+        } > facet-out/summary.md
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          cat facet-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        if [ "${{ inputs.post-comment }}" = "true" ] && [ "${{ github.event_name }}" = "pull_request" ]; then
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file facet-out/summary.md || true
+        fi
+
+        echo "gate_report=$GATE_REPORT" >> "$GITHUB_OUTPUT"
+        echo "diagnose_report=$DIAG_REPORT" >> "$GITHUB_OUTPUT"
+        if [ "$RC" -eq 0 ]; then
+          echo "passed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "passed=false" >> "$GITHUB_OUTPUT"
+        fi
+        exit "$RC"
