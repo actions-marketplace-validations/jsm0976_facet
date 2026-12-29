@@ -103,22 +103,35 @@ def diagnose_comparison(
             f"Free-gen accuracy shift: `{base_acc * 100:.1f}%` → `{cand_acc * 100:.1f}%` (drop `{acc_drop_pp:+.2f} pp`)."
         )
 
-    # Rule 1: Naive KV-cache INT4 collapse
-    if "kv_int4" in cand_low and "kivi" not in cand_low and mean_kl >= 1.0:
-        recommendations.append(
-            {
-                "priority": "P0",
-                "title": "Switch KV-cache from per-token INT4 to KIVI per-channel Key quantization",
-                "reason": (
-                    "Key magnitude outlier channels destroy naive per-token 4-bit KV bins; "
-                    "per-channel Key quantization (group_size=32) with optional 4 sink tokens eliminates the collapse."
-                ),
-                "command": (
-                    f"facet run-hf --model {model} --prompts ko_longctx --precision fp16 "
-                    "--kv-cache int4_kivi_sink --teacher-forcing-from base.jsonl --out out/kv_kivi_tf.jsonl"
-                ),
-            }
-        )
+    # Rule 1: Naive 4-bit KV-cache collapse (simulated `kv_int4` or native llama.cpp `kv_q4`)
+    if ("kv_int4" in cand_low or "kv_q4" in cand_low) and "kivi" not in cand_low and mean_kl >= 1.0:
+        if "kv_q4" in cand_low:
+            recommendations.append(
+                {
+                    "priority": "P0",
+                    "title": "Switch native llama.cpp KV-cache from q4_0 to q8_0",
+                    "reason": (
+                        "Native 4-bit KV quantization (`-ctk q4_0 -ctv q4_0`) collapses attention on outlier-heavy models; "
+                        "`q8_0` preserves full long-context accuracy (`0.0010` KL on Qwen2.5-3B) while still saving real VRAM."
+                    ),
+                    "command": "llama-server -m model.gguf -fa on -ctk q8_0 -ctv q8_0 -c 8192 -ngl 99",
+                }
+            )
+        else:
+            recommendations.append(
+                {
+                    "priority": "P0",
+                    "title": "Switch KV-cache from per-token INT4 to KIVI per-channel Key quantization",
+                    "reason": (
+                        "Key magnitude outlier channels destroy naive per-token 4-bit KV bins; "
+                        "per-channel Key quantization (group_size=32) with optional 4 sink tokens eliminates the collapse."
+                    ),
+                    "command": (
+                        f"facet run-hf --model {model} --prompts ko_longctx --precision fp16 "
+                        "--kv-cache int4_kivi_sink --teacher-forcing-from base.jsonl --out out/kv_kivi_tf.jsonl"
+                    ),
+                }
+            )
 
     # Rule 2: Hidden tail spikes under low Mean KL
     if mean_kl < 0.15 and max_kl >= 8.0 and worst_axes:

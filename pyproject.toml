@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facet-llm"
-version = "0.9.5"
+version = "1.0.0"
 description = "Korean LLM quantization collapse analyzer & interactive token-probability X-ray."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ license = "MIT"
 authors = [{ name = "Seongmin Jang", email = "jsm0976@yonsei.ac.kr" }]
 keywords = ["llm", "quantization", "korean", "inference", "interpretability", "xray", "kl-divergence"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Intended Audience :: Science/Research",
   "Programming Language :: Python :: 3",
@@ -36,6 +36,7 @@ facet = "facet.cli:main"
 [project.urls]
 Homepage = "https://jsm0976.github.io"
 Repository = "https://github.com/jsm0976/facet"
+Documentation = "https://github.com/jsm0976/facet/blob/main/docs/benchmarks.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

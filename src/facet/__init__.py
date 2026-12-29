@@ -20,7 +20,7 @@ from facet.scoring import load_prompts, score_output, score_traces, validate_pro
 from facet.suites import BUILTIN_SUITES, list_suites, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
-__version__ = "0.9.5"
+__version__ = "1.0.0"
 
 __all__ = [
     "BUILTIN_SUITES",

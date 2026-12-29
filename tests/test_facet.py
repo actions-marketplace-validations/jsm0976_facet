@@ -858,6 +858,28 @@ class SuitesDiagnoseAuditTests(unittest.TestCase):
             self.assertEqual(rc_fail, 1)
             self.assertIn("FAIL", (out_fail / "audit_summary.md").read_text(encoding="utf-8"))
 
+    def test_diagnose_native_kv_q4_collapse(self) -> None:
+        fp16 = load_traces(resolve_suite_path("sample_fp16"))
+        int4 = load_traces(resolve_suite_path("sample_int4"))
+        comp_q4 = compare_runs(fp16, int4, label_base="kv_f16", label_cand="kv_q4_0")
+        comp_q4["summary"]["mean_kl"] = 3.35
+        comp_q4["summary"]["top1_flip_rate"] = 0.33
+        diag_q4 = diagnose_comparison(comp_q4)
+        self.assertEqual(diag_q4["severity"], "COLLAPSED")
+        self.assertEqual(diag_q4["recommendations"][0]["priority"], "P0")
+        self.assertIn("q8_0", diag_q4["recommendations"][0]["command"])
+
+        native_report = ROOT / "results" / "v0.95" / "qwen-3b_native_kv_f16_vs_kv_q4_0.html"
+        if native_report.exists():
+            with tempfile.TemporaryDirectory() as td:
+                out_json = Path(td) / "diag_q4.json"
+                rc = cli_main(["diagnose", "--from-report", str(native_report), "--format", "json", "--out", str(out_json)])
+                self.assertEqual(rc, 0)
+                loaded = json.loads(out_json.read_text(encoding="utf-8"))
+                self.assertEqual(loaded["severity"], "COLLAPSED")
+                self.assertEqual(loaded["recommendations"][0]["priority"], "P0")
+                self.assertIn("q8_0", loaded["recommendations"][0]["title"])
+
     def test_action_yml_well_formed(self) -> None:
         action_path = ROOT / "action.yml"
         self.assertTrue(action_path.exists())
