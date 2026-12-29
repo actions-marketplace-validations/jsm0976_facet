@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.resources as resources
+import json
 import tempfile
 from pathlib import Path
 
@@ -27,6 +28,16 @@ BUILTIN_SUITES: dict[str, dict[str, str]] = {
         "filename": "ko_longctx_v1.jsonl",
         "kind": "diagnostic",
         "description": "18-prompt Korean needle-in-a-haystack long-context suite (~1.5K-3.5K tokens).",
+    },
+    "en_v2": {
+        "filename": "en_diagnostic_v2.jsonl",
+        "kind": "diagnostic",
+        "description": "60-prompt hard English 6-axis diagnostic suite (10 per axis).",
+    },
+    "code_v1": {
+        "filename": "code_diagnostic_v1.jsonl",
+        "kind": "diagnostic",
+        "description": "30-prompt code correctness suite (Python, SQL, regex, algorithms).",
     },
     "calib_ko": {
         "filename": "calib_ko_128.jsonl",
@@ -127,3 +138,26 @@ def render_suites_md(rows: list[dict]) -> str:
             f"| `{r['name']}` | `{r['kind']}` | {r['count']} | `{r['filename']}` | {r['description']} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def load_suite_pack(pack_path: str | Path) -> dict:
+    """Load a custom JSON suite pack manifest referencing a prompt file and optional gate thresholds."""
+    p = Path(pack_path)
+    if not p.is_file():
+        raise FileNotFoundError(f"Suite pack manifest not found: {pack_path}")
+    data = json.loads(p.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, dict):
+        raise ValueError(f"Suite pack manifest must be a JSON object: {pack_path}")
+    raw_prompts = data.get("prompts")
+    if not raw_prompts:
+        raise ValueError(f"Suite pack manifest missing required 'prompts' field: {pack_path}")
+    rel = p.parent / str(raw_prompts)
+    resolved = rel if rel.exists() else resolve_suite_path(str(raw_prompts))
+    gate_cfg = dict(data.get("gate") or {})
+    return {
+        "name": str(data.get("name") or p.stem),
+        "description": str(data.get("description") or ""),
+        "pack_path": str(p),
+        "prompts_path": str(resolved),
+        "gate": gate_cfg,
+    }

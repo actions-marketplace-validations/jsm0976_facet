@@ -9,7 +9,7 @@
 
 Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`/`KV-cache`) at the **token probability level** — pinpointing which diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first, diagnosing root causes, recommending Pareto-optimal mixed-precision recipes, and gating regressions in CI.
 
-- **Zero runtime dependencies** — all 9 diagnostic, calibration, and sample trace suites are **bundled inside the PyPI wheel** (`pip install facet-llm` works without `git clone`).
+- **Zero runtime dependencies** — all 11 diagnostic, calibration, and sample trace suites (`ko_v1`, `ko_v2`, `ko_longctx`, `en_v2`, `code_v1`, `calib_*`, `sample_*`) are **bundled inside the PyPI wheel** (`pip install facet-llm` works without `git clone`).
 - **Live Interactive Demos (`RTX 4070 SUPER 12GB`):**
   - [Unified Matrix Dashboard (`44` runs · `3` model families · Pareto + Layer Heatmap)](https://jsm0976.github.io/demos/facet-matrix.html)
   - [`Qwen2.5-3B` `FP16` vs `KIVI+Sink INT4 KV` X-ray](https://jsm0976.github.io/demos/facet-xray-kivi.html)
@@ -35,7 +35,7 @@ Full version-by-version tables, methodology, and raw reports live in [`docs/benc
 ## Install
 
 ```bash
-# Standalone PyPI package (zero runtime deps, 9 bundled suites)
+# Standalone PyPI package (zero runtime deps, 11 bundled suites)
 pip install facet-llm
 
 # Optional local HuggingFace GPU runner
@@ -68,8 +68,10 @@ facet layer-scan --model Qwen/Qwen2.5-3B-Instruct --baseline base.jsonl --preset
 facet recommend out/proj_scan.json --budget-mb 500 --num-layers 36 --out out/recommend.md
 facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts ko_longctx --precision nf4 --kv-cache int4_kivi_sink --teacher-forcing-from base_lc.jsonl --out out/kivi_tf.jsonl
 
-# 6. CI regression gate (exit 0 on PASS, exit 1 on FAIL)
+# 6. CI regression gate with exact McNemar significance & custom suite packs
 facet gate --from-report results/v0.60/exaone-2-4b-gguf_v2_bf16_vs_q8_0.html --max-mean-kl 0.05 --max-flip-rate 0.02 --max-axis-kl citation=0.05
+facet gate base.jsonl cand.jsonl --autoscore --max-acc-drop-pp 2.0 --require-significant --alpha 0.05
+facet audit --suite-pack my_pack.json --baseline sample_fp16 --candidate int4=sample_int4 --out-dir out/pack_audit
 ```
 
 ---
@@ -94,7 +96,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 | Command | Purpose |
 | --- | --- |
-| `facet suites` | List or resolve the 9 bundled suites (`ko_seed`, `ko_v1`, `ko_v2`, `ko_longctx`, `calib_*`, `sample_*`). |
+| `facet suites` | List or resolve the 11 bundled suites (`ko_seed`, `ko_v1`, `ko_v2`, `ko_longctx`, `en_v2`, `code_v1`, `calib_*`, `sample_*`). |
 | `facet validate` | Schema & category-balance check for prompt JSONLs. |
 | `facet score` | Axis-aware Korean free-gen scorer (`arithmetic`, `citation`, `grammar`, `json`, `long_ctx`, `refusal`). |
 | `facet compare` | Aligned token-level `KL` / `JS` / entropy / top-1 flip report (`md` / `json`). |
@@ -113,6 +115,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v1.1.0`**: Global `en_v2` (60q) & `code_v1` (30q) bundled suites (11 total), custom `--suite-pack` manifests, zero-dep bootstrap 95% CI & exact McNemar significance (`--require-significant`).
 - **`v1.0.0`**: Stable API (`Production/Stable`), `diagnose` native `kv_q4_0` rule, slimmed README + [`docs/benchmarks.md`](docs/benchmarks.md), `v1` reusable Action tag.
 - **`v0.9.5`**: Native packed `llama.cpp` KV-cache (`-ctk/-ctv q8_0/q4_0`), official same-source `Qwen2.5-7B-GGUF`, 3rd family `Llama-3.2-3B-Instruct`.
 - **`v0.9.0`**: Wheel-bundled suites (`src/facet/data/`), `facet diagnose`, `facet audit`, `action.yml`, Python `3.11–3.14` CI.

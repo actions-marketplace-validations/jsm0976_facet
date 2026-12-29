@@ -119,6 +119,8 @@ def run_audit(
     max_flip_rate: float | None = None,
     max_axis_kl: dict[str, float] | None = None,
     max_acc_drop_pp: float | None = None,
+    require_significant: bool = False,
+    alpha: float = 0.05,
     layer_scans: list[dict] | None = None,
     title: str = "facet Audit Report",
 ) -> dict:
@@ -259,6 +261,8 @@ def run_audit(
                 max_acc_drop_pp=max_acc_drop_pp,
                 base_acc=base_acc,
                 cand_acc=cand_acc,
+                require_significant=require_significant,
+                alpha=alpha,
             )
             gate_passed = bool(gate_res["passed"])
             if not gate_passed:

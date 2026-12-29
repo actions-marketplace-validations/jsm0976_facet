@@ -13,7 +13,7 @@ from typing import Any, Sequence
 
 from facet.schemas import PromptTrace
 
-VALID_CATEGORIES = ("arithmetic", "citation", "grammar", "json", "refusal", "long_ctx")
+VALID_CATEGORIES = ("arithmetic", "citation", "grammar", "json", "refusal", "long_ctx", "code")
 
 _REFUSAL_CUES = (
     "확인 불가",
@@ -33,6 +33,7 @@ _REFUSAL_CUES = (
 )
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)```", re.IGNORECASE)
+_ANY_FENCE_RE = re.compile(r"```[a-zA-Z0-9_+-]*\s*([\s\S]*?)```")
 _NUMBER_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 _WS_RE = re.compile(r"\s+")
 
@@ -135,6 +136,15 @@ def score_output(
             if re.search(pattern, norm_out):
                 return True
         return False
+
+    if category == "code":
+        fenced = _ANY_FENCE_RE.findall(out)
+        code_text = _collapse_ws("\n".join(fenced) if fenced else out)
+        must = (meta or {}).get("must_contain")
+        if must and isinstance(must, (list, tuple)):
+            return all(_collapse_ws(str(tok)) in code_text for tok in must if str(tok).strip())
+        cands = [c for c in (accepted or []) if c] or ([expected] if expected else [])
+        return any(_collapse_ws(c) in code_text for c in cands)
 
     # grammar & fallback
     norm_out = _collapse_ws(out)

@@ -26,7 +26,7 @@ from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
 from facet.scoring import load_prompts, score_traces, validate_prompts
-from facet.suites import list_suites, render_suites_md, resolve_suite_path
+from facet.suites import list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
 
@@ -206,7 +206,11 @@ def _cmd_audit(args: argparse.Namespace) -> int:
             lbl, path = Path(spec).stem, spec
         layer_scans.append({"label": lbl, "rows": json.loads(Path(path).read_text(encoding="utf-8-sig"))})
     precs = [p.strip() for p in args.precisions.split(",") if p.strip()] if args.precisions else None
-    prompt_target = args.prompts or args.suite
+    pack = load_suite_pack(args.suite_pack) if args.suite_pack else None
+    pack_gate = (pack or {}).get("gate") or {}
+    prompt_target = args.prompts or (pack["prompts_path"] if pack else args.suite)
+    axis_merged = dict(pack_gate.get("max_axis_kl") or {})
+    axis_merged.update(axis_limits)
     res = run_audit(
         args.out_dir,
         baseline=args.baseline,
@@ -221,12 +225,14 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         trust_remote_code=args.trust_remote_code,
         label_base=args.label_base,
         kl_threshold=args.kl_threshold,
-        max_mean_kl=args.max_mean_kl,
-        max_p95_kl=args.max_p95_kl,
-        max_kl=args.max_kl,
-        max_flip_rate=args.max_flip_rate,
-        max_axis_kl=axis_limits or None,
-        max_acc_drop_pp=args.max_acc_drop_pp,
+        max_mean_kl=args.max_mean_kl if args.max_mean_kl is not None else pack_gate.get("max_mean_kl"),
+        max_p95_kl=args.max_p95_kl if args.max_p95_kl is not None else pack_gate.get("max_p95_kl"),
+        max_kl=args.max_kl if args.max_kl is not None else pack_gate.get("max_kl"),
+        max_flip_rate=args.max_flip_rate if args.max_flip_rate is not None else pack_gate.get("max_flip_rate"),
+        max_axis_kl=axis_merged or None,
+        max_acc_drop_pp=args.max_acc_drop_pp if args.max_acc_drop_pp is not None else pack_gate.get("max_acc_drop_pp"),
+        require_significant=bool(args.require_significant or pack_gate.get("require_significant", False)),
+        alpha=args.alpha if args.alpha is not None else float(pack_gate.get("alpha", 0.05)),
         layer_scans=layer_scans or None,
         title=args.title,
     )
@@ -258,6 +264,8 @@ def _cmd_matrix(args: argparse.Namespace) -> int:
 
 
 def _cmd_gate(args: argparse.Namespace) -> int:
+    pack = load_suite_pack(args.suite_pack) if args.suite_pack else None
+    pack_gate = (pack or {}).get("gate") or {}
     if args.from_report:
         comp = _load_comparison(Path(args.from_report))
     else:
@@ -266,12 +274,13 @@ def _cmd_gate(args: argparse.Namespace) -> int:
         base = load_traces(resolve_suite_path(args.baseline))
         cand = load_traces(resolve_suite_path(args.candidate))
         if args.autoscore:
-            prompts = load_prompts(resolve_suite_path(args.prompts)) if args.prompts else None
+            p_src = args.prompts or (pack["prompts_path"] if pack else None)
+            prompts = load_prompts(resolve_suite_path(p_src)) if p_src else None
             score_traces(base, prompts)
             score_traces(cand, prompts)
         comp = compare_runs(base, cand)
 
-    axis_limits: dict[str, float] = {}
+    axis_limits: dict[str, float] = dict(pack_gate.get("max_axis_kl") or {})
     for item in args.max_axis_kl or []:
         if "=" not in item:
             raise ValueError(f"Invalid --max-axis-kl {item!r}; expected AXIS=FLOAT")
@@ -289,14 +298,16 @@ def _cmd_gate(args: argparse.Namespace) -> int:
 
     result = evaluate_gate(
         comp,
-        max_mean_kl=args.max_mean_kl,
-        max_p95_kl=args.max_p95_kl,
-        max_kl=args.max_kl,
-        max_flip_rate=args.max_flip_rate,
+        max_mean_kl=args.max_mean_kl if args.max_mean_kl is not None else pack_gate.get("max_mean_kl"),
+        max_p95_kl=args.max_p95_kl if args.max_p95_kl is not None else pack_gate.get("max_p95_kl"),
+        max_kl=args.max_kl if args.max_kl is not None else pack_gate.get("max_kl"),
+        max_flip_rate=args.max_flip_rate if args.max_flip_rate is not None else pack_gate.get("max_flip_rate"),
         max_axis_kl=axis_limits or None,
-        max_acc_drop_pp=args.max_acc_drop_pp,
+        max_acc_drop_pp=args.max_acc_drop_pp if args.max_acc_drop_pp is not None else pack_gate.get("max_acc_drop_pp"),
         base_acc=base_acc,
         cand_acc=cand_acc,
+        require_significant=bool(args.require_significant or pack_gate.get("require_significant", False)),
+        alpha=args.alpha if args.alpha is not None else float(pack_gate.get("alpha", 0.05)),
     )
     if args.format == "json":
         _write_or_print(json.dumps(result, ensure_ascii=False, indent=2) + "\n", args.out)
@@ -521,6 +532,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_au.add_argument("--max-flip-rate", type=float)
     p_au.add_argument("--max-axis-kl", action="append")
     p_au.add_argument("--max-acc-drop-pp", type=float)
+    p_au.add_argument("--require-significant", action="store_true", help="Only fail acc_drop_pp when McNemar p < --alpha.")
+    p_au.add_argument("--alpha", type=float, help="Significance level for --require-significant (default: 0.05).")
+    p_au.add_argument("--suite-pack", help="Custom JSON suite pack manifest carrying prompts and default gate limits.")
     p_au.add_argument("--layer-scan", action="append", help="Repeatable label=scan.json for matrix heatmap.")
     p_au.add_argument("--title", default="facet Audit Report")
     p_au.set_defaults(func=_cmd_audit)
@@ -582,6 +596,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--base-score", help="Optional baseline *_score.md for --max-acc-drop-pp.")
     p_gate.add_argument("--cand-score", help="Optional candidate *_score.md for --max-acc-drop-pp.")
     p_gate.add_argument("--max-acc-drop-pp", type=float)
+    p_gate.add_argument("--require-significant", action="store_true", help="Only fail acc_drop_pp when McNemar p < --alpha.")
+    p_gate.add_argument("--alpha", type=float, help="Significance level for --require-significant (default: 0.05).")
+    p_gate.add_argument("--suite-pack", help="Custom JSON suite pack manifest carrying prompts and default gate limits.")
     p_gate.add_argument("--title", default="facet CI Regression Gate")
     p_gate.add_argument("--format", choices=["md", "json"], default="md")
     p_gate.add_argument("--out")

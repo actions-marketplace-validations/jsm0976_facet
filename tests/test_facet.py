@@ -15,6 +15,7 @@ from facet import (
     PromptTrace,
     SCAN_PRESETS,
     TokenStep,
+    bootstrap_ci,
     build_matrix,
     classify_flip,
     compare_runs,
@@ -27,7 +28,11 @@ from facet import (
     kl_divergence,
     list_suites,
     load_prompts,
+    load_suite_pack,
     load_traces,
+    mcnemar_exact,
+    paired_accuracy_test,
+    paired_bootstrap_test,
     recommend_mixed_precision,
     render_audit_summary_md,
     render_diagnose_md,
@@ -785,14 +790,21 @@ class SuitesDiagnoseAuditTests(unittest.TestCase):
         rows = list_suites()
         names = {r["name"] for r in rows}
         self.assertEqual(names, set(BUILTIN_SUITES.keys()))
-        self.assertEqual(len(rows), 9)
+        self.assertEqual(len(rows), 11)
         md = render_suites_md(rows)
         self.assertIn("`ko_v2`", md)
+        self.assertIn("`en_v2`", md)
+        self.assertIn("`code_v1`", md)
 
         ko_v2 = resolve_suite_path("ko_v2")
         report = validate_prompts(ko_v2)
         self.assertTrue(report["valid"])
         self.assertEqual(report["total"], 60)
+
+        en_v2 = resolve_suite_path("en_v2")
+        self.assertEqual(validate_prompts(en_v2)["total"], 60)
+        code_v1 = resolve_suite_path("code_v1")
+        self.assertEqual(validate_prompts(code_v1)["total"], 30)
 
         self.assertTrue(resolve_suite_path("ko_diagnostic_v2.jsonl").exists())
         self.assertRaises(FileNotFoundError, resolve_suite_path, "nonexistent_suite_xyz")
@@ -886,6 +898,99 @@ class SuitesDiagnoseAuditTests(unittest.TestCase):
         text = action_path.read_text(encoding="utf-8")
         for needle in ('using: "composite"', "max-mean-kl:", "max-axis-kl:", "gate-report:", "diagnose-report:", "facet gate", "facet diagnose"):
             self.assertIn(needle, text)
+
+
+class StatsAndPacksTests(unittest.TestCase):
+    def test_bootstrap_ci_and_paired_test(self) -> None:
+        ci = bootstrap_ci([1.0, 2.0, 3.0, 4.0, 5.0], n_resamples=500, seed=7)
+        self.assertAlmostEqual(ci["mean"], 3.0, places=5)
+        self.assertLessEqual(ci["ci_low"], 3.0)
+        self.assertGreaterEqual(ci["ci_high"], 3.0)
+        same = paired_bootstrap_test([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], n_resamples=500)
+        self.assertAlmostEqual(same["mean_diff"], 0.0, places=6)
+        self.assertFalse(same["significant"])
+        sig = paired_bootstrap_test([0.0] * 12, [1.0] * 12, n_resamples=1000)
+        self.assertAlmostEqual(sig["mean_diff"], 1.0, places=6)
+        self.assertTrue(sig["significant"])
+
+    def test_mcnemar_exact_and_paired_accuracy(self) -> None:
+        eq = mcnemar_exact(5, 0, 0, 5)
+        self.assertAlmostEqual(eq["p_value"], 1.0, places=6)
+        self.assertFalse(eq["significant"])
+        disc = mcnemar_exact(10, 10, 0, 5)
+        self.assertAlmostEqual(disc["p_value"], 2.0 / 1024.0, places=8)
+        self.assertTrue(disc["significant"])
+        pa = paired_accuracy_test([True] * 10 + [False] * 5, [False] * 10 + [False] * 5, n_resamples=500)
+        self.assertTrue(pa["significant"])
+        self.assertGreater(pa["acc_drop_pp"], 60.0)
+
+    def test_gate_require_significant_avoids_noise_fail(self) -> None:
+        # 1 discordant drop out of 10 (p=1.0 via McNemar) -> should NOT fail when require_significant=True
+        comp_noise = {
+            "labels": {"base": "fp16", "cand": "nf4", "model": "demo"},
+            "summary": {"mean_kl": 0.01, "p95_kl": 0.02, "max_kl": 0.05, "top1_flip_rate": 0.01},
+            "by_category": [],
+            "prompts": [{"base_passed": True, "cand_passed": False}] + [{"base_passed": True, "cand_passed": True}] * 9,
+        }
+        strict = evaluate_gate(comp_noise, max_acc_drop_pp=2.0, require_significant=False)
+        self.assertFalse(strict["passed"])
+        stat_ok = evaluate_gate(comp_noise, max_acc_drop_pp=2.0, require_significant=True, alpha=0.05)
+        self.assertTrue(stat_ok["passed"])
+        self.assertIn("p=", render_gate_md(stat_ok))
+
+        # 10 discordant drops out of 15 (p=0.00195) -> MUST fail even with require_significant=True
+        comp_real = {
+            "labels": {"base": "fp16", "cand": "nf4", "model": "demo"},
+            "summary": {"mean_kl": 0.5, "p95_kl": 1.0, "max_kl": 2.0, "top1_flip_rate": 0.2},
+            "by_category": [],
+            "prompts": [{"base_passed": True, "cand_passed": False}] * 10 + [{"base_passed": True, "cand_passed": True}] * 5,
+        }
+        stat_fail = evaluate_gate(comp_real, max_acc_drop_pp=2.0, require_significant=True, alpha=0.05)
+        self.assertFalse(stat_fail["passed"])
+
+    def test_code_scoring_and_suite_pack_cli(self) -> None:
+        self.assertTrue(
+            score_output(
+                "code",
+                "Here is the code:\n```python\ndef add(a, b):\n    return a + b\n```",
+                "def add",
+                meta={"must_contain": ["def add", "return"]},
+            )
+        )
+        self.assertFalse(
+            score_output("code", "```python\ndef sub(a, b): return a - b\n```", "def add", meta={"must_contain": ["def add"]})
+        )
+        with tempfile.TemporaryDirectory() as td:
+            pack_path = Path(td) / "pack.json"
+            pack_path.write_text(
+                json.dumps(
+                    {
+                        "name": "demo-pack",
+                        "prompts": "ko_v2",
+                        "gate": {"max_mean_kl": 10.0, "require_significant": True, "alpha": 0.05},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            pack = load_suite_pack(pack_path)
+            self.assertEqual(pack["name"], "demo-pack")
+            self.assertTrue(Path(pack["prompts_path"]).exists())
+            out_dir = Path(td) / "audit_pack"
+            rc = cli_main(
+                [
+                    "audit",
+                    "--suite-pack",
+                    str(pack_path),
+                    "--baseline",
+                    "sample_fp16",
+                    "--candidate",
+                    "int4=sample_int4",
+                    "--out-dir",
+                    str(out_dir),
+                ]
+            )
+            self.assertEqual(rc, 0)
+            self.assertTrue((out_dir / "int4_gate.md").exists())
 
 
 if __name__ == "__main__":

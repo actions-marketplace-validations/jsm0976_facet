@@ -10,6 +10,7 @@ from collections import defaultdict
 from typing import Any, Mapping, Sequence
 
 from facet.schemas import PromptTrace, TokenStep
+from facet.stats import bootstrap_ci, paired_accuracy_test
 
 _OTHER_KEY = "<__other__>"
 
@@ -222,6 +223,15 @@ def compare_runs(
     base_vram = max((base_map[i].vram_mb for i in shared_ids), default=0.0)
     cand_vram = max((cand_map[i].vram_mb for i in shared_ids), default=0.0)
 
+    kl_ci95 = None
+    if len(prompts_out) >= 2:
+        p_ci = bootstrap_ci([x["mean_kl"] for x in prompts_out], n_resamples=1000, alpha=0.05, seed=42)
+        kl_ci95 = [p_ci["ci_low"], p_ci["ci_high"]]
+
+    paired_bp = [x["base_passed"] for x in prompts_out if x["base_passed"] is not None and x["cand_passed"] is not None]
+    paired_cp = [x["cand_passed"] for x in prompts_out if x["base_passed"] is not None and x["cand_passed"] is not None]
+    acc_stats = paired_accuracy_test(paired_bp, paired_cp, n_resamples=1000, alpha=0.05, seed=42) if paired_bp else None
+
     first_b = base_map[shared_ids[0]] if shared_ids else None
     first_c = cand_map[shared_ids[0]] if shared_ids else None
 
@@ -250,6 +260,8 @@ def compare_runs(
             "base_vram_mb": round(base_vram, 1),
             "cand_vram_mb": round(cand_vram, 1),
             "vram_saved_pct": round(((base_vram - cand_vram) / base_vram) * 100.0, 1) if base_vram > 0 else None,
+            **({"kl_ci95": kl_ci95} if kl_ci95 is not None else {}),
+            **({"acc_stats": acc_stats} if acc_stats is not None else {}),
         },
         "by_category": by_category,
         "prompts": prompts_out,

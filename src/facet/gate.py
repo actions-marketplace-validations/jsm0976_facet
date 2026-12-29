@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from facet.stats import paired_accuracy_test
+
 
 def evaluate_gate(
     comp: Mapping[str, Any],
@@ -21,6 +23,8 @@ def evaluate_gate(
     max_acc_drop_pp: float | None = None,
     base_acc: float | None = None,
     cand_acc: float | None = None,
+    require_significant: bool = False,
+    alpha: float = 0.05,
 ) -> dict[str, Any]:
     """Evaluate comparison metrics against regression thresholds."""
     summary = comp.get("summary") or {}
@@ -63,7 +67,24 @@ def evaluate_gate(
                 _add(f"axis_kl:{axis}", cat_map[axis], limit, "nats")
 
     if max_acc_drop_pp is not None:
-        if base_acc is None or cand_acc is None:
+        paired_bp = [
+            bool(p["base_passed"])
+            for p in (comp.get("prompts") or [])
+            if p.get("base_passed") is not None and p.get("cand_passed") is not None
+        ]
+        paired_cp = [
+            bool(p["cand_passed"])
+            for p in (comp.get("prompts") or [])
+            if p.get("base_passed") is not None and p.get("cand_passed") is not None
+        ]
+        acc_stats = (
+            paired_accuracy_test(paired_bp, paired_cp, alpha=alpha)
+            if paired_bp
+            else (summary.get("acc_stats") if isinstance(summary.get("acc_stats"), Mapping) else None)
+        )
+        eff_base = base_acc if base_acc is not None else (float(acc_stats["base_acc"]) if acc_stats else None)
+        eff_cand = cand_acc if cand_acc is not None else (float(acc_stats["cand_acc"]) if acc_stats else None)
+        if eff_base is None or eff_cand is None:
             checks.append(
                 {
                     "metric": "acc_drop_pp",
@@ -74,8 +95,23 @@ def evaluate_gate(
                 }
             )
         else:
-            drop_pp = (float(base_acc) - float(cand_acc)) * 100.0
-            _add("acc_drop_pp", drop_pp, max_acc_drop_pp, "pp")
+            drop_pp = (float(eff_base) - float(eff_cand)) * 100.0
+            p_val = float(acc_stats["p_value"]) if acc_stats and "p_value" in acc_stats else None
+            exceeded = drop_pp > float(max_acc_drop_pp) + 1e-12
+            if require_significant and p_val is not None:
+                is_pass = not (exceeded and p_val < alpha)
+            else:
+                is_pass = not exceeded
+            checks.append(
+                {
+                    "metric": "acc_drop_pp",
+                    "actual": round(drop_pp, 6),
+                    "threshold": round(float(max_acc_drop_pp), 6),
+                    "unit": "pp",
+                    "passed": is_pass,
+                    **({"p_value": round(p_val, 6), "require_significant": require_significant, "alpha": alpha} if p_val is not None else {}),
+                }
+            )
 
     failed = sum(1 for c in checks if not c["passed"])
     return {
@@ -112,7 +148,11 @@ def render_gate_md(result: Mapping[str, Any], *, title: str = "facet CI Regressi
             limit_s = f"<= {c['threshold']*100:.2f}% ({c['threshold']:.4f})"
         elif c.get("unit") == "pp":
             actual_s = f"{c['actual']:+.2f} pp"
+            if c.get("p_value") is not None:
+                actual_s += f" (p={c['p_value']:.4f})"
             limit_s = f"<= {c['threshold']:.2f} pp"
+            if c.get("require_significant"):
+                limit_s += f" & p<{c.get('alpha', 0.05):.2f}"
         else:
             actual_s = f"{c['actual']:.4f}"
             limit_s = f"<= {c['threshold']:.4f}"

@@ -17,10 +17,11 @@ from facet.matrix import build_matrix, classify_flip, render_matrix_html, render
 from facet.runner_api import run_api_trace
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
-from facet.suites import BUILTIN_SUITES, list_suites, render_suites_md, resolve_suite_path
+from facet.stats import bootstrap_ci, mcnemar_exact, paired_accuracy_test, paired_bootstrap_test
+from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 __all__ = [
     "BUILTIN_SUITES",
@@ -40,7 +41,12 @@ __all__ = [
     "kl_divergence",
     "list_suites",
     "load_prompts",
+    "load_suite_pack",
     "load_traces",
+    "mcnemar_exact",
+    "paired_accuracy_test",
+    "paired_bootstrap_test",
+    "bootstrap_ci",
     "recommend_mixed_precision",
     "render_audit_summary_md",
     "render_diagnose_md",
