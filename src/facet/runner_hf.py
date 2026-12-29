@@ -294,8 +294,9 @@ def run_hf_trace(
                         break
                     next_input = torch.tensor([[chosen]], device=device, dtype=torch.long)
 
-        if kv_cache != "none" and torch.cuda.is_available():
+        if (kv_cache != "none" or prompt_len > 512) and torch.cuda.is_available():
             past = None
+            out = None
             torch.cuda.empty_cache()
         elapsed = max(1e-6, time.perf_counter() - t_start)
         tps = len(gen_tokens) / elapsed

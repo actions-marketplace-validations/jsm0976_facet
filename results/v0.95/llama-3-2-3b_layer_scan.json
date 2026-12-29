@@ -1,0 +1,62 @@
+[
+  {
+    "rank": 1,
+    "group": "first_4",
+    "baseline_kl": 0.128857,
+    "restored_kl": 0.092,
+    "kl_drop": 0.036857,
+    "recovery_share_pct": 73.4,
+    "extra_vram_mb": 578.8,
+    "kl_per_100mb": 0.0064,
+    "base_vram_mb": 2138.9,
+    "restored_vram_mb": 2717.8
+  },
+  {
+    "rank": 2,
+    "group": "middle",
+    "baseline_kl": 0.128857,
+    "restored_kl": 0.116275,
+    "kl_drop": 0.012582,
+    "recovery_share_pct": 25.1,
+    "extra_vram_mb": 578.8,
+    "kl_per_100mb": 0.0022,
+    "base_vram_mb": 2138.9,
+    "restored_vram_mb": 2717.8
+  },
+  {
+    "rank": 3,
+    "group": "last_4",
+    "baseline_kl": 0.128857,
+    "restored_kl": 0.128095,
+    "kl_drop": 0.000762,
+    "recovery_share_pct": 1.5,
+    "extra_vram_mb": 579.3,
+    "kl_per_100mb": 0.0001,
+    "base_vram_mb": 2138.9,
+    "restored_vram_mb": 2718.2
+  },
+  {
+    "rank": 4,
+    "group": "embed",
+    "baseline_kl": 0.128857,
+    "restored_kl": 0.128857,
+    "kl_drop": 0.0,
+    "recovery_share_pct": 0.0,
+    "extra_vram_mb": 9.0,
+    "kl_per_100mb": 0.0,
+    "base_vram_mb": 2138.9,
+    "restored_vram_mb": 2147.9
+  },
+  {
+    "rank": 5,
+    "group": "lm_head",
+    "baseline_kl": 0.128857,
+    "restored_kl": 0.128857,
+    "kl_drop": 0.0,
+    "recovery_share_pct": 0.0,
+    "extra_vram_mb": 9.0,
+    "kl_per_100mb": 0.0,
+    "base_vram_mb": 2138.9,
+    "restored_vram_mb": 2147.9
+  }
+]

@@ -10,7 +10,7 @@
 Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`) at the **token probability level** — pinpointing exactly which Korean diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first — then scans **layer sensitivity**, measures **mixed-precision recovery**, and renders standalone interactive **X-ray & Matrix HTML dashboards**.
 
 - **Live Real X-ray Demos (`RTX 4070 SUPER 12GB`):**
-  - [`v0.8.0` Unified Matrix Dashboard (38 runs · Pareto + Layer Heatmap)](https://jsm0976.github.io/demos/facet-matrix.html)
+  - [`v0.9.5` Unified Matrix Dashboard (44 runs · 3 model families · Pareto + Layer Heatmap)](https://jsm0976.github.io/demos/facet-matrix.html)
   - [`Qwen2.5-3B-Instruct` (`FP16` vs `KIVI+Sink INT4 KV`)](https://jsm0976.github.io/demos/facet-xray-kivi.html)
   - [`EXAONE-3.5-2.4B-Instruct` (`FP16` vs `NF4`, 180q)](https://jsm0976.github.io/demos/facet-xray.html)
   - [`Qwen2.5-3B-Instruct` (`FP16` vs `NF4`, 180q)](https://jsm0976.github.io/demos/facet-xray-qwen.html)
@@ -243,6 +243,49 @@ Added causal `--kv-cache int4_sink|int4_kivi|int4_kivi_sink` modes in [`src/face
 
 ---
 
+## Real Results — `v0.9.5` (Native `llama.cpp` KV-Cache, Official Same-Source `Qwen2.5-7B` & 3rd Architecture `Llama-3.2-3B`)
+
+Full reports & unified **44-run** cross-format dashboard across **3 model families (`EXAONE-3.5`, `Qwen2.5`, `Llama-3.2`)**: [`results/v0.95/`](results/v0.95/) ([`all_formats_matrix.md`](results/v0.95/all_formats_matrix.md), [`all_formats_matrix.html`](results/v0.95/all_formats_matrix.html)).
+
+### 1. Real Packed Native `llama.cpp` KV-Cache Quantization (`-fa on -c 8192`, `ko_longctx` 18q)
+
+Confirms that our `v0.7.0` fake-quant finding holds on **real packed CUDA KV buffers** with actual VRAM savings:
+
+| Model (`Q8_0` weights) | KV Type (`-ctk/-ctv`) | Mean KL | p95 KL | Max KL | Top-1 Flip | Free-Gen Acc | Server VRAM (Δ) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Qwen2.5-3B-GGUF` (`head_dim=128`) | `f16` | 0.0000 | 0.0000 | 0.00 | 0.00% (0) | **100.0%** | 3,682 MB |
+| `Qwen2.5-3B-GGUF` (`head_dim=128`) | **`q8_0`** | **0.0010** | **0.0011** | **0.06** | 1.87% (2) | **100.0%** | **3,567 MB (`-115 MB`)** |
+| `Qwen2.5-3B-GGUF` (`head_dim=128`) | **`q4_0`** | **3.3519** | **16.1181** | **16.12** | **32.71%** (35) | **38.9%** | **3,470 MB (`-212 MB`)** |
+
+*(Compatibility note: `EXAONE-3.5-2.4B` has `head_dim=80`, which is rejected by `llama.cpp`'s `q8_0`/`q4_0` KV quantization because block size `32` does not divide `n_embd_head_k=80`.)*
+
+### 2. Official Same-Source `Qwen/Qwen2.5-7B-Instruct-GGUF` (`60q v2`, Resolves `v0.8.0` Caveat)
+
+| Source / Quant | Mean KL | p95 KL | Max KL | Top-1 Flip | Est. VRAM | Free-Gen Acc |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`Q8_0`** (official `Qwen` vs official `FP16`) | **0.0271** | **0.0057** | 16.12 | **1.17%** (14) | **7,532 MB** | 71.7% → **71.7%** |
+| **`Q4_K_M`** (official `Qwen` vs official `FP16`) | **0.1804** | 0.4134 | 16.12 | **5.00%** (60) | **4,615 MB** | 71.7% → 66.7% |
+
+> **Impact:** Using identical official `Qwen` weights slashes `Q8_0` Mean KL by **`7.2×`** vs cross-source `bartowski` (`0.1952 → 0.0271`), and delivers **`2.0×` lower KL, `3.0×` fewer flips, and `1,386 MB` less VRAM** than `bitsandbytes LLM.int8()` (`0.0549` KL, `3.51%`, `8,918 MB`).
+
+### 3. Third Model Architecture — `unsloth/Llama-3.2-3B-Instruct` (`60q v2` + `long_ctx` + Layer Scan)
+
+*(Note: `kakaocorp/kanana-nano-2.1b-instruct` failed `transformers 5.27.1` strict config validation because `hidden_size=1792` is not divisible by `num_attention_heads=24`, so we evaluated the ungated Meta `Llama-3.2-3B-Instruct` architecture.)*
+
+| Suite | Config | Mean KL | p95 KL | Max KL | Top-1 Flip | Free-Gen Acc | Peak VRAM |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `60q v2` | `int8` | **0.0479** | 0.1875 | 11.13 | 3.12% (45) | **65.0%** | 3,686 MB |
+| `60q v2` | `nf4` | 0.1343 | 0.6583 | 9.94 | 6.25% (90) | 60.0% | **2,383 MB** |
+| `60q v2` | `fp16+kv_int4` | 0.0980 | 0.4831 | 5.77 | 5.35% (77) | 63.3% | 6,298 MB |
+| `60q v2` | **`fp16+kv_int4_kivi_sink`** | **0.0300** (`-69.4%`) | **0.1333** | 8.97 | **2.22%** (32) | 61.7% | 6,298 MB |
+| `long_ctx` (18q) | `fp16+kv_int4` | 0.0312 | 0.2182 | 0.94 | 2.22% (2) | **100.0%** | 10,081 MB |
+| `long_ctx` (18q) | **`fp16+kv_int4_kivi_sink`** | **0.0116** (`-62.8%`) | **0.0298** | **0.73** | **0.00%** (0) | **100.0%** | 10,080 MB |
+
+- **Cross-architecture layer scan (`NF4`, 24q):** `Llama-3.2-3B` **`first_4` = `73.4%`** (`+0.0369` KL drop, `+579 MB`) > `middle` `25.1%` > `last_4` `1.5%` — matching `EXAONE-2.4B` (`66.3%`) and `Qwen2.5-3B` (`52.8%`)!
+- **Cross-architecture KIVI win:** Per-channel Key quantization cuts `kv_int4` Mean KL across **all 3 architectures** (`EXAONE-3.5`: `-83.7%`, `Qwen2.5`: `-99.0%`, `Llama-3.2`: `-69.4%`).
+
+---
+
 ## Install
 
 ```bash
@@ -353,6 +396,7 @@ python scripts/run_calib_ptq_ablation.py --model LGAI-EXAONE/EXAONE-3.5-2.4B-Ins
 - [x] `v0.7.0`: KV-cache quantization diagnostics (`--kv-cache int8|int4` + 18q Korean `ko_longctx_v1.jsonl`), `facet gate` CI regression gate (PASS/FAIL exit codes), and unified Pareto/heatmap matrix dashboard v2 (`results/v0.70/`).
 - [x] `v0.8.0`: Causal KIVI per-channel Key + attention sink KV-cache recovery (`int4_sink`/`int4_kivi`/`int4_kivi_sink`), `7B`/`7.8B` real GGUF benchmarks (`Q8_0`/`Q4_K_M`/`IQ4_XS`), and zero-dep `ollama`/`vllm` backends (`results/v0.80/`).
 - [x] `v0.9.0`: Wheel-packaged built-in suites (`facet suites`, `src/facet/data/`), automated root-cause `facet diagnose`, one-command `facet audit`, reusable GitHub Action (`action.yml`), and modernized CI (`actions/checkout@v6`, `setup-python@v6`, Python `3.11–3.14`).
+- [x] `v0.9.5`: Native packed `llama.cpp` KV-cache VRAM+KL benchmarks (`-ctk/-ctv q8_0/q4_0`), official same-source `Qwen2.5-7B-GGUF` verification (`7.2×` lower KL vs cross-source), and 3rd model family `Llama-3.2-3B-Instruct` sweep + layer scan + KIVI check (`results/v0.95/`).
 
 ---
 
