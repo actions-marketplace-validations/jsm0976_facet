@@ -206,3 +206,35 @@ Full reports & unified **44-run** dashboard: [`../results/v0.95/`](../results/v0
 | `long_ctx` (18q) | **`fp16+kv_int4_kivi_sink`** | **0.0116** (`-62.8%`) | **0.0298** | **0.73** | **0.00%** (0) | **100.0%** | 10,080 MB |
 
 - **Layer sensitivity (`NF4`, 24q):** `first_4` **`73.4%`** (`+0.0369` KL drop, `+579 MB`) > `middle` `25.1%` > `last_4` `1.5%` ([`llama-3-2-3b_layer_scan.md`](../results/v0.95/llama-3-2-3b_layer_scan.md)).
+
+---
+
+## `v1.2.0` — Reasoning `<think>` Collapse & Multilingual `Qwen3-1.7B` (4th Architecture)
+
+Full reports & matrix dashboard: [`../results/v1.20/`](../results/v1.20/) ([`qwen3_v120_matrix.md`](../results/v1.20/qwen3_v120_matrix.md), [`qwen3_v120_matrix.html`](../results/v1.20/qwen3_v120_matrix.html)). Native `<think>...</think>` CoT runs (`max_new_tokens=256`) on `Qwen/Qwen3-1.7B` across Korean (`ko_v2`, 60q), English (`en_v2`, 60q), and Code (`code_v1`, 30q).
+
+### Weight & KV-Cache Quantization Matrix (`Qwen/Qwen3-1.7B`)
+
+| Suite | Config | Aligned Tokens | Mean KL | p95 KL | Max KL | Top-1 Flip | Free-Gen Acc | Peak VRAM |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ko_v2` (60q) | `int8` | 14,533 | **0.0382** | 0.1226 | 16.12 | 3.35% (487) | 60.0% → 53.3% | 2,831 MB |
+| `ko_v2` (60q) | `nf4` | 14,533 | 0.2708 | 1.3090 | 16.12 | 10.39% (1,510) | 60.0% → 58.3% | **2,179 MB** |
+| `ko_v2` (60q) | **`fp16+kv_int4`** | 14,533 | **12.6351** | **16.1181** | 16.12 | **92.58%** (13,454) | **60.0% → 0.0%** | 4,173 MB |
+| `ko_v2` (60q) | **`fp16+kv_int4_kivi_sink`** | 14,533 | **0.0415** (`-99.67%`) | **0.1202** | 16.12 | **3.21%** (466) | 60.0% → **55.0%** | 4,173 MB |
+| `en_v2` (60q) | `nf4` | 14,024 | 0.2422 | 1.2110 | 16.01 | 10.73% (1,505) | 63.3% → 55.0% | **2,179 MB** |
+| `en_v2` (60q) | **`fp16+kv_int4_kivi_sink`** | 14,024 | **0.0232** (`-90.4%`) | **0.0901** | **13.36** | **2.90%** (407) | 63.3% → 55.0% | 4,173 MB |
+| `code_v1` (30q) | `nf4` | 7,680 | 0.2837 | 1.5363 | 16.11 | 11.32% (869) | 56.7% → **60.0%** | **2,179 MB** |
+
+### `<think>` vs Final Answer Asymmetry (`facet reasoning`)
+
+| Suite | Config | Think Share | Unclosed `<think>` | Think Mean KL | Answer Mean KL | KL Ratio (`Think / Answer`) | Mean First Flip |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ko_v2` (60q) | `int8` | 98.6% | 42/60 | 0.0387 | 0.0009 | **`43.11×`** | `13.4%` |
+| `ko_v2` (60q) | `nf4` | 98.6% | 42/60 | 0.2747 | 0.0022 | **`122.29×`** | `6.0%` |
+| `ko_v2` (60q) | `kv_int4` | 98.6% | 42/60 | 12.6111 | 14.2977 | `0.88×` | `0.0%` |
+| `ko_v2` (60q) | `kv_int4_kivi_sink` | 98.6% | 42/60 | 0.0421 | 0.0003 | **`157.00×`** | `12.4%` |
+| `en_v2` (60q) | `nf4` | 97.0% | 38/60 | 0.2468 | 0.0983 | `2.51×` | `8.6%` |
+| `en_v2` (60q) | `kv_int4_kivi_sink` | 97.0% | 38/60 | 0.0236 | 0.0113 | `2.10×` | `18.3%` |
+| `code_v1` (30q) | `nf4` | 100.0% | 30/30 | 0.2837 | — | — | `8.3%` |
+
+- **Takeaway:** Naive `kv_int4` collapses `Qwen3-1.7B` just like `Qwen2.5-3B` (`12.6351` KL, `92.58%` flips, `0.0%` Acc), and KIVI+Sink restores it (`0.0415` KL, `-99.67%`). Under weight/KIVI quantization, Korean reasoning errors concentrate overwhelmingly inside `<think>` (`43×`–`157×` higher KL than final answer tokens) with the first flip occurring only `6.0%`–`13.4%` into the thought chain.

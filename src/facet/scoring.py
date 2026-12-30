@@ -34,6 +34,7 @@ _REFUSAL_CUES = (
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)```", re.IGNORECASE)
 _ANY_FENCE_RE = re.compile(r"```[a-zA-Z0-9_+-]*\s*([\s\S]*?)```")
+_THINK_BLOCK_RE = re.compile(r"<think>[\s\S]*?</think>", re.IGNORECASE)
 _NUMBER_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 _WS_RE = re.compile(r"\s+")
 
@@ -93,6 +94,9 @@ def score_output(
     out = (output or "").strip()
     if not out:
         return False
+    stripped_think = _THINK_BLOCK_RE.sub("", out).strip()
+    if stripped_think:
+        out = stripped_think
 
     if category == "refusal":
         low = out.lower()

@@ -40,6 +40,7 @@ from facet import (
     render_layer_report_md,
     render_matrix_html,
     render_matrix_md,
+    render_reasoning_md,
     render_recommend_md,
     render_recovery_report_md,
     render_suites_md,
@@ -49,8 +50,10 @@ from facet import (
     save_traces,
     score_output,
     score_traces,
+    split_reasoning_tokens,
     summarize_layer_sensitivity,
     validate_prompts,
+    analyze_reasoning,
 )
 from facet.cli import _parse_run_spec, build_parser, main as cli_main
 from facet.runner_api import (
@@ -991,6 +994,55 @@ class StatsAndPacksTests(unittest.TestCase):
             )
             self.assertEqual(rc, 0)
             self.assertTrue((out_dir / "int4_gate.md").exists())
+
+
+class ReasoningTests(unittest.TestCase):
+    def test_score_output_strips_completed_think_block(self) -> None:
+        # Wrong final answer (99) even though correct number (42) appears inside <think>.
+        self.assertFalse(score_output("arithmetic", "<think>Maybe 42? Let me guess 99.</think>\n99", "42", meta={"numeric_answer": 42}))
+        # Correct final answer (42) after wrong scratch work inside <think>.
+        self.assertTrue(score_output("arithmetic", "<think>First thought 99, fix to 42.</think>\n42", "42", meta={"numeric_answer": 42}))
+
+    def test_analyze_reasoning_splits_think_and_answer_kl(self) -> None:
+        toks = [
+            {"pos": 0, "base_token": "<think>", "kl": 0.1, "top1_flip": False},
+            {"pos": 1, "base_token": " step1", "kl": 0.8, "top1_flip": True},
+            {"pos": 2, "base_token": "</think>", "kl": 0.3, "top1_flip": False},
+            {"pos": 3, "base_token": "42", "kl": 0.05, "top1_flip": False},
+        ]
+        t_toks, a_toks, closed = split_reasoning_tokens(toks)
+        self.assertEqual(len(t_toks), 3)
+        self.assertEqual(len(a_toks), 1)
+        self.assertTrue(closed)
+
+        comp = {
+            "labels": {"model": "Qwen/Qwen3-1.7B", "base": "fp16", "cand": "nf4"},
+            "prompts": [
+                {
+                    "id": "Q1",
+                    "category": "arithmetic",
+                    "base_output": "<think>step1</think>42",
+                    "cand_output": "<think>looping without end",
+                    "tokens": toks,
+                }
+            ],
+        }
+        rep = analyze_reasoning(comp)
+        self.assertEqual(rep["prompts_with_think"], 1)
+        self.assertEqual(rep["base_unclosed_think"], 0)
+        self.assertEqual(rep["cand_unclosed_think"], 1)
+        self.assertGreater(rep["think_mean_kl"], rep["answer_mean_kl"])
+        self.assertAlmostEqual(rep["mean_first_think_flip_ratio"], 1.0 / 3.0, places=3)
+        md = render_reasoning_md(rep)
+        self.assertIn("Unclosed `<think>`", md)
+
+        with tempfile.TemporaryDirectory() as td:
+            jpath = Path(td) / "cmp.json"
+            out_md = Path(td) / "reas.md"
+            jpath.write_text(json.dumps(comp), encoding="utf-8")
+            rc = cli_main(["reasoning", "--from-report", str(jpath), "--out", str(out_md)])
+            self.assertEqual(rc, 0)
+            self.assertIn("`<think>`", out_md.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

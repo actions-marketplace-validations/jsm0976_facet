@@ -14,6 +14,7 @@ from facet.layer_scan import (
     summarize_layer_sensitivity,
 )
 from facet.matrix import build_matrix, classify_flip, render_matrix_html, render_matrix_md
+from facet.reasoning import analyze_reasoning, render_reasoning_md, split_reasoning_tokens
 from facet.runner_api import run_api_trace
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
 from facet.scoring import load_prompts, score_output, score_traces, validate_prompts
@@ -21,7 +22,7 @@ from facet.stats import bootstrap_ci, mcnemar_exact, paired_accuracy_test, paire
 from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "BUILTIN_SUITES",
@@ -29,6 +30,7 @@ __all__ = [
     "SCAN_PRESETS",
     "TokenStep",
     "__version__",
+    "analyze_reasoning",
     "build_matrix",
     "classify_flip",
     "compare_runs",
@@ -56,6 +58,7 @@ __all__ = [
     "render_matrix_md",
     "render_recommend_md",
     "render_recovery_report_md",
+    "render_reasoning_md",
     "render_suites_md",
     "render_xray_html",
     "resolve_suite_path",
@@ -64,6 +67,7 @@ __all__ = [
     "save_traces",
     "score_output",
     "score_traces",
+    "split_reasoning_tokens",
     "summarize_layer_sensitivity",
     "validate_prompts",
 ]

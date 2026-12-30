@@ -22,6 +22,7 @@ from facet.layer_scan import (
     save_layer_report,
 )
 from facet.matrix import _load_comparison, _parse_score_md, build_matrix, render_matrix_html, render_matrix_md
+from facet.reasoning import analyze_reasoning, render_reasoning_md
 from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
 from facet.schemas import load_traces, save_traces
@@ -238,6 +239,23 @@ def _cmd_audit(args: argparse.Namespace) -> int:
     )
     print(f"wrote {Path(args.out_dir) / 'audit_summary.md'}")
     return 0 if res["passed"] else 1
+
+
+def _cmd_reasoning(args: argparse.Namespace) -> int:
+    if args.from_report:
+        comp = _load_comparison(Path(args.from_report))
+    else:
+        if not args.baseline or not args.candidate:
+            raise ValueError("Provide either `baseline candidate` JSONLs/suites or `--from-report`.")
+        base = load_traces(resolve_suite_path(args.baseline))
+        cand = load_traces(resolve_suite_path(args.candidate))
+        comp = compare_runs(base, cand)
+    rep = analyze_reasoning(comp, open_tag=args.open_tag, close_tag=args.close_tag)
+    if args.format == "json":
+        _write_or_print(json.dumps(rep, ensure_ascii=False, indent=2) + "\n", args.out)
+    else:
+        _write_or_print(render_reasoning_md(rep, title=args.title), args.out)
+    return 0
 
 
 def _cmd_matrix(args: argparse.Namespace) -> int:
@@ -570,6 +588,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_xr.add_argument("--title")
     p_xr.add_argument("--out", required=True)
     p_xr.set_defaults(func=_cmd_xray)
+
+    p_rs = sub.add_parser("reasoning", help="Analyze <think> reasoning vs final-answer KL divergence & flips.")
+    p_rs.add_argument("baseline", nargs="?")
+    p_rs.add_argument("candidate", nargs="?")
+    p_rs.add_argument("--from-report", help="Existing compare JSON or X-ray HTML report.")
+    p_rs.add_argument("--open-tag", default="<think>")
+    p_rs.add_argument("--close-tag", default="</think>")
+    p_rs.add_argument("--title", default="facet Reasoning <think> Analysis")
+    p_rs.add_argument("--format", choices=["md", "json"], default="md")
+    p_rs.add_argument("--out")
+    p_rs.set_defaults(func=_cmd_reasoning)
 
     p_mat = sub.add_parser("matrix", help="Aggregate multiple comparison HTML/JSON files into a matrix dashboard.")
     p_mat.add_argument("inputs", nargs="+", help="Report files or directories containing *_fp16_vs_*.html.")

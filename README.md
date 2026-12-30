@@ -28,6 +28,7 @@ Full version-by-version tables, methodology, and raw reports live in [`docs/benc
 | **KIVI per-channel Key fixes `INT4` KV across 3 families** | `EXAONE-3.5-2.4B` (`60q v2`): `0.1202 → 0.0196` (**`-83.7%`**) · `Qwen2.5-3B` (`60q v2` / `long_ctx`): `10.0005 → 0.1023` (**`-99.0%`**) / `15.8555 → 0.0019` (`0` flips, `100.0%`) · `Llama-3.2-3B` (`60q v2` / `long_ctx`): `0.0980 → 0.0300` (**`-69.4%`**) / `0.0312 → 0.0116` (**`-62.8%`**). |
 | **Official `GGUF Q8_0` beats `bitsandbytes LLM.int8()`** | `EXAONE-2.4B`: `0.0040` vs `0.0168` (**`4.2×` lower KL**) · `Qwen2.5-3B`: `0.0369` vs `0.1801` (**`4.9×`**) · `Qwen2.5-7B` (same-source): `0.0271` vs `0.0549` (**`2.0×` lower KL, `3.0×` fewer flips, `-1,386 MB` VRAM**). |
 | **Projection-level FP16 beats full-block recovery** | `EXAONE-2.4B` `first_4:down_proj,o_proj` (`+331 MB`, **`-65%` VRAM** vs full `first_4`) beats full `first_4` on `p95` (`0.4164` vs `0.4571`), `Max` (`4.16` vs `4.33`), and flips (`89` vs `92`). `Qwen2.5-3B` `first_4:attn,last_4:attn` recovers `82%` of full `first_4` in `+103 MB`. |
+| **Reasoning `<think>` collapse (`Qwen3-1.7B`)** | Naive `kv_int4` collapses the 4th family on `ko_v2` (**`12.6351` KL, `92.58%` flip, `0.0%` Acc**); KIVI+Sink cuts KL **`-99.67%` → `0.0415`**. Under `int8`/`nf4`/KIVI, Korean KL concentrates inside `<think>` (**`43.11×` / `122.29×` / `157.00×`** vs final answer, first flip at `6.0%`–`13.4%`). |
 | **Layer bottleneck flips with scale** | On 2–3B models, **`first_4`** dominates `NF4` recovery (`EXAONE-2.4B` `66.3%`, `Qwen2.5-3B` `52.8%`, `Llama-3.2-3B` `73.4%`); on `Qwen2.5-7B`, it flips to **`last_4` (`49.6%`)**. |
 
 ---
@@ -68,9 +69,10 @@ facet layer-scan --model Qwen/Qwen2.5-3B-Instruct --baseline base.jsonl --preset
 facet recommend out/proj_scan.json --budget-mb 500 --num-layers 36 --out out/recommend.md
 facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts ko_longctx --precision nf4 --kv-cache int4_kivi_sink --teacher-forcing-from base_lc.jsonl --out out/kivi_tf.jsonl
 
-# 6. CI regression gate with exact McNemar significance & custom suite packs
+# 6. CI regression gate with exact McNemar significance, reasoning split & custom suite packs
 facet gate --from-report results/v0.60/exaone-2-4b-gguf_v2_bf16_vs_q8_0.html --max-mean-kl 0.05 --max-flip-rate 0.02 --max-axis-kl citation=0.05
 facet gate base.jsonl cand.jsonl --autoscore --max-acc-drop-pp 2.0 --require-significant --alpha 0.05
+facet reasoning base_qwen3.jsonl nf4_tf_qwen3.jsonl --out out/reasoning.md
 facet audit --suite-pack my_pack.json --baseline sample_fp16 --candidate int4=sample_int4 --out-dir out/pack_audit
 ```
 
@@ -105,6 +107,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet gate` | CI regression gate returning exit code `0` (PASS) or `1` (FAIL). |
 | `facet audit` | One-command pipeline: compare + X-ray + diagnose + gate + matrix. |
 | `facet matrix` | Cross-model Pareto SVG + axis/layer sensitivity heatmap dashboard (`md` / `json` / `html`). |
+| `facet reasoning` | Separate `<think>` vs final-answer KL/flip asymmetry and detect unclosed CoT loops. |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -115,6 +118,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v1.2.0`**: `<think>...</think>` CoT divergence analyzer (`facet reasoning`), think-stripped scoring, 4th architecture `Qwen/Qwen3-1.7B` benchmarks across `ko_v2`, `en_v2`, and `code_v1`.
 - **`v1.1.0`**: Global `en_v2` (60q) & `code_v1` (30q) bundled suites (11 total), custom `--suite-pack` manifests, zero-dep bootstrap 95% CI & exact McNemar significance (`--require-significant`).
 - **`v1.0.0`**: Stable API (`Production/Stable`), `diagnose` native `kv_q4_0` rule, slimmed README + [`docs/benchmarks.md`](docs/benchmarks.md), `v1` reusable Action tag.
 - **`v0.9.5`**: Native packed `llama.cpp` KV-cache (`-ctk/-ctv q8_0/q4_0`), official same-source `Qwen2.5-7B-GGUF`, 3rd family `Llama-3.2-3B-Instruct`.
