@@ -24,7 +24,7 @@ from facet.stats import bootstrap_ci, mcnemar_exact, paired_accuracy_test, paire
 from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 
 __all__ = [
     "BUILTIN_SUITES",

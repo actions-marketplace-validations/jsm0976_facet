@@ -1,0 +1,2418 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "precision": "nf4",
+  "kv_cache": "none",
+  "num_layers": 36,
+  "sanity_max_abs_diff": 0.125,
+  "summary": {
+    "num_layers": 36,
+    "kl_jump_threshold": 0.25,
+    "inspected_tokens": 6,
+    "mean_origin_layer": 2.67,
+    "mean_origin_pct": 7.6,
+    "band_counts": {
+      "early": 6,
+      "middle": 0,
+      "late": 0
+    },
+    "band_mean_kl": {
+      "early": 0.493766,
+      "middle": 0.717926,
+      "late": 1.642822
+    },
+    "band_ranges": {
+      "early": [
+        0,
+        11
+      ],
+      "middle": [
+        12,
+        23
+      ],
+      "late": [
+        24,
+        35
+      ]
+    },
+    "dominant_band": "early",
+    "recommended_keep_fp16": "first_4",
+    "mean_kl_by_layer": [
+      0.179,
+      0.166687,
+      0.299358,
+      0.317904,
+      0.502874,
+      0.564925,
+      0.585646,
+      0.510127,
+      0.674351,
+      0.664674,
+      0.690238,
+      0.76941,
+      0.525031,
+      0.720194,
+      0.66472,
+      0.744835,
+      0.728776,
+      0.691098,
+      0.606531,
+      0.739608,
+      0.819211,
+      0.783498,
+      0.698329,
+      0.893281,
+      0.903009,
+      0.842956,
+      0.871677,
+      0.840819,
+      1.116592,
+      1.418759,
+      1.069527,
+      1.327066,
+      1.539626,
+      4.405413,
+      2.095852,
+      3.282573
+    ],
+    "mean_flip_rate_by_layer": [
+      0.333333,
+      0.0,
+      0.0,
+      0.0,
+      0.166667,
+      0.333333,
+      0.166667,
+      0.5,
+      0.5,
+      0.5,
+      0.666667,
+      0.666667,
+      0.166667,
+      0.333333,
+      0.333333,
+      0.666667,
+      0.5,
+      0.333333,
+      0.333333,
+      0.5,
+      0.166667,
+      0.166667,
+      0.333333,
+      0.666667,
+      0.333333,
+      0.5,
+      0.5,
+      0.5,
+      0.333333,
+      0.333333,
+      0.333333,
+      0.833333,
+      0.833333,
+      0.5,
+      0.833333,
+      1.0
+    ],
+    "origins": [
+      {
+        "prompt_id": "HC01",
+        "category": "citation",
+        "pos": 22,
+        "base_token": "5",
+        "cand_token": "2",
+        "final_kl": 6.013704,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 33,
+        "peak_jump_kl": 14.865207,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HG01",
+        "category": "grammar",
+        "pos": 16,
+        "base_token": " 접",
+        "cand_token": "태",
+        "final_kl": 2.342985,
+        "origin_layer": 3,
+        "origin_pct": 8.6,
+        "peak_jump_layer": 11,
+        "peak_jump_kl": 1.834619,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HG01",
+        "category": "grammar",
+        "pos": 12,
+        "base_token": "(",
+        "cand_token": "는",
+        "final_kl": 2.808389,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 30,
+        "peak_jump_kl": 0.9954,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HA02",
+        "category": "arithmetic",
+        "pos": 1,
+        "base_token": "5",
+        "cand_token": "4",
+        "final_kl": 5.358902,
+        "origin_layer": 4,
+        "origin_pct": 11.4,
+        "peak_jump_layer": 35,
+        "peak_jump_kl": 4.084186,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HJ01",
+        "category": "json",
+        "pos": 2,
+        "base_token": "\":",
+        "cand_token": "\":\"",
+        "final_kl": 1.754143,
+        "origin_layer": 6,
+        "origin_pct": 17.1,
+        "peak_jump_layer": 34,
+        "peak_jump_kl": 1.60914,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HJ01",
+        "category": "json",
+        "pos": 0,
+        "base_token": "{\"",
+        "cand_token": "{\n",
+        "final_kl": 1.417313,
+        "origin_layer": 3,
+        "origin_pct": 8.6,
+        "peak_jump_layer": 28,
+        "peak_jump_kl": 0.861617,
+        "band": "early"
+      }
+    ]
+  },
+  "tokens": [
+    {
+      "prompt_id": "HC01",
+      "category": "citation",
+      "pos": 22,
+      "base_token": "5",
+      "cand_token": "2",
+      "final_kl": 16.117888,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.250022,
+          "base_prob_fp16": 1.3e-05,
+          "base_prob_quant": 1.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "blank",
+          "top1_quant": "blank",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.032315,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.539789,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.198729,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": "addGroup",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.311979,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": "addGroup",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.879507,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "Blueprint",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 0.669507,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "addGap",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.412485,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ampie",
+          "top1_quant": "скоп",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.665861,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "definitions",
+          "top1_quant": "bgcolor",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 0.584102,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "#elif",
+          "top1_quant": "(___",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.641448,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "getInstance",
+          "top1_quant": "放开",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 0.439619,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "囱",
+          "top1_quant": "衽",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 0.363032,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": "️",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 0.423694,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "seealso",
+          "top1_quant": "seealso",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 0.475472,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "seealso",
+          "top1_quant": "seealso",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 0.548546,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "设定",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 0.399451,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "addGap",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 0.391121,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "addGap",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.19936,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "匹",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 0.502567,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "炀",
+          "top1_quant": "炀",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 0.893912,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".setCharacter",
+          "top1_quant": ".setCharacter",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.710138,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "CASCADE",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.539436,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.76624,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "CASCADE",
+          "flipped": false
+        },
+        {
+          "layer": 24,
+          "kl": 0.82728,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "едак",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 1.759031,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": " geil",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 1.06949,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "едак",
+          "top1_quant": "getBlock",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 1.012732,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 28,
+          "kl": 0.909873,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 1.662495,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 1.17532,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " duyệt",
+          "top1_quant": "minecraft",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 0.576087,
+          "base_prob_fp16": 9e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "!--",
+          "top1_quant": "minecraft",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 0.888012,
+          "base_prob_fp16": 0.010539,
+          "base_prob_quant": 7e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "保密",
+          "top1_quant": " durée",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 15.753219,
+          "base_prob_fp16": 0.979849,
+          "base_prob_quant": 9.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "5",
+          "top1_quant": "4",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 4.162051,
+          "base_prob_fp16": 0.974207,
+          "base_prob_quant": 0.012446,
+          "base_rank_quant": 7,
+          "top1_fp16": "5",
+          "top1_quant": "2",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 6.013704,
+          "base_prob_fp16": 0.999992,
+          "base_prob_quant": 0.002445,
+          "base_rank_quant": 7,
+          "top1_fp16": "5",
+          "top1_quant": "2",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HG01",
+      "category": "grammar",
+      "pos": 16,
+      "base_token": " 접",
+      "cand_token": "태",
+      "final_kl": 5.5161,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.03238,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "uç",
+          "top1_quant": "iants",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 0.176535,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.209385,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.359317,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.587514,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.521402,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/network",
+          "top1_quant": "/network",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.47114,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "/Internal",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.543193,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "狀",
+          "top1_quant": "/Internal",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.939861,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "iants",
+          "top1_quant": "/network",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 1.203169,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "iants",
+          "top1_quant": "iants",
+          "flipped": false
+        },
+        {
+          "layer": 10,
+          "kl": 0.528141,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "iants",
+          "top1_quant": "iants",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 2.36276,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "unately",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 0.597226,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "suffix",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 1.586508,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "缀",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 1.004392,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "unately",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 1.333507,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "traîn",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 1.751651,
+          "base_prob_fp16": 1.9e-05,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "ewriter",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 1.224405,
+          "base_prob_fp16": 4.5e-05,
+          "base_prob_quant": 1.5e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": " bào",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 1.605266,
+          "base_prob_fp16": 4.8e-05,
+          "base_prob_quant": 2.6e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": " bào",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 1.472284,
+          "base_prob_fp16": 4.4e-05,
+          "base_prob_quant": 1.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": " bào",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 1.390524,
+          "base_prob_fp16": 3.8e-05,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "edBy",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 1.322388,
+          "base_prob_fp16": 7e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "أوضاع",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 1.04262,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "أوضاع",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 1.161884,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "تقار",
+          "top1_quant": "تقار",
+          "flipped": false
+        },
+        {
+          "layer": 24,
+          "kl": 0.495271,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "تقار",
+          "top1_quant": "تقار",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 1.195889,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "أوضاع",
+          "top1_quant": "érica",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 2.312774,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ANJI",
+          "top1_quant": "缀",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 0.840768,
+          "base_prob_fp16": 4e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "senal",
+          "top1_quant": "scripción",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 1.280483,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ANJI",
+          "top1_quant": "/basic",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 1.335586,
+          "base_prob_fp16": 2.2e-05,
+          "base_prob_quant": 4.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "suffix",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 0.502116,
+          "base_prob_fp16": 0.000411,
+          "base_prob_quant": 0.000282,
+          "base_rank_quant": null,
+          "top1_fp16": "詞",
+          "top1_quant": "詞",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 1.294459,
+          "base_prob_fp16": 0.000807,
+          "base_prob_quant": 0.000182,
+          "base_rank_quant": null,
+          "top1_fp16": "태",
+          "top1_quant": "態",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 2.262558,
+          "base_prob_fp16": 0.00013,
+          "base_prob_quant": 2.2e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "태",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 2.477663,
+          "base_prob_fp16": 0.075237,
+          "base_prob_quant": 0.002931,
+          "base_rank_quant": null,
+          "top1_fp16": "태",
+          "top1_quant": "태",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 2.135012,
+          "base_prob_fp16": 0.034296,
+          "base_prob_quant": 0.00243,
+          "base_rank_quant": null,
+          "top1_fp16": "태",
+          "top1_quant": "태",
+          "flipped": false
+        },
+        {
+          "layer": 35,
+          "kl": 2.342985,
+          "base_prob_fp16": 0.22565,
+          "base_prob_quant": 0.020992,
+          "base_rank_quant": 8,
+          "top1_fp16": " 접",
+          "top1_quant": "태",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HG01",
+      "category": "grammar",
+      "pos": 12,
+      "base_token": "(",
+      "cand_token": "는",
+      "final_kl": 5.485811,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.330738,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": ".readValue",
+          "top1_quant": ".readValue",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.320644,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".readValue",
+          "top1_quant": ".readValue",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.606033,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " bağl",
+          "top1_quant": " bağl",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.496437,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " bağl",
+          "top1_quant": " bağl",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.476631,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "gages",
+          "top1_quant": "gages",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 1.250008,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".readValue",
+          "top1_quant": ".readValue",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.99059,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "鄀",
+          "top1_quant": "鄀",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.98145,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 8,
+          "kl": 0.760548,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "(Transform",
+          "top1_quant": "(Transform",
+          "flipped": false
+        },
+        {
+          "layer": 9,
+          "kl": 0.978839,
+          "base_prob_fp16": 1.1e-05,
+          "base_prob_quant": 1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "/features",
+          "top1_quant": " �",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.96089,
+          "base_prob_fp16": 2.2e-05,
+          "base_prob_quant": 3.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " spelled",
+          "top1_quant": " �",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 0.984979,
+          "base_prob_fp16": 0.000293,
+          "base_prob_quant": 0.000412,
+          "base_rank_quant": null,
+          "top1_fp16": "tics",
+          "top1_quant": "返回搜狐",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 1.390127,
+          "base_prob_fp16": 0.00019,
+          "base_prob_quant": 0.000196,
+          "base_rank_quant": null,
+          "top1_fp16": "gram",
+          "top1_quant": "gram",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 1.061352,
+          "base_prob_fp16": 0.000151,
+          "base_prob_quant": 0.000413,
+          "base_rank_quant": null,
+          "top1_fp16": "gram",
+          "top1_quant": "gram",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 0.889483,
+          "base_prob_fp16": 3e-05,
+          "base_prob_quant": 0.000331,
+          "base_rank_quant": null,
+          "top1_fp16": "ansion",
+          "top1_quant": "ansion",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 1.039124,
+          "base_prob_fp16": 0.000415,
+          "base_prob_quant": 0.001769,
+          "base_rank_quant": null,
+          "top1_fp16": "/button",
+          "top1_quant": "/button",
+          "flipped": false
+        },
+        {
+          "layer": 16,
+          "kl": 0.904023,
+          "base_prob_fp16": 0.001613,
+          "base_prob_quant": 0.005929,
+          "base_rank_quant": null,
+          "top1_fp16": "ological",
+          "top1_quant": "ORITY",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 1.045254,
+          "base_prob_fp16": 0.000394,
+          "base_prob_quant": 0.003505,
+          "base_rank_quant": null,
+          "top1_fp16": "ological",
+          "top1_quant": ".keyword",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 0.696978,
+          "base_prob_fp16": 0.000224,
+          "base_prob_quant": 0.001041,
+          "base_rank_quant": null,
+          "top1_fp16": "/buttons",
+          "top1_quant": "/buttons",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 0.614214,
+          "base_prob_fp16": 1.9e-05,
+          "base_prob_quant": 0.000101,
+          "base_rank_quant": null,
+          "top1_fp16": "yntax",
+          "top1_quant": "/meta",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 0.734341,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "yntax",
+          "top1_quant": "yntax",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.629733,
+          "base_prob_fp16": 5e-06,
+          "base_prob_quant": 8.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "yntax",
+          "top1_quant": "yntax",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.741696,
+          "base_prob_fp16": 4e-06,
+          "base_prob_quant": 8e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "yntax",
+          "top1_quant": "yntax",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.873499,
+          "base_prob_fp16": 3e-05,
+          "base_prob_quant": 0.000168,
+          "base_rank_quant": null,
+          "top1_fp16": "/meta",
+          "top1_quant": " münchen",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 1.854365,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 6e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "下げ",
+          "top1_quant": "简称",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 0.717481,
+          "base_prob_fp16": 0.000112,
+          "base_prob_quant": 5.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "简称",
+          "top1_quant": "简称",
+          "flipped": false
+        },
+        {
+          "layer": 26,
+          "kl": 0.572587,
+          "base_prob_fp16": 0.00034,
+          "base_prob_quant": 9e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "简称",
+          "top1_quant": "简称",
+          "flipped": false
+        },
+        {
+          "layer": 27,
+          "kl": 0.990723,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "alink",
+          "top1_quant": "范冰",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 1.698145,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "sının",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 1.575345,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "(IDC",
+          "top1_quant": "侴",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 2.570745,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "那就是",
+          "top1_quant": "那就是",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 3.271997,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "那就是",
+          "top1_quant": "即",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 3.26413,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "那就是",
+          "top1_quant": "는",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 4.00267,
+          "base_prob_fp16": 0.000191,
+          "base_prob_quant": 3.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "는",
+          "top1_quant": "는",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 2.600538,
+          "base_prob_fp16": 0.275201,
+          "base_prob_quant": 0.013812,
+          "base_rank_quant": 4,
+          "top1_fp16": "(",
+          "top1_quant": "는",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 2.808389,
+          "base_prob_fp16": 0.413731,
+          "base_prob_quant": 0.075622,
+          "base_rank_quant": 3,
+          "top1_fp16": "(",
+          "top1_quant": "는",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HA02",
+      "category": "arithmetic",
+      "pos": 1,
+      "base_token": "5",
+      "cand_token": "4",
+      "final_kl": 5.339771,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.235881,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": "谝",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.179816,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": "谝",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.229721,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": "谝",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.246828,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": "谝",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.336331,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "aska",
+          "top1_quant": "oğ",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 0.42089,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "aska",
+          "top1_quant": "пре",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 0.234254,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "пре",
+          "top1_quant": "пре",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.440314,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "пре",
+          "top1_quant": "🥭",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.277199,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".setBackgroundColor",
+          "top1_quant": "️",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 0.255505,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 10,
+          "kl": 0.309658,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 0.088856,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 12,
+          "kl": 0.014481,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 0.175269,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 0.359356,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 0.393988,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 16,
+          "kl": 0.173162,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 0.312455,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "️",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.36637,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "sWith",
+          "top1_quant": " retVal",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 0.505038,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": " retVal",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 0.562842,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".ToDecimal",
+          "top1_quant": ".ToDecimal",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.640841,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": "}elseif",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.800066,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".ToDecimal",
+          "top1_quant": ".ToDecimal",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.932448,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ",retain",
+          "top1_quant": ".SizeType",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 1.061294,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "$__",
+          "top1_quant": "$__",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 0.422522,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " giú",
+          "top1_quant": "$__",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 0.858668,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "_amt",
+          "top1_quant": "_amt",
+          "flipped": false
+        },
+        {
+          "layer": 27,
+          "kl": 0.616095,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ityEngine",
+          "top1_quant": "ityEngine",
+          "flipped": false
+        },
+        {
+          "layer": 28,
+          "kl": 0.6676,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " FixedUpdate",
+          "top1_quant": " FixedUpdate",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 1.521133,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "力还是",
+          "top1_quant": " mastur",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 1.517792,
+          "base_prob_fp16": 5e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "力还是",
+          "top1_quant": " mastur",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 1.589697,
+          "base_prob_fp16": 5.2e-05,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "GameManager",
+          "top1_quant": "차",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 2.286083,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "-Apr",
+          "top1_quant": ".document",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 3.565188,
+          "base_prob_fp16": 3.6e-05,
+          "base_prob_quant": 6e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/interfaces",
+          "top1_quant": "研发投入",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 1.274716,
+          "base_prob_fp16": 0.005928,
+          "base_prob_quant": 0.010072,
+          "base_rank_quant": 5,
+          "top1_fp16": "_difference",
+          "top1_quant": "4",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 5.358902,
+          "base_prob_fp16": 0.679049,
+          "base_prob_quant": 0.00038,
+          "base_rank_quant": 2,
+          "top1_fp16": "5",
+          "top1_quant": "4",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HJ01",
+      "category": "json",
+      "pos": 2,
+      "base_token": "\":",
+      "cand_token": "\":\"",
+      "final_kl": 1.754146,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.010236,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " getModel",
+          "top1_quant": " getModel",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.047432,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " getModel",
+          "top1_quant": " getModel",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.055434,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MODEL",
+          "top1_quant": ".MODEL",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.070924,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " getModel",
+          "top1_quant": " getModel",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.119099,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MODEL",
+          "top1_quant": ".MODEL",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.078414,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MODEL",
+          "top1_quant": ".MODEL",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.278509,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MODEL",
+          "top1_quant": ".MODEL",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.253652,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "=model",
+          "top1_quant": "=model",
+          "flipped": false
+        },
+        {
+          "layer": 8,
+          "kl": 0.41538,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "=model",
+          "top1_quant": "=model",
+          "flipped": false
+        },
+        {
+          "layer": 9,
+          "kl": 0.282008,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "=model",
+          "top1_quant": "=model",
+          "flipped": false
+        },
+        {
+          "layer": 10,
+          "kl": 0.819064,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MODEL",
+          "top1_quant": "izations",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 0.077532,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MODEL",
+          "top1_quant": ".MODEL",
+          "flipped": false
+        },
+        {
+          "layer": 12,
+          "kl": 0.543628,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "tí",
+          "top1_quant": "tí",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 0.674258,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "озд",
+          "top1_quant": "озд",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 0.768787,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "😅",
+          "top1_quant": ".locale",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 0.839851,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ena",
+          "top1_quant": "hive",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 0.866013,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "hive",
+          "top1_quant": "hive",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 0.529338,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "hive",
+          "top1_quant": "hive",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.452382,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "hive",
+          "top1_quant": "hive",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 0.873779,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/vnd",
+          "top1_quant": "初心",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 1.055255,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "😘",
+          "top1_quant": "😘",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 1.104443,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " sanitized",
+          "top1_quant": " sanitized",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.602346,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "Arena",
+          "top1_quant": "hive",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 1.278729,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "是韩国",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 0.883403,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "glm",
+          "top1_quant": "glm",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 0.655936,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "glm",
+          "top1_quant": "glm",
+          "flipped": false
+        },
+        {
+          "layer": 26,
+          "kl": 0.291466,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "glm",
+          "top1_quant": "glm",
+          "flipped": false
+        },
+        {
+          "layer": 27,
+          "kl": 0.90477,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/vnd",
+          "top1_quant": "/vnd",
+          "flipped": false
+        },
+        {
+          "layer": 28,
+          "kl": 0.602011,
+          "base_prob_fp16": 0.000124,
+          "base_prob_quant": 6.2e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "alchemy",
+          "top1_quant": "alchemy",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 0.755846,
+          "base_prob_fp16": 0.054643,
+          "base_prob_quant": 0.014968,
+          "base_rank_quant": 9,
+          "top1_fp16": "”:",
+          "top1_quant": "”:",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 0.102818,
+          "base_prob_fp16": 0.331804,
+          "base_prob_quant": 0.244332,
+          "base_rank_quant": 2,
+          "top1_fp16": "”:",
+          "top1_quant": "”:",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 0.351931,
+          "base_prob_fp16": 0.761021,
+          "base_prob_quant": 0.569892,
+          "base_rank_quant": 1,
+          "top1_fp16": "\":",
+          "top1_quant": "\":",
+          "flipped": false
+        },
+        {
+          "layer": 32,
+          "kl": 0.031315,
+          "base_prob_fp16": 0.987038,
+          "base_prob_quant": 0.940739,
+          "base_rank_quant": 1,
+          "top1_fp16": "\":",
+          "top1_quant": "\":",
+          "flipped": false
+        },
+        {
+          "layer": 33,
+          "kl": 0.001701,
+          "base_prob_fp16": 0.982458,
+          "base_prob_quant": 0.973932,
+          "base_rank_quant": 1,
+          "top1_fp16": "\":",
+          "top1_quant": "\":",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 1.610841,
+          "base_prob_fp16": 0.784879,
+          "base_prob_quant": 0.067492,
+          "base_rank_quant": 2,
+          "top1_fp16": "\":",
+          "top1_quant": "\":\"",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 1.754143,
+          "base_prob_fp16": 0.798181,
+          "base_prob_quant": 0.06008,
+          "base_rank_quant": 2,
+          "top1_fp16": "\":",
+          "top1_quant": "\":\"",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HJ01",
+      "category": "json",
+      "pos": 0,
+      "base_token": "{\"",
+      "cand_token": "{\n",
+      "final_kl": 1.44576,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.214745,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "STATUS",
+          "top1_quant": "<![",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 0.243382,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.155785,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " jenter",
+          "top1_quant": " jenter",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.535188,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " voksne",
+          "top1_quant": " voksne",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 1.18569,
+          "base_prob_fp16": 1e-05,
+          "base_prob_quant": 3.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "////////////////////////////////////////////////////////////////////////////////\n\n",
+          "top1_quant": "////////////////////////////////////////////////////////////////////////////////\n\n",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.239328,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "о",
+          "top1_quant": "о",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.869877,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "getMessage",
+          "top1_quant": " voksne",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 0.429671,
+          "base_prob_fp16": 1.4e-05,
+          "base_prob_quant": 4.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " Nationwide",
+          "top1_quant": " Nationwide",
+          "flipped": false
+        },
+        {
+          "layer": 8,
+          "kl": 0.987256,
+          "base_prob_fp16": 3.9e-05,
+          "base_prob_quant": 0.000224,
+          "base_rank_quant": null,
+          "top1_fp16": "<center",
+          "top1_quant": "<center",
+          "flipped": false
+        },
+        {
+          "layer": 9,
+          "kl": 0.68442,
+          "base_prob_fp16": 2.3e-05,
+          "base_prob_quant": 4.2e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "Advertisement",
+          "top1_quant": " Congratulations",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.88223,
+          "base_prob_fp16": 2.9e-05,
+          "base_prob_quant": 2.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "ко",
+          "top1_quant": "Verification",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 0.662716,
+          "base_prob_fp16": 3.8e-05,
+          "base_prob_quant": 1.5e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "testing",
+          "top1_quant": "от",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 0.241691,
+          "base_prob_fp16": 0.001229,
+          "base_prob_quant": 0.000345,
+          "base_rank_quant": null,
+          "top1_fp16": " Congratulations",
+          "top1_quant": " Congratulations",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 0.400086,
+          "base_prob_fp16": 3.7e-05,
+          "base_prob_quant": 1.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "Thank",
+          "top1_quant": " Congratulations",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 0.49083,
+          "base_prob_fp16": 0.000125,
+          "base_prob_quant": 7.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "https",
+          "top1_quant": "https",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 0.313995,
+          "base_prob_fp16": 2.9e-05,
+          "base_prob_quant": 2.9e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " lập",
+          "top1_quant": " Ваш",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 0.278355,
+          "base_prob_fp16": 6.6e-05,
+          "base_prob_quant": 0.000115,
+          "base_rank_quant": null,
+          "top1_fp16": "Yes",
+          "top1_quant": "Yes",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 0.644017,
+          "base_prob_fp16": 0.000118,
+          "base_prob_quant": 0.000148,
+          "base_rank_quant": null,
+          "top1_fp16": " Jeżeli",
+          "top1_quant": " Без",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 0.318832,
+          "base_prob_fp16": 0.000165,
+          "base_prob_quant": 0.000267,
+          "base_rank_quant": null,
+          "top1_fp16": "Considering",
+          "top1_quant": "Considering",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 0.469765,
+          "base_prob_fp16": 3.4e-05,
+          "base_prob_quant": 3.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 0.278389,
+          "base_prob_fp16": 9.5e-05,
+          "base_prob_quant": 0.000112,
+          "base_rank_quant": null,
+          "top1_fp16": " Dzięki",
+          "top1_quant": " Dzięki",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.293445,
+          "base_prob_fp16": 3.2e-05,
+          "base_prob_quant": 3.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "Compact",
+          "top1_quant": "Compact",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.46381,
+          "base_prob_fp16": 1.1e-05,
+          "base_prob_quant": 2.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "syntax",
+          "top1_quant": "syntax",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.346884,
+          "base_prob_fp16": 6e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " İşte",
+          "top1_quant": "syntax",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 0.296438,
+          "base_prob_fp16": 1.1e-05,
+          "base_prob_quant": 8e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " İşte",
+          "top1_quant": " İşte",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 0.306875,
+          "base_prob_fp16": 2.2e-05,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " İşte",
+          "top1_quant": " İşte",
+          "flipped": false
+        },
+        {
+          "layer": 26,
+          "kl": 0.12508,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " Każ",
+          "top1_quant": " Każdy",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 0.679825,
+          "base_prob_fp16": 0.000166,
+          "base_prob_quant": 7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "snippet",
+          "top1_quant": " Każdy",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 1.541442,
+          "base_prob_fp16": 0.003513,
+          "base_prob_quant": 0.00093,
+          "base_rank_quant": null,
+          "top1_fp16": "(\"{\\\"",
+          "top1_quant": "(\"{\\\"",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 1.662148,
+          "base_prob_fp16": 0.041029,
+          "base_prob_quant": 0.008547,
+          "base_rank_quant": null,
+          "top1_fp16": "(\"{\\\"",
+          "top1_quant": "(\"{\\\"",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 0.548374,
+          "base_prob_fp16": 0.191432,
+          "base_prob_quant": 0.158091,
+          "base_rank_quant": 2,
+          "top1_fp16": " {\"",
+          "top1_quant": " {\"",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 0.878227,
+          "base_prob_fp16": 0.122494,
+          "base_prob_quant": 0.052961,
+          "base_rank_quant": 3,
+          "top1_fp16": " {\"",
+          "top1_quant": "{\n",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 0.505657,
+          "base_prob_fp16": 0.4335,
+          "base_prob_quant": 0.17563,
+          "base_rank_quant": 2,
+          "top1_fp16": "{\"",
+          "top1_quant": "{\n",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 0.632035,
+          "base_prob_fp16": 0.571964,
+          "base_prob_quant": 0.282995,
+          "base_rank_quant": 2,
+          "top1_fp16": "{\"",
+          "top1_quant": "{\n",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 0.791956,
+          "base_prob_fp16": 0.584336,
+          "base_prob_quant": 0.152698,
+          "base_rank_quant": 2,
+          "top1_fp16": "{\"",
+          "top1_quant": "{\n",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 1.417313,
+          "base_prob_fp16": 0.959653,
+          "base_prob_quant": 0.199066,
+          "base_rank_quant": 2,
+          "top1_fp16": "{\"",
+          "top1_quant": "{\n",
+          "flipped": true
+        }
+      ]
+    }
+  ]
+}

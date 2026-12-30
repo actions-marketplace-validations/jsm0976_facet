@@ -26,18 +26,42 @@ def render_playground_html(
     demo_base_traces: Sequence[PromptTrace] | None = None,
     demo_cand_traces: Sequence[PromptTrace] | None = None,
     demo_lens_report: Mapping[str, Any] | None = None,
+    presets: Sequence[Mapping[str, Any]] | None = None,
     title: str = "facet Playground — Zero-Install LLM Quantization X-Ray",
 ) -> str:
     """Render a standalone zero-server client-side interactive HTML playground."""
-    if demo_base_traces is None:
-        demo_base_traces = load_traces(resolve_suite_path("sample_fp16"))
-    if demo_cand_traces is None:
-        demo_cand_traces = load_traces(resolve_suite_path("sample_int4"))
+    preset_list: list[dict[str, Any]] = []
+    if presets:
+        for pr in presets:
+            b_raw = pr.get("base") or []
+            c_raw = pr.get("cand") or []
+            lens_raw = pr.get("lens")
+            preset_list.append(
+                {
+                    "name": str(pr.get("name", "Preset")),
+                    "description": str(pr.get("description", "")),
+                    "base": _serialize_traces(b_raw),
+                    "cand": _serialize_traces(c_raw),
+                    "lens": dict(lens_raw) if lens_raw is not None else None,
+                }
+            )
+    else:
+        if demo_base_traces is None:
+            demo_base_traces = load_traces(resolve_suite_path("sample_fp16"))
+        if demo_cand_traces is None:
+            demo_cand_traces = load_traces(resolve_suite_path("sample_int4"))
+        preset_list.append(
+            {
+                "name": "Built-in Demo",
+                "description": "",
+                "base": _serialize_traces(demo_base_traces),
+                "cand": _serialize_traces(demo_cand_traces),
+                "lens": dict(demo_lens_report) if demo_lens_report is not None else None,
+            }
+        )
 
     payload = {
-        "base": _serialize_traces(demo_base_traces),
-        "cand": _serialize_traces(demo_cand_traces),
-        "lens": dict(demo_lens_report) if demo_lens_report is not None else None,
+        "presets": preset_list,
     }
     safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     esc_title = html.escape(title)
@@ -142,7 +166,8 @@ svg {{ width: 100%; height: auto; display: block; }}
   </div>
 
   <div class="toolbar">
-    <button class="btn primary" onclick="loadBuiltinDemo()">Load Built-in Demo</button>
+    <select id="preset-select" class="btn" aria-label="Built-in preset" onchange="loadPreset(Number(this.value))" style="max-width:440px"></select>
+    <button class="btn primary" onclick="loadBuiltinDemo()">Load Selected Preset</button>
     <button class="btn" onclick="runAll()">Recompute</button>
     <span class="sub" id="status-msg" style="color:var(--muted)">Ready.</span>
   </div>
@@ -370,6 +395,13 @@ function splitReasoning(tokens, openTag = "<think>", closeTag = "</think>") {{
   return {{ think, answer, closed }};
 }}
 
+function traceLabel(t) {{
+  if (!t) return "unknown";
+  const prec = t.precision || "unknown";
+  const kv = t.meta && t.meta.kv_cache && t.meta.kv_cache !== "none" ? `+kv_${{t.meta.kv_cache}}` : "";
+  return `${{prec}}${{kv}}`;
+}}
+
 function compareRuns(baseTraces, candTraces) {{
   const candMap = new Map(candTraces.map(t => [t.id, t]));
   const shared = baseTraces.filter(t => candMap.has(t.id));
@@ -426,8 +458,8 @@ function compareRuns(baseTraces, candTraces) {{
   return {{
     labels: {{
       model: shared[0] ? shared[0].model : "unknown",
-      base: shared[0] ? shared[0].precision : "fp16",
-      cand: shared[0] ? candMap.get(shared[0].id).precision : "quant",
+      base: shared[0] ? traceLabel(shared[0]) : "fp16",
+      cand: shared[0] ? traceLabel(candMap.get(shared[0].id)) : "quant",
     }},
     summary: {{
       shared_prompts: shared.length, total_tokens: totalTokens,
@@ -641,14 +673,32 @@ function loadFile(slot, file) {{
   r.readAsText(file, "utf-8");
 }}
 
-function loadBuiltinDemo() {{
-  STATE.base = BUILTIN.base;
-  STATE.cand = BUILTIN.cand;
-  STATE.lens = BUILTIN.lens;
-  document.getElementById("lbl-base").textContent = `Built-in demo (${{STATE.base.length}} prompts)`;
-  document.getElementById("lbl-cand").textContent = `Built-in demo (${{STATE.cand.length}} prompts)`;
-  if (STATE.lens) document.getElementById("lbl-lens").textContent = `Built-in Logit-Lens (${{STATE.lens.model}})`;
+function populatePresets() {{
+  const sel = document.getElementById("preset-select");
+  if (!sel) return;
+  sel.innerHTML = BUILTIN.presets.map((p, i) => `<option value="${{i}}">${{esc(p.name)}}</option>`).join("");
+}}
+
+function loadPreset(idx) {{
+  const p = BUILTIN.presets[idx] || BUILTIN.presets[0];
+  if (!p) return;
+  const sel = document.getElementById("preset-select");
+  if (sel) sel.value = String(idx);
+  STATE.base = p.base;
+  STATE.cand = p.cand;
+  STATE.lens = p.lens || null;
+  document.getElementById("lbl-base").textContent = `${{p.name}} · Base (${{STATE.base.length}} prompts)`;
+  document.getElementById("lbl-cand").textContent = `${{p.name}} · Cand (${{STATE.cand.length}} prompts)`;
+  document.getElementById("lbl-lens").textContent = STATE.lens
+    ? `Preset Logit-Lens (${{STATE.lens.model}})`
+    : "Drop `facet lens --json-out` file or click to browse";
   runAll();
+}}
+
+function loadBuiltinDemo() {{
+  const sel = document.getElementById("preset-select");
+  const idx = sel ? Number(sel.value) || 0 : 0;
+  loadPreset(idx);
 }}
 
 function runAll() {{
@@ -670,7 +720,8 @@ function runAll() {{
   el.addEventListener("drop", e => {{ e.preventDefault(); el.classList.remove("drag"); if (e.dataTransfer.files[0]) loadFile(slot, e.dataTransfer.files[0]); }});
 }});
 
-loadBuiltinDemo();
+populatePresets();
+loadPreset(0);
 </script>
 </body>
 </html>

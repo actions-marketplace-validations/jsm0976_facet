@@ -262,3 +262,14 @@ Full interactive HTML/SVG reports, JSON trajectories, and Markdown summaries: [`
 - **Live Logit-Lens Layer Attribution Demo:** [`https://jsm0976.github.io/demos/facet-lens.html`](https://jsm0976.github.io/demos/facet-lens.html) (`EXAONE-3.5-2.4B` `NF4`, `max|Δ| = 0.007812`).
 - **Model Families Verified (RTX 4070 SUPER 12GB):** `LGAI-EXAONE` (`2.4B`, `7.8B`), `Qwen2.5` (`3B`, `7B`), `Meta Llama-3.2` (`3B`), and `Qwen3` (`1.7B` native `<think>` CoT).
 - **Reusable GitHub Action:** `uses: jsm0976/facet@v2` (and `@v2.0.0`).
+
+---
+
+## `v2.0.1` — Multi-Preset Playground & Clean `token_id`-Keyed Logit-Lens
+
+Full reports & upgraded multi-preset playground (`651.9 KB`, 4 presets): [`../results/v2.01/`](../results/v2.01/). Fixed U+FFFD byte-fallback key collision in `facet lens` by keying layer distributions on `token_id` and prioritizing clean text flips in `select_lens_targets()`.
+
+| Model | Config | Layers | Mean Origin ℓ\* (Depth) | Dominant Band (`E / M / L`) | Band Mean KL (`early / middle / late`) | Sanity `max\|Δ\|` | Top Clean Flip Example |
+| --- | --- | ---: | ---: | --- | --- | ---: | --- |
+| `Qwen2.5-3B-Instruct` | `nf4` | 36 | **`L2.67 / 35`** (`7.6%`) | `early` (`6 / 0 / 0`) | `0.4938 / 0.7179 / 1.6428` | `0.125` | `HC01` `5` → `2` (`6.0137` KL, **`L0`**) |
+| `Qwen3-1.7B` | `nf4` | 28 | **`L1.33 / 27`** (`4.9%`) | `early` (`6 / 0 / 0`) | `0.2656 / 0.7689 / 4.1553` | `0.125` | `HR01` ` free` → ` the` (`15.0434` KL, **`L0`**) |

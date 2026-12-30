@@ -499,6 +499,19 @@ def _cmd_lens(args: argparse.Namespace) -> int:
 
 
 def _cmd_playground(args: argparse.Namespace) -> int:
+    preset_items: list[dict] = []
+    if args.preset:
+        for spec in args.preset:
+            if "=" not in spec:
+                raise SystemExit(f"Invalid --preset spec {spec!r}; expected LABEL=BASE_JSONL,CAND_JSONL[,LENS_JSON]")
+            label, rest = spec.split("=", 1)
+            parts = [p.strip() for p in rest.split(",") if p.strip()]
+            if len(parts) < 2 or len(parts) > 3:
+                raise SystemExit(f"Invalid --preset spec {spec!r}; expected LABEL=BASE_JSONL,CAND_JSONL[,LENS_JSON]")
+            b_tr = load_traces(resolve_suite_path(parts[0]))
+            c_tr = load_traces(resolve_suite_path(parts[1]))
+            l_rep = json.loads(Path(parts[2]).read_text(encoding="utf-8-sig")) if len(parts) == 3 else None
+            preset_items.append({"name": label.strip(), "base": b_tr, "cand": c_tr, "lens": l_rep})
     base_traces = load_traces(resolve_suite_path(args.demo_base)) if args.demo_base else None
     cand_traces = load_traces(resolve_suite_path(args.demo_cand)) if args.demo_cand else None
     lens_rep = json.loads(Path(args.demo_lens).read_text(encoding="utf-8-sig")) if args.demo_lens else None
@@ -506,6 +519,7 @@ def _cmd_playground(args: argparse.Namespace) -> int:
         demo_base_traces=base_traces,
         demo_cand_traces=cand_traces,
         demo_lens_report=lens_rep,
+        presets=preset_items or None,
         title=args.title,
     )
     _write_or_print(html_out, args.out)
@@ -677,6 +691,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_pg.add_argument("--demo-base", help="Optional baseline trace JSONL to embed as built-in demo.")
     p_pg.add_argument("--demo-cand", help="Optional candidate trace JSONL to embed as built-in demo.")
     p_pg.add_argument("--demo-lens", help="Optional `facet lens --json-out` JSON to embed in Logit-Lens tab.")
+    p_pg.add_argument(
+        "--preset",
+        action="append",
+        help="Repeatable preset: LABEL=BASE_JSONL,CAND_JSONL[,LENS_JSON].",
+    )
     p_pg.add_argument("--title", default="facet Playground — Zero-Install LLM Quantization X-Ray")
     p_pg.set_defaults(func=_cmd_playground)
 

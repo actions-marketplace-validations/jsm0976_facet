@@ -1076,6 +1076,22 @@ class LogitLensTests(unittest.TestCase):
         self.assertEqual(len(targets), 3)
         self.assertEqual(targets[0]["prompt_id"], "P2")
 
+        # Clean flips must be preferred over U+FFFD byte-fallback flips when available.
+        comp_garble = {
+            "prompts": [
+                {
+                    "id": "G1",
+                    "category": "long_ctx",
+                    "tokens": [
+                        {"pos": 0, "base_top1": "\ufffd", "cand_top1": "임", "kl": 9.9, "base_top1_prob": 0.9, "cand_top1_prob": 0.5, "top1_flip": True},
+                        {"pos": 1, "base_top1": "}", "cand_top1": ",", "kl": 2.1, "base_top1_prob": 0.8, "cand_top1_prob": 0.4, "top1_flip": True},
+                    ],
+                }
+            ]
+        }
+        g_targets = select_lens_targets(comp_garble, top_flips=1)
+        self.assertEqual(g_targets[0]["base_token"], "}")
+
         # Simulate 12-layer model where flip starts at layer 2 (early band -> first_4).
         layers_early = [
             {
@@ -1170,6 +1186,24 @@ class PlaygroundTests(unittest.TestCase):
             rendered = out_html.read_text(encoding="utf-8")
             self.assertIn("demo/qwen3", rendered)
             self.assertIn("first_4", rendered)
+
+            p_out = Path(td) / "playground_multi.html"
+            rc2 = cli_main(
+                [
+                    "playground",
+                    "--out",
+                    str(p_out),
+                    "--preset",
+                    "Demo A=sample_fp16,sample_int4",
+                    "--preset",
+                    f"Demo B=sample_fp16,sample_int4,{lpath}",
+                ]
+            )
+            self.assertEqual(rc2, 0)
+            multi_html = p_out.read_text(encoding="utf-8")
+            self.assertIn("preset-select", multi_html)
+            self.assertIn("Demo A", multi_html)
+            self.assertIn("Demo B", multi_html)
 
 
 if __name__ == "__main__":

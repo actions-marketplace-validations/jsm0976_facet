@@ -47,10 +47,12 @@ def select_lens_targets(
     top_flips: int = 6,
     prompt_ids: Sequence[str] | None = None,
     max_per_prompt: int = 2,
+    prefer_clean_tokens: bool = True,
 ) -> list[dict[str, Any]]:
     """Select the highest-divergence flipped tokens across prompts for Logit-Lens."""
     allowed = set(prompt_ids) if prompt_ids else None
-    flipped_pool: list[dict[str, Any]] = []
+    clean_flipped: list[dict[str, Any]] = []
+    garbled_flipped: list[dict[str, Any]] = []
     fallback_pool: list[dict[str, Any]] = []
 
     for p in comp.get("prompts") or []:
@@ -59,23 +61,33 @@ def select_lens_targets(
             continue
         cat = str(p.get("category", "uncategorized"))
         for td in p.get("tokens") or []:
+            b_tok = str(td.get("base_top1") or td.get("base_token", ""))
+            c_tok = str(td.get("cand_top1") or td.get("cand_token", ""))
             item = {
                 "prompt_id": pid,
                 "category": cat,
                 "pos": int(td.get("pos", 0)),
-                "base_token": str(td.get("base_top1") or td.get("base_token", "")),
-                "cand_token": str(td.get("cand_top1") or td.get("cand_token", "")),
+                "base_token": b_tok,
+                "cand_token": c_tok,
                 "final_kl": round(float(td.get("kl", 0.0)), 6),
                 "base_top1_prob": round(float(td.get("base_top1_prob", 0.0)), 6),
                 "cand_top1_prob": round(float(td.get("cand_top1_prob", 0.0)), 6),
                 "top1_flip": bool(td.get("top1_flip")),
             }
             if item["top1_flip"]:
-                flipped_pool.append(item)
+                if prefer_clean_tokens and ("\ufffd" in b_tok or "\ufffd" in c_tok):
+                    garbled_flipped.append(item)
+                else:
+                    clean_flipped.append(item)
             fallback_pool.append(item)
 
-    pool = flipped_pool if flipped_pool else fallback_pool
-    pool.sort(key=lambda x: (-x["final_kl"], x["prompt_id"], x["pos"]))
+    if clean_flipped or garbled_flipped:
+        clean_flipped.sort(key=lambda x: (-x["final_kl"], x["prompt_id"], x["pos"]))
+        garbled_flipped.sort(key=lambda x: (-x["final_kl"], x["prompt_id"], x["pos"]))
+        pool = clean_flipped + garbled_flipped
+    else:
+        fallback_pool.sort(key=lambda x: (-x["final_kl"], x["prompt_id"], x["pos"]))
+        pool = fallback_pool
 
     selected: list[dict[str, Any]] = []
     per_prompt: Counter[str] = Counter()
@@ -734,8 +746,9 @@ def run_logit_lens_hf(
         c_layers = cand_lens[key]
         merged: list[dict[str, Any]] = []
         for bl, cl in zip(b_layers, c_layers):
-            p_raw = {e["token"]: e["prob"] for e in bl["top_k"]}
-            q_raw = {e["token"]: e["prob"] for e in cl["top_k"]}
+            # Key by token_id so distinct byte-fallback tokens that decode to U+FFFD never collide.
+            p_raw = {str(e["token_id"]): e["prob"] for e in bl["top_k"]}
+            q_raw = {str(e["token_id"]): e["prob"] for e in cl["top_k"]}
             p_mass = sum(p_raw.values())
             q_mass = sum(q_raw.values())
             if p_mass < 1.0 - 1e-9:
