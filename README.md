@@ -29,6 +29,7 @@ Full version-by-version tables, methodology, and raw reports live in [`docs/benc
 | **Official `GGUF Q8_0` beats `bitsandbytes LLM.int8()`** | `EXAONE-2.4B`: `0.0040` vs `0.0168` (**`4.2×` lower KL**) · `Qwen2.5-3B`: `0.0369` vs `0.1801` (**`4.9×`**) · `Qwen2.5-7B` (same-source): `0.0271` vs `0.0549` (**`2.0×` lower KL, `3.0×` fewer flips, `-1,386 MB` VRAM**). |
 | **Projection-level FP16 beats full-block recovery** | `EXAONE-2.4B` `first_4:down_proj,o_proj` (`+331 MB`, **`-65%` VRAM** vs full `first_4`) beats full `first_4` on `p95` (`0.4164` vs `0.4571`), `Max` (`4.16` vs `4.33`), and flips (`89` vs `92`). `Qwen2.5-3B` `first_4:attn,last_4:attn` recovers `82%` of full `first_4` in `+103 MB`. |
 | **Reasoning `<think>` collapse (`Qwen3-1.7B`)** | Naive `kv_int4` collapses the 4th family on `ko_v2` (**`12.6351` KL, `92.58%` flip, `0.0%` Acc**); KIVI+Sink cuts KL **`-99.67%` → `0.0415`**. Under `int8`/`nf4`/KIVI, Korean KL concentrates inside `<think>` (**`43.11×` / `122.29×` / `157.00×`** vs final answer, first flip at `6.0%`–`13.4%`). |
+| **Logit-Lens origin layer differs by architecture** | On `Qwen2.5-3B` `kv_int4`, all 6 top flips start at **`L0.0 / 35` (`early` band KL `5.5801`)**; `Qwen3-1.7B` `nf4` at **`L1.5 / 27`** (`5.6%`). On `EXAONE-3.5-2.4B` `nf4`, flips originate late (**`L19.5 / 29`, `67.2%`**, `early 0.0604 → late 0.4730`). |
 | **Layer bottleneck flips with scale** | On 2–3B models, **`first_4`** dominates `NF4` recovery (`EXAONE-2.4B` `66.3%`, `Qwen2.5-3B` `52.8%`, `Llama-3.2-3B` `73.4%`); on `Qwen2.5-7B`, it flips to **`last_4` (`49.6%`)**. |
 
 ---
@@ -108,6 +109,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet audit` | One-command pipeline: compare + X-ray + diagnose + gate + matrix. |
 | `facet matrix` | Cross-model Pareto SVG + axis/layer sensitivity heatmap dashboard (`md` / `json` / `html`). |
 | `facet reasoning` | Separate `<think>` vs final-answer KL/flip asymmetry and detect unclosed CoT loops. |
+| `facet lens` | Token-level Logit-Lens layer attribution (`L0..L-1` KL & probability SVG curves). |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -118,6 +120,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v1.3.0`**: Token-level Logit-Lens layer attribution (`facet lens`, inline SVG KL & probability curves, final-layer RMSNorm sanity check) across `Qwen3-1.7B`, `Qwen2.5-3B` (`NF4`/`kv_int4`), and native `EXAONE-3.5-2.4B`.
 - **`v1.2.0`**: `<think>...</think>` CoT divergence analyzer (`facet reasoning`), think-stripped scoring, 4th architecture `Qwen/Qwen3-1.7B` benchmarks across `ko_v2`, `en_v2`, and `code_v1`.
 - **`v1.1.0`**: Global `en_v2` (60q) & `code_v1` (30q) bundled suites (11 total), custom `--suite-pack` manifests, zero-dep bootstrap 95% CI & exact McNemar significance (`--require-significant`).
 - **`v1.0.0`**: Stable API (`Production/Stable`), `diagnose` native `kv_q4_0` rule, slimmed README + [`docs/benchmarks.md`](docs/benchmarks.md), `v1` reusable Action tag.

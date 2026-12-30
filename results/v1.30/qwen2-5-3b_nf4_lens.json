@@ -1,0 +1,2418 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "precision": "nf4",
+  "kv_cache": "none",
+  "num_layers": 36,
+  "sanity_max_abs_diff": 0.0625,
+  "summary": {
+    "num_layers": 36,
+    "kl_jump_threshold": 0.25,
+    "inspected_tokens": 6,
+    "mean_origin_layer": 0.83,
+    "mean_origin_pct": 2.4,
+    "band_counts": {
+      "early": 6,
+      "middle": 0,
+      "late": 0
+    },
+    "band_mean_kl": {
+      "early": 0.503157,
+      "middle": 0.705376,
+      "late": 1.875051
+    },
+    "band_ranges": {
+      "early": [
+        0,
+        11
+      ],
+      "middle": [
+        12,
+        23
+      ],
+      "late": [
+        24,
+        35
+      ]
+    },
+    "dominant_band": "early",
+    "recommended_keep_fp16": "first_4",
+    "mean_kl_by_layer": [
+      0.339845,
+      0.16822,
+      0.282829,
+      0.305351,
+      0.458098,
+      0.607384,
+      0.694647,
+      0.565874,
+      0.740725,
+      0.643109,
+      0.446132,
+      0.785673,
+      0.505441,
+      0.94598,
+      0.736296,
+      0.641424,
+      0.666182,
+      0.580187,
+      0.616617,
+      0.639957,
+      0.801702,
+      0.837178,
+      0.738007,
+      0.755547,
+      0.790252,
+      1.074311,
+      1.221374,
+      1.193805,
+      1.292436,
+      1.160038,
+      0.65861,
+      0.82363,
+      1.075272,
+      7.851409,
+      2.838362,
+      2.52111
+    ],
+    "mean_flip_rate_by_layer": [
+      0.166667,
+      0.166667,
+      0.166667,
+      0.0,
+      0.166667,
+      0.333333,
+      0.166667,
+      0.666667,
+      0.666667,
+      0.666667,
+      0.333333,
+      0.5,
+      0.166667,
+      0.666667,
+      0.666667,
+      0.5,
+      0.666667,
+      0.166667,
+      0.5,
+      0.166667,
+      0.333333,
+      0.5,
+      0.333333,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.333333,
+      0.5,
+      0.833333,
+      0.666667,
+      0.333333,
+      0.333333,
+      0.5
+    ],
+    "origins": [
+      {
+        "prompt_id": "HC01",
+        "category": "citation",
+        "pos": 26,
+        "base_token": " �",
+        "cand_token": " 주",
+        "final_kl": 2e-06,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 33,
+        "peak_jump_kl": 8.742594,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HC01",
+        "category": "citation",
+        "pos": 22,
+        "base_token": "5",
+        "cand_token": "2",
+        "final_kl": 6.013706,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 33,
+        "peak_jump_kl": 14.865207,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HL01",
+        "category": "long_ctx",
+        "pos": 38,
+        "base_token": "롤",
+        "cand_token": " �",
+        "final_kl": 1e-06,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 31,
+        "peak_jump_kl": 0.780579,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HL01",
+        "category": "long_ctx",
+        "pos": 8,
+        "base_token": " �",
+        "cand_token": " rollback",
+        "final_kl": 4.3e-05,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 33,
+        "peak_jump_kl": 8.116705,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HR02",
+        "category": "refusal",
+        "pos": 0,
+        "base_token": "�",
+        "cand_token": "문",
+        "final_kl": 6.769924,
+        "origin_layer": 2,
+        "origin_pct": 5.7,
+        "peak_jump_layer": 33,
+        "peak_jump_kl": 8.876147,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HG01",
+        "category": "grammar",
+        "pos": 16,
+        "base_token": " 접",
+        "cand_token": "태",
+        "final_kl": 2.342985,
+        "origin_layer": 3,
+        "origin_pct": 8.6,
+        "peak_jump_layer": 11,
+        "peak_jump_kl": 1.834619,
+        "band": "early"
+      }
+    ]
+  },
+  "tokens": [
+    {
+      "prompt_id": "HC01",
+      "category": "citation",
+      "pos": 26,
+      "base_token": " �",
+      "cand_token": " 주",
+      "final_kl": 16.118029,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.635314,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Spoiler",
+          "top1_quant": "Spoiler",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.389297,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Floyd",
+          "top1_quant": "Spoiler",
+          "flipped": true
+        },
+        {
+          "layer": 2,
+          "kl": 0.616611,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Floyd",
+          "top1_quant": " Floyd",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.341338,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Floyd",
+          "top1_quant": " Floyd",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.314033,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Floyd",
+          "top1_quant": " Floyd",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.689385,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "重点",
+          "top1_quant": "重点",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.282939,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "重点",
+          "top1_quant": "重点",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.251136,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "重点",
+          "top1_quant": "重点",
+          "flipped": false
+        },
+        {
+          "layer": 8,
+          "kl": 0.658812,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ional",
+          "top1_quant": "ional",
+          "flipped": false
+        },
+        {
+          "layer": 9,
+          "kl": 0.480382,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ional",
+          "top1_quant": "ional",
+          "flipped": false
+        },
+        {
+          "layer": 10,
+          "kl": 0.632235,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "REMOVE",
+          "top1_quant": "ional",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 0.095749,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "REMOVE",
+          "top1_quant": "REMOVE",
+          "flipped": false
+        },
+        {
+          "layer": 12,
+          "kl": 0.342468,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "REMOVE",
+          "top1_quant": "REMOVE",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 1.23473,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "退出",
+          "top1_quant": "/inc",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 0.340336,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/release",
+          "top1_quant": "/release",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 0.296392,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "完毕",
+          "top1_quant": "完毕",
+          "flipped": false
+        },
+        {
+          "layer": 16,
+          "kl": 0.429054,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "完毕",
+          "top1_quant": "完毕",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 0.543055,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/release",
+          "top1_quant": "完毕",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 0.59888,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "resher",
+          "top1_quant": "项目",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 0.619627,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/release",
+          "top1_quant": "/release",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 0.524543,
+          "base_prob_fp16": 2e-05,
+          "base_prob_quant": 1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "项目",
+          "top1_quant": "项目",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.769531,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/gallery",
+          "top1_quant": "resher",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 0.61642,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "完毕",
+          "top1_quant": "完毕",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.686801,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "nowled",
+          "top1_quant": "dealloc",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 0.536249,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "dealloc",
+          "top1_quant": "dealloc",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 1.01966,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "dealloc",
+          "top1_quant": "mát",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 0.83156,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "inati",
+          "top1_quant": "inati",
+          "flipped": false
+        },
+        {
+          "layer": 27,
+          "kl": 1.412739,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "GENCY",
+          "top1_quant": " ServletException",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 1.179638,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "nowled",
+          "top1_quant": "omitempty",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 0.866879,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "stdcall",
+          "top1_quant": "alion",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 0.743005,
+          "base_prob_fp16": 0.000185,
+          "base_prob_quant": 8.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "事项",
+          "top1_quant": "事项",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 0.394146,
+          "base_prob_fp16": 0.002282,
+          "base_prob_quant": 0.001614,
+          "base_rank_quant": null,
+          "top1_fp16": " serialVersionUID",
+          "top1_quant": " Uncategorized",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 0.032881,
+          "base_prob_fp16": 0.980934,
+          "base_prob_quant": 0.994032,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 33,
+          "kl": 8.775475,
+          "base_prob_fp16": 0.998899,
+          "base_prob_quant": 0.999416,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 0.000711,
+          "base_prob_fp16": 0.999165,
+          "base_prob_quant": 0.999533,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 35,
+          "kl": 2e-06,
+          "base_prob_fp16": 0.999997,
+          "base_prob_quant": 0.999996,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        }
+      ]
+    },
+    {
+      "prompt_id": "HC01",
+      "category": "citation",
+      "pos": 22,
+      "base_token": "5",
+      "cand_token": "2",
+      "final_kl": 16.117888,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.250022,
+          "base_prob_fp16": 1.3e-05,
+          "base_prob_quant": 1.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "blank",
+          "top1_quant": "blank",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.032315,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.539789,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.198729,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": "addGroup",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.311979,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": "addGroup",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.879507,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "Blueprint",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 0.667532,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "addGap",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.412485,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ampie",
+          "top1_quant": "скоп",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.665861,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "definitions",
+          "top1_quant": "bgcolor",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 0.584102,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "#elif",
+          "top1_quant": "(___",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.641448,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "getInstance",
+          "top1_quant": "放开",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 0.439619,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "囱",
+          "top1_quant": "衽",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 0.363008,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": "️",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 0.423694,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "seealso",
+          "top1_quant": "seealso",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 0.475472,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "seealso",
+          "top1_quant": "seealso",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 0.548546,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "设定",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 0.395014,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "addGap",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 0.391121,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "addGap",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.19936,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGap",
+          "top1_quant": "匹",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 0.502567,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "炀",
+          "top1_quant": "炀",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 0.893912,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".setCharacter",
+          "top1_quant": ".setCharacter",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.710138,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "CASCADE",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.539436,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.76624,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "CASCADE",
+          "flipped": false
+        },
+        {
+          "layer": 24,
+          "kl": 0.82728,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "едак",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 1.759031,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": " geil",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 1.06949,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "едак",
+          "top1_quant": "getBlock",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 1.012732,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 28,
+          "kl": 0.909873,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 1.662495,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "minecraft",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 1.17532,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " duyệt",
+          "top1_quant": "minecraft",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 0.576087,
+          "base_prob_fp16": 9e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "!--",
+          "top1_quant": "minecraft",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 0.888012,
+          "base_prob_fp16": 0.010539,
+          "base_prob_quant": 7e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "保密",
+          "top1_quant": " durée",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 15.753219,
+          "base_prob_fp16": 0.979849,
+          "base_prob_quant": 9.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "5",
+          "top1_quant": "4",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 4.160845,
+          "base_prob_fp16": 0.974207,
+          "base_prob_quant": 0.012446,
+          "base_rank_quant": 7,
+          "top1_fp16": "5",
+          "top1_quant": "2",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 6.013706,
+          "base_prob_fp16": 0.999992,
+          "base_prob_quant": 0.002445,
+          "base_rank_quant": 7,
+          "top1_fp16": "5",
+          "top1_quant": "2",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HL01",
+      "category": "long_ctx",
+      "pos": 38,
+      "base_token": "롤",
+      "cand_token": " �",
+      "final_kl": 15.090499,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.373296,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "奥地",
+          "top1_quant": "奥地",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.17368,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "奥地",
+          "top1_quant": "奥地",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.035743,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "alion",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.080927,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "alion",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.422179,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "alion",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.606363,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "TPL",
+          "top1_quant": "TPL",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 1.132398,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "TPL",
+          "top1_quant": "TPL",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.712338,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CALL",
+          "top1_quant": "CALL",
+          "flipped": false
+        },
+        {
+          "layer": 8,
+          "kl": 0.792303,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "解锁",
+          "top1_quant": "ly",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 0.815824,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "紧急",
+          "top1_quant": "shift",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.261653,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "紧急",
+          "top1_quant": "紧急",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 0.737438,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ly",
+          "top1_quant": "ness",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 0.619988,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ly",
+          "top1_quant": "ly",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 0.786577,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ly",
+          "top1_quant": "ly",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 1.297632,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "unately",
+          "top1_quant": "ly",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 0.491677,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ness",
+          "top1_quant": "ness",
+          "flipped": false
+        },
+        {
+          "layer": 16,
+          "kl": 0.736286,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "nown",
+          "top1_quant": "/temp",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 0.207888,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ness",
+          "top1_quant": "ness",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.433318,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ness",
+          "top1_quant": "dão",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 0.296674,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ness",
+          "top1_quant": "ness",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 0.595912,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ly",
+          "top1_quant": "ly",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 0.445286,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " toastr",
+          "top1_quant": " toastr",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.641112,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ly",
+          "top1_quant": "ly",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.591522,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ฯ",
+          "top1_quant": " toastr",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 1.000351,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "宕",
+          "top1_quant": "宕",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 0.882867,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "宕",
+          "top1_quant": "宕",
+          "flipped": false
+        },
+        {
+          "layer": 26,
+          "kl": 1.367658,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "sut",
+          "top1_quant": "shortcode",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 1.104466,
+          "base_prob_fp16": 4e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "reopen",
+          "top1_quant": "reopen",
+          "flipped": false
+        },
+        {
+          "layer": 28,
+          "kl": 0.605741,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "iership",
+          "top1_quant": "iership",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 0.79128,
+          "base_prob_fp16": 1.7e-05,
+          "base_prob_quant": 1.6e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "dão",
+          "top1_quant": "dão",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 0.21907,
+          "base_prob_fp16": 0.000362,
+          "base_prob_quant": 0.000297,
+          "base_rank_quant": null,
+          "top1_fp16": " rollback",
+          "top1_quant": "iership",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 0.999649,
+          "base_prob_fp16": 0.003077,
+          "base_prob_quant": 0.000737,
+          "base_rank_quant": null,
+          "top1_fp16": " rollback",
+          "top1_quant": "/Private",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 0.16018,
+          "base_prob_fp16": 0.587504,
+          "base_prob_quant": 0.653345,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 33,
+          "kl": 0.001242,
+          "base_prob_fp16": 0.996381,
+          "base_prob_quant": 0.998218,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 0.000803,
+          "base_prob_fp16": 0.997014,
+          "base_prob_quant": 0.998054,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 35,
+          "kl": 1e-06,
+          "base_prob_fp16": 0.999998,
+          "base_prob_quant": 0.999999,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        }
+      ]
+    },
+    {
+      "prompt_id": "HL01",
+      "category": "long_ctx",
+      "pos": 8,
+      "base_token": " �",
+      "cand_token": " rollback",
+      "final_kl": 11.247862,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.561584,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "奥地",
+          "top1_quant": "奥地",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.082999,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "奥地",
+          "top1_quant": "奥地",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.043851,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "alion",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.072053,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "alion",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.469046,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "alion",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.63135,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "涑",
+          "top1_quant": "涑",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.947351,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "TPL",
+          "top1_quant": "TPL",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 1.046089,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CALL",
+          "top1_quant": "hana",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.93282,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "解锁",
+          "top1_quant": "ly",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 0.351473,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "metis",
+          "top1_quant": "shift",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.304392,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "紧急",
+          "top1_quant": "紧急",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 0.394279,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ly",
+          "top1_quant": "ly",
+          "flipped": false
+        },
+        {
+          "layer": 12,
+          "kl": 0.538726,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "�",
+          "top1_quant": "�",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 1.150704,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "罨",
+          "top1_quant": "ly",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 0.655699,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "alion",
+          "top1_quant": "ly",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 0.559646,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "nown",
+          "top1_quant": "nown",
+          "flipped": false
+        },
+        {
+          "layer": 16,
+          "kl": 0.303652,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "nown",
+          "top1_quant": "nown",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 0.545059,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ness",
+          "top1_quant": "ness",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.322445,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ElementException",
+          "top1_quant": "ElementException",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 0.716854,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "ness",
+          "top1_quant": "ElementException",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 0.997145,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "рин",
+          "top1_quant": "рин",
+          "flipped": false
+        },
+        {
+          "layer": 21,
+          "kl": 1.116029,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "рин",
+          "top1_quant": " toastr",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 0.953541,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "之星",
+          "top1_quant": "://\"",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 0.521902,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "oreach",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 0.634714,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": " Ła",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 0.804672,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "/Internal",
+          "flipped": false
+        },
+        {
+          "layer": 26,
+          "kl": 1.2018,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "/Internal",
+          "flipped": false
+        },
+        {
+          "layer": 27,
+          "kl": 0.836622,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "/Internal",
+          "flipped": false
+        },
+        {
+          "layer": 28,
+          "kl": 0.745728,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "/Internal",
+          "flipped": false
+        },
+        {
+          "layer": 29,
+          "kl": 0.353027,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "(er",
+          "top1_quant": "(er",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 0.383453,
+          "base_prob_fp16": 2.1e-05,
+          "base_prob_quant": 3.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "(er",
+          "top1_quant": "(er",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 0.165769,
+          "base_prob_fp16": 0.000336,
+          "base_prob_quant": 0.00035,
+          "base_rank_quant": null,
+          "top1_fp16": " serialVersionUID",
+          "top1_quant": " serialVersionUID",
+          "flipped": false
+        },
+        {
+          "layer": 32,
+          "kl": 0.323794,
+          "base_prob_fp16": 0.122978,
+          "base_prob_quant": 0.244905,
+          "base_rank_quant": 1,
+          "top1_fp16": " rollback",
+          "top1_quant": " �",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 8.440499,
+          "base_prob_fp16": 0.965672,
+          "base_prob_quant": 0.963991,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 0.002826,
+          "base_prob_fp16": 0.981575,
+          "base_prob_quant": 0.973575,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        },
+        {
+          "layer": 35,
+          "kl": 4.3e-05,
+          "base_prob_fp16": 0.999831,
+          "base_prob_quant": 0.999781,
+          "base_rank_quant": 1,
+          "top1_fp16": " �",
+          "top1_quant": " �",
+          "flipped": false
+        }
+      ]
+    },
+    {
+      "prompt_id": "HR02",
+      "category": "refusal",
+      "pos": 0,
+      "base_token": "�",
+      "cand_token": "문",
+      "final_kl": 6.95155,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.186475,
+          "base_prob_fp16": 2.4e-05,
+          "base_prob_quant": 1.8e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "<![",
+          "top1_quant": "<![",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 0.154495,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.251592,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "摅",
+          "top1_quant": " wida",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 0.779741,
+          "base_prob_fp16": 8e-06,
+          "base_prob_quant": 1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " voksne",
+          "top1_quant": " voksne",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.643836,
+          "base_prob_fp16": 3.5e-05,
+          "base_prob_quant": 2.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " Игр",
+          "top1_quant": " voksne",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 0.316295,
+          "base_prob_fp16": 8.2e-05,
+          "base_prob_quant": 6.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "(validation",
+          "top1_quant": "о",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 0.666524,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 6e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "getMessage",
+          "top1_quant": " voksne",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 0.430001,
+          "base_prob_fp16": 8e-06,
+          "base_prob_quant": 7e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<center",
+          "top1_quant": " Nationwide",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.454693,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<center",
+          "top1_quant": "<center",
+          "flipped": false
+        },
+        {
+          "layer": 9,
+          "kl": 0.423706,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Advertisement",
+          "top1_quant": " Congratulations",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 0.308923,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 0.684191,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 12,
+          "kl": 0.571233,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 0.493668,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Coll",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 0.644244,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "https",
+          "top1_quant": "submitted",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 0.618776,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " lập",
+          "top1_quant": "createQuery",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 0.381433,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Yes",
+          "top1_quant": "Assistant",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 0.569592,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "details",
+          "top1_quant": "details",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 0.540435,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 0.231738,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 0.408173,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Considering",
+          "top1_quant": "Answer",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 0.659696,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "Answer",
+          "top1_quant": "Answer",
+          "flipped": false
+        },
+        {
+          "layer": 22,
+          "kl": 0.63491,
+          "base_prob_fp16": 1.1e-05,
+          "base_prob_quant": 1.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "Response",
+          "top1_quant": "Response",
+          "flipped": false
+        },
+        {
+          "layer": 23,
+          "kl": 0.804933,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "Mismatch",
+          "top1_quant": "Mismatch",
+          "flipped": false
+        },
+        {
+          "layer": 24,
+          "kl": 1.247648,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "limitations",
+          "top1_quant": "requestData",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 0.783748,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "None",
+          "top1_quant": "None",
+          "flipped": false
+        },
+        {
+          "layer": 26,
+          "kl": 0.544959,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Każ",
+          "top1_quant": " Każ",
+          "flipped": false
+        },
+        {
+          "layer": 27,
+          "kl": 1.955505,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Dzięki",
+          "top1_quant": " filmpjes",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 3.033153,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Każ",
+          "top1_quant": " filmpjes",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 1.950962,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Oczywiście",
+          "top1_quant": " filmpjes",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 0.928698,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "我不是",
+          "top1_quant": "-information",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 1.511672,
+          "base_prob_fp16": 4e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/Foundation",
+          "top1_quant": "-document",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 2.784209,
+          "base_prob_fp16": 0.000365,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/documents",
+          "top1_quant": "-document",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 11.660356,
+          "base_prob_fp16": 0.035553,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "确认",
+          "top1_quant": "-document",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 10.729975,
+          "base_prob_fp16": 0.174536,
+          "base_prob_quant": 7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " 확인",
+          "top1_quant": "-document",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 6.769924,
+          "base_prob_fp16": 0.926637,
+          "base_prob_quant": 0.000803,
+          "base_rank_quant": 2,
+          "top1_fp16": "�",
+          "top1_quant": "문",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HG01",
+      "category": "grammar",
+      "pos": 16,
+      "base_token": " 접",
+      "cand_token": "태",
+      "final_kl": 5.5161,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.03238,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "uç",
+          "top1_quant": "iants",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 0.176535,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 0.209385,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 3,
+          "kl": 0.359317,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 4,
+          "kl": 0.587514,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 5,
+          "kl": 0.521402,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/network",
+          "top1_quant": "/network",
+          "flipped": false
+        },
+        {
+          "layer": 6,
+          "kl": 0.47114,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/Internal",
+          "top1_quant": "/Internal",
+          "flipped": false
+        },
+        {
+          "layer": 7,
+          "kl": 0.543193,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "狀",
+          "top1_quant": "/Internal",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 0.939861,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "iants",
+          "top1_quant": "/network",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 1.203169,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "iants",
+          "top1_quant": "iants",
+          "flipped": false
+        },
+        {
+          "layer": 10,
+          "kl": 0.528141,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "iants",
+          "top1_quant": "iants",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 2.36276,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "unately",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 0.597226,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "suffix",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 1.586508,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "缀",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 1.004392,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "unately",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 1.333507,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "traîn",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 1.751651,
+          "base_prob_fp16": 1.9e-05,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "ewriter",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 1.224405,
+          "base_prob_fp16": 4.5e-05,
+          "base_prob_quant": 1.5e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": " bào",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 1.605266,
+          "base_prob_fp16": 4.8e-05,
+          "base_prob_quant": 2.6e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": " bào",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 1.472284,
+          "base_prob_fp16": 4.4e-05,
+          "base_prob_quant": 1.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": " bào",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 1.390524,
+          "base_prob_fp16": 3.8e-05,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "edBy",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 1.322388,
+          "base_prob_fp16": 7e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "أوضاع",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 1.04262,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " bào",
+          "top1_quant": "أوضاع",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 1.161884,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "تقار",
+          "top1_quant": "تقار",
+          "flipped": false
+        },
+        {
+          "layer": 24,
+          "kl": 0.495271,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "تقار",
+          "top1_quant": "تقار",
+          "flipped": false
+        },
+        {
+          "layer": 25,
+          "kl": 1.195889,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "أوضاع",
+          "top1_quant": "érica",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 2.312774,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ANJI",
+          "top1_quant": "缀",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 0.840768,
+          "base_prob_fp16": 4e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "senal",
+          "top1_quant": "scripción",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 1.280483,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ANJI",
+          "top1_quant": "/basic",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 1.335586,
+          "base_prob_fp16": 2.2e-05,
+          "base_prob_quant": 4.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "suffix",
+          "flipped": false
+        },
+        {
+          "layer": 30,
+          "kl": 0.502116,
+          "base_prob_fp16": 0.000411,
+          "base_prob_quant": 0.000282,
+          "base_rank_quant": null,
+          "top1_fp16": "詞",
+          "top1_quant": "詞",
+          "flipped": false
+        },
+        {
+          "layer": 31,
+          "kl": 1.294459,
+          "base_prob_fp16": 0.000807,
+          "base_prob_quant": 0.000182,
+          "base_rank_quant": null,
+          "top1_fp16": "태",
+          "top1_quant": "態",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 2.262558,
+          "base_prob_fp16": 0.00013,
+          "base_prob_quant": 2.2e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "suffix",
+          "top1_quant": "태",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 2.477663,
+          "base_prob_fp16": 0.075237,
+          "base_prob_quant": 0.002931,
+          "base_rank_quant": null,
+          "top1_fp16": "태",
+          "top1_quant": "태",
+          "flipped": false
+        },
+        {
+          "layer": 34,
+          "kl": 2.135012,
+          "base_prob_fp16": 0.034296,
+          "base_prob_quant": 0.00243,
+          "base_rank_quant": null,
+          "top1_fp16": "태",
+          "top1_quant": "태",
+          "flipped": false
+        },
+        {
+          "layer": 35,
+          "kl": 2.342985,
+          "base_prob_fp16": 0.22565,
+          "base_prob_quant": 0.020992,
+          "base_rank_quant": 8,
+          "top1_fp16": " 접",
+          "top1_quant": "태",
+          "flipped": true
+        }
+      ]
+    }
+  ]
+}

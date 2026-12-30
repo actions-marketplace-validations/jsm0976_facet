@@ -38,8 +38,11 @@ from facet import (
     render_diagnose_md,
     render_gate_md,
     render_layer_report_md,
+    render_lens_html,
+    render_lens_md,
     render_matrix_html,
     render_matrix_md,
+    render_playground_html,
     render_reasoning_md,
     render_recommend_md,
     render_recovery_report_md,
@@ -50,8 +53,10 @@ from facet import (
     save_traces,
     score_output,
     score_traces,
+    select_lens_targets,
     split_reasoning_tokens,
     summarize_layer_sensitivity,
+    summarize_lens_origins,
     validate_prompts,
     analyze_reasoning,
 )
@@ -1043,6 +1048,128 @@ class ReasoningTests(unittest.TestCase):
             rc = cli_main(["reasoning", "--from-report", str(jpath), "--out", str(out_md)])
             self.assertEqual(rc, 0)
             self.assertIn("`<think>`", out_md.read_text(encoding="utf-8"))
+
+
+class LogitLensTests(unittest.TestCase):
+    def test_select_targets_and_summarize_origins(self) -> None:
+        comp = {
+            "prompts": [
+                {
+                    "id": "P1",
+                    "category": "citation",
+                    "tokens": [
+                        {"pos": 0, "base_top1": "제", "cand_top1": "§", "kl": 2.4, "base_top1_prob": 0.9, "cand_top1_prob": 0.6, "top1_flip": True},
+                        {"pos": 1, "base_top1": "1", "cand_top1": "2", "kl": 1.1, "base_top1_prob": 0.8, "cand_top1_prob": 0.5, "top1_flip": True},
+                        {"pos": 2, "base_top1": "조", "cand_top1": "항", "kl": 0.5, "base_top1_prob": 0.7, "cand_top1_prob": 0.5, "top1_flip": True},
+                    ],
+                },
+                {
+                    "id": "P2",
+                    "category": "grammar",
+                    "tokens": [
+                        {"pos": 0, "base_top1": "을", "cand_top1": "를", "kl": 3.0, "base_top1_prob": 0.85, "cand_top1_prob": 0.55, "top1_flip": True},
+                    ],
+                },
+            ]
+        }
+        targets = select_lens_targets(comp, top_flips=3, max_per_prompt=2)
+        self.assertEqual(len(targets), 3)
+        self.assertEqual(targets[0]["prompt_id"], "P2")
+
+        # Simulate 12-layer model where flip starts at layer 2 (early band -> first_4).
+        layers_early = [
+            {
+                "layer": li,
+                "kl": 0.02 if li < 2 else (0.6 + 0.1 * li),
+                "base_prob_fp16": 0.9,
+                "base_prob_quant": 0.88 if li < 2 else 0.15,
+                "base_rank_quant": 1 if li < 2 else 3,
+                "top1_fp16": "을",
+                "top1_quant": "을" if li < 2 else "를",
+                "flipped": li >= 2,
+            }
+            for li in range(12)
+        ]
+        tok_entry = {
+            "prompt_id": "P2",
+            "category": "grammar",
+            "pos": 0,
+            "base_token": "을",
+            "cand_token": "를",
+            "final_kl": 1.7,
+            "layers": layers_early,
+        }
+        summary = summarize_lens_origins([tok_entry], num_layers=12, kl_jump_threshold=0.25)
+        self.assertEqual(summary["dominant_band"], "early")
+        self.assertEqual(summary["recommended_keep_fp16"], "first_4")
+        self.assertEqual(summary["origins"][0]["origin_layer"], 2)
+
+        report = {
+            "model": "demo/model-3b",
+            "precision": "nf4",
+            "kv_cache": "none",
+            "num_layers": 12,
+            "sanity_max_abs_diff": 0.001,
+            "summary": summary,
+            "tokens": [tok_entry],
+        }
+        md = render_lens_md(report)
+        html_out = render_lens_html(report)
+        self.assertIn("first_4", md)
+        self.assertIn("kl-svg", html_out)
+        self.assertIn("prob-svg", html_out)
+        self.assertIn("LENS_DATA", html_out)
+
+        with tempfile.TemporaryDirectory() as td:
+            jpath = Path(td) / "lens.json"
+            mpath = Path(td) / "lens.md"
+            hpath = Path(td) / "lens.html"
+            jpath.write_text(json.dumps(report), encoding="utf-8")
+            rc = cli_main(["lens", "--from-json", str(jpath), "--md-out", str(mpath), "--html-out", str(hpath)])
+            self.assertEqual(rc, 0)
+            self.assertIn("L2", mpath.read_text(encoding="utf-8"))
+            self.assertIn('<svg id="kl-svg"', hpath.read_text(encoding="utf-8"))
+
+
+class PlaygroundTests(unittest.TestCase):
+    def test_render_playground_default_and_cli(self) -> None:
+        html_out = render_playground_html()
+        for sym in (
+            "klDivergence",
+            "bootstrapCi",
+            "classifyFlip",
+            "splitReasoning",
+            "evaluateGate",
+            "renderLens",
+            "100% Local",
+            "uses: jsm0976/facet@v2",
+        ):
+            self.assertIn(sym, html_out)
+        self.assertIn("<!doctype html>", html_out.lower())
+        self.assertIn("</html>", html_out.lower())
+
+        sample_lens = {
+            "model": "demo/qwen3",
+            "precision": "nf4",
+            "kv_cache": "none",
+            "summary": {
+                "num_layers": 4,
+                "mean_origin_layer": 1.0,
+                "mean_origin_pct": 33.3,
+                "dominant_band": "early",
+                "recommended_keep_fp16": "first_4",
+                "mean_kl_by_layer": [0.05, 0.4, 0.8, 1.2],
+            },
+        }
+        with tempfile.TemporaryDirectory() as td:
+            lpath = Path(td) / "lens.json"
+            out_html = Path(td) / "playground.html"
+            lpath.write_text(json.dumps(sample_lens), encoding="utf-8")
+            rc = cli_main(["playground", "--out", str(out_html), "--demo-lens", str(lpath)])
+            self.assertEqual(rc, 0)
+            rendered = out_html.read_text(encoding="utf-8")
+            self.assertIn("demo/qwen3", rendered)
+            self.assertIn("first_4", rendered)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2418 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "precision": "fp16",
+  "kv_cache": "int4",
+  "num_layers": 36,
+  "sanity_max_abs_diff": 0.015625,
+  "summary": {
+    "num_layers": 36,
+    "kl_jump_threshold": 0.25,
+    "inspected_tokens": 6,
+    "mean_origin_layer": 0.0,
+    "mean_origin_pct": 0.0,
+    "band_counts": {
+      "early": 6,
+      "middle": 0,
+      "late": 0
+    },
+    "band_mean_kl": {
+      "early": 5.580133,
+      "middle": 4.839462,
+      "late": 8.810285
+    },
+    "band_ranges": {
+      "early": [
+        0,
+        11
+      ],
+      "middle": [
+        12,
+        23
+      ],
+      "late": [
+        24,
+        35
+      ]
+    },
+    "dominant_band": "early",
+    "recommended_keep_fp16": "first_4",
+    "mean_kl_by_layer": [
+      6.143925,
+      3.969174,
+      4.367331,
+      5.956143,
+      6.0142,
+      5.366862,
+      5.013692,
+      4.907089,
+      5.660084,
+      7.491822,
+      5.19203,
+      6.879246,
+      4.158568,
+      5.007981,
+      5.013068,
+      4.628548,
+      3.361844,
+      4.163202,
+      4.020432,
+      6.611848,
+      5.158732,
+      5.864852,
+      4.754031,
+      5.330435,
+      7.789154,
+      8.026441,
+      8.591436,
+      8.667379,
+      8.866248,
+      4.587739,
+      6.75926,
+      6.215459,
+      10.412045,
+      12.28948,
+      10.30017,
+      13.218613
+    ],
+    "mean_flip_rate_by_layer": [
+      0.833333,
+      0.833333,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.833333,
+      1.0,
+      1.0,
+      0.833333,
+      1.0,
+      0.833333,
+      0.833333,
+      0.833333,
+      0.833333,
+      0.666667,
+      0.666667,
+      0.666667,
+      0.833333,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "origins": [
+      {
+        "prompt_id": "HJ01",
+        "category": "json",
+        "pos": 29,
+        "base_token": "}",
+        "cand_token": ",",
+        "final_kl": 10.309871,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 3,
+        "peak_jump_kl": 11.201385,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HL01",
+        "category": "long_ctx",
+        "pos": 47,
+        "base_token": "0",
+        "cand_token": " [",
+        "final_kl": 16.11803,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 33,
+        "peak_jump_kl": 10.479912,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HJ01",
+        "category": "json",
+        "pos": 13,
+        "base_token": "4",
+        "cand_token": "\",",
+        "final_kl": 16.118024,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 34,
+        "peak_jump_kl": 7.840894,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HA02",
+        "category": "arithmetic",
+        "pos": 4,
+        "base_token": "0",
+        "cand_token": " ",
+        "final_kl": 16.118024,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 35,
+        "peak_jump_kl": 12.390599,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HC01",
+        "category": "citation",
+        "pos": 3,
+        "base_token": "4",
+        "cand_token": " ",
+        "final_kl": 16.118038,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 32,
+        "peak_jump_kl": 13.220142,
+        "band": "early"
+      },
+      {
+        "prompt_id": "HJ02",
+        "category": "json",
+        "pos": 18,
+        "base_token": "}",
+        "cand_token": "\"",
+        "final_kl": 4.529689,
+        "origin_layer": 0,
+        "origin_pct": 0.0,
+        "peak_jump_layer": 0,
+        "peak_jump_kl": 12.652288,
+        "band": "early"
+      }
+    ]
+  },
+  "tokens": [
+    {
+      "prompt_id": "HJ01",
+      "category": "json",
+      "pos": 29,
+      "base_token": "}",
+      "cand_token": ",",
+      "final_kl": 16.118074,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 0.483624,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 1,
+          "kl": 4.584324,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "VIRTUAL",
+          "flipped": true
+        },
+        {
+          "layer": 2,
+          "kl": 4.876271,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "VIRTUAL",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 16.077656,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": " CST",
+          "flipped": true
+        },
+        {
+          "layer": 4,
+          "kl": 15.717468,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": " CST",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 11.902328,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": " Açık",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 13.015165,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": " Açık",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 6.463072,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Açık",
+          "top1_quant": " Açık",
+          "flipped": false
+        },
+        {
+          "layer": 8,
+          "kl": 5.350324,
+          "base_prob_fp16": 2.4e-05,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": " Açık",
+          "top1_quant": "时候",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 6.529275,
+          "base_prob_fp16": 6e-06,
+          "base_prob_quant": 4e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ADVERTISEMENT",
+          "top1_quant": "inline",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 2.903142,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "ADVERTISEMENT",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 3.998708,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "inline",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 1.713095,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 13,
+          "kl": 0.296726,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 14,
+          "kl": 2.767752,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 15,
+          "kl": 2.537307,
+          "base_prob_fp16": 8e-06,
+          "base_prob_quant": 5e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 16,
+          "kl": 0.886049,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 1.702667,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 6e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 1.248643,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 1.782516,
+          "base_prob_fp16": 9e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "/false",
+          "flipped": false
+        },
+        {
+          "layer": 20,
+          "kl": 2.821554,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "hood",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 3.500614,
+          "base_prob_fp16": 4e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ADVERTISEMENT",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 4.776493,
+          "base_prob_fp16": 5e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ADVERTISEMENT",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 7.669572,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 15.406908,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 15.268982,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 16.11337,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 16.077055,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "hair",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 15.327624,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 2.5e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "alchemy",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 6.048093,
+          "base_prob_fp16": 9.9e-05,
+          "base_prob_quant": 0.014446,
+          "base_rank_quant": 9,
+          "top1_fp16": ".rawValue",
+          "top1_quant": ",number",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 15.052974,
+          "base_prob_fp16": 0.828467,
+          "base_prob_quant": 0.002557,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": "},",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 13.73269,
+          "base_prob_fp16": 0.810776,
+          "base_prob_quant": 4.6e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": ",number",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 15.779169,
+          "base_prob_fp16": 0.974223,
+          "base_prob_quant": 2.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": ",",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 16.11159,
+          "base_prob_fp16": 0.99926,
+          "base_prob_quant": 0.000282,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": ",\"",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 6.380734,
+          "base_prob_fp16": 0.999653,
+          "base_prob_quant": 0.001692,
+          "base_rank_quant": 7,
+          "top1_fp16": "}",
+          "top1_quant": ",\"",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 10.309871,
+          "base_prob_fp16": 1.0,
+          "base_prob_quant": 3.3e-05,
+          "base_rank_quant": 12,
+          "top1_fp16": "}",
+          "top1_quant": ",",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HL01",
+      "category": "long_ctx",
+      "pos": 47,
+      "base_token": "0",
+      "cand_token": " [",
+      "final_kl": 16.118074,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 8.843461,
+          "base_prob_fp16": 7e-06,
+          "base_prob_quant": 1.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "nd",
+          "top1_quant": "VIRTUAL",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 6.22277,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": " Ragnar",
+          "flipped": true
+        },
+        {
+          "layer": 2,
+          "kl": 8.637997,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": " Canter",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 4.97255,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "谝",
+          "top1_quant": "VIRTUAL",
+          "flipped": true
+        },
+        {
+          "layer": 4,
+          "kl": 3.601073,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "RunWith",
+          "top1_quant": " SEEK",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 4.338556,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "tier",
+          "top1_quant": "ymm",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 3.794398,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "PRETTY",
+          "top1_quant": "ipc",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 7.699034,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "PRETTY",
+          "top1_quant": ".Manager",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 6.124147,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "PRETTY",
+          "top1_quant": "actly",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 15.481346,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "PRETTY",
+          "top1_quant": "/cli",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 11.717711,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "PRETTY",
+          "top1_quant": "/cli",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 10.693377,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "PRETTY",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 7.636441,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "UIAlert",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 7.485943,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".amazonaws",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 5.858421,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".amazonaws",
+          "top1_quant": " Câm",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 4.960637,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "部署",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 4.363199,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "-Clause",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 6.508963,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 9.553506,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 12.166654,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 10.312501,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 7.672824,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 3.634865,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 4.437086,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "HttpStatus",
+          "top1_quant": "-addons",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 3.665815,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ulus",
+          "top1_quant": "nodoc",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 4.068559,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ulus",
+          "top1_quant": "nodoc",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 6.276785,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ulus",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 6.325941,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "⚗",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 4.655782,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Blowjob",
+          "top1_quant": "是韩国",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 3.813738,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".MoveNext",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 3.153991,
+          "base_prob_fp16": 7.6e-05,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "叭",
+          "top1_quant": "croll",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 1.579583,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " requestId",
+          "top1_quant": "UAGE",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 5.485437,
+          "base_prob_fp16": 0.197882,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": "(rel",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 15.965349,
+          "base_prob_fp16": 0.990704,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": "(rel",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 16.009051,
+          "base_prob_fp16": 0.992623,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": " rel",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 16.11803,
+          "base_prob_fp16": 1.0,
+          "base_prob_quant": 0.000539,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": " [",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HJ01",
+      "category": "json",
+      "pos": 13,
+      "base_token": "4",
+      "cand_token": "\",",
+      "final_kl": 16.118073,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 4.410306,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "透视",
+          "top1_quant": "Honda",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 2.298387,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " birka",
+          "flipped": false
+        },
+        {
+          "layer": 2,
+          "kl": 2.541772,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " bağl",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 3.665354,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " bağl",
+          "flipped": true
+        },
+        {
+          "layer": 4,
+          "kl": 3.939551,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "مفاوضات",
+          "top1_quant": " bağl",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 4.506212,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "إبد",
+          "top1_quant": " bağl",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 4.466271,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "إبد",
+          "top1_quant": " bağl",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 3.718265,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "مفاوضات",
+          "top1_quant": " Şu",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 3.547603,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "مفاوضات",
+          "top1_quant": " Şu",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 4.96557,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "مفاوضات",
+          "top1_quant": " Şu",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 4.280123,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "مفاوضات",
+          "top1_quant": " Şu",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 5.825358,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "مفاوضات",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 4.17983,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "icator",
+          "top1_quant": " İslam",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 3.353395,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "�",
+          "top1_quant": " İslam",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 3.949001,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "墨西",
+          "top1_quant": " トラック",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 3.689029,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "墨西",
+          "top1_quant": " トラック",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 2.22384,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " トラック",
+          "top1_quant": " トラック",
+          "flipped": false
+        },
+        {
+          "layer": 17,
+          "kl": 3.690426,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " トラック",
+          "top1_quant": " トラック",
+          "flipped": false
+        },
+        {
+          "layer": 18,
+          "kl": 3.420338,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " İslam",
+          "top1_quant": " İslam",
+          "flipped": false
+        },
+        {
+          "layer": 19,
+          "kl": 6.887091,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "游戏技巧",
+          "top1_quant": " トラック",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 5.049483,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Specifier",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 4.167538,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "@\",",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 3.368453,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " トラック",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 3.810635,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " トラック",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 5.040048,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ülkem",
+          "top1_quant": "ᐈ",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 3.877954,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ülkem",
+          "top1_quant": "シンプ",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 3.965429,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ülkem",
+          "top1_quant": "مفاوضات",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 3.754029,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ülkem",
+          "top1_quant": "theless",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 5.721322,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Specifier",
+          "top1_quant": "Leaks",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 4.771146,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".toFixed",
+          "top1_quant": " Państ",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 4.192224,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".toFixed",
+          "top1_quant": "是韩国",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 4.27793,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Precision",
+          "top1_quant": "createCommand",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 7.977368,
+          "base_prob_fp16": 0.005273,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "四位",
+          "top1_quant": "\",",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 7.955531,
+          "base_prob_fp16": 0.272546,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": "create",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 15.796425,
+          "base_prob_fp16": 0.980677,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": "\",",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 16.118024,
+          "base_prob_fp16": 1.0,
+          "base_prob_quant": 1.7e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": "\",",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HA02",
+      "category": "arithmetic",
+      "pos": 4,
+      "base_token": "0",
+      "cand_token": " ",
+      "final_kl": 16.118072,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 6.215288,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "blank",
+          "top1_quant": "give",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 3.390889,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": "🌰",
+          "flipped": true
+        },
+        {
+          "layer": 2,
+          "kl": 2.758259,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " sürecin",
+          "top1_quant": "(cps",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 3.50127,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": "(cps",
+          "flipped": true
+        },
+        {
+          "layer": 4,
+          "kl": 3.871199,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "////////////////////////////////////////////////////////////////////////////////\n\n",
+          "top1_quant": "(cps",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 4.317352,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "\":\"\"",
+          "top1_quant": " birka",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 4.061934,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "\":\"\"",
+          "top1_quant": "㶲",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 5.938593,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "бан",
+          "top1_quant": " Detay",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 10.465173,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "\":\"\"",
+          "top1_quant": " Detay",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 8.071705,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "\":\"\"",
+          "top1_quant": " Gerçek",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 4.307337,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "amazon",
+          "top1_quant": "Illuminate",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 8.745888,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "Stripe",
+          "top1_quant": " filmpjes",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 3.394696,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "茺",
+          "top1_quant": "怎么回事",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 9.63827,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "\":\"\"",
+          "top1_quant": "amp",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 9.949273,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "兀",
+          "top1_quant": " Açık",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 6.421837,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "兀",
+          "top1_quant": " filmpjes",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 6.417575,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": "omitempty",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 7.124527,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": "}?",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 5.128515,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": " MethodInvocation",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 11.063078,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": " filmpjes",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 6.852784,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": " onBind",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 11.888538,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": "?id",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 5.906136,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "%\">\n",
+          "top1_quant": "?id",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 4.673288,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "}elseif",
+          "top1_quant": "ocale",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 4.771805,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "\":\"\"",
+          "top1_quant": "ocale",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 4.375179,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " voksen",
+          "top1_quant": "ocale",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 4.531312,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "！\n\n\n\n",
+          "top1_quant": "該使用者",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 4.042832,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".Generated",
+          "top1_quant": "是韩国",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 7.134122,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": ".Generated",
+          "top1_quant": "您好",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 3.480562,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Stripe",
+          "top1_quant": "您好",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 3.223964,
+          "base_prob_fp16": 6.2e-05,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "почт",
+          "top1_quant": "您好",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 4.217751,
+          "base_prob_fp16": 0.000107,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " meis",
+          "top1_quant": " seems",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 2.291761,
+          "base_prob_fp16": 0.00394,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "почт",
+          "top1_quant": " looks",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 1.490918,
+          "base_prob_fp16": 0.021106,
+          "base_prob_quant": 1.4e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": " seems",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 3.727425,
+          "base_prob_fp16": 0.15884,
+          "base_prob_quant": 0.003295,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": "%",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 16.118024,
+          "base_prob_fp16": 1.0,
+          "base_prob_quant": 0.002583,
+          "base_rank_quant": null,
+          "top1_fp16": "0",
+          "top1_quant": " ",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HC01",
+      "category": "citation",
+      "pos": 3,
+      "base_token": "4",
+      "cand_token": " ",
+      "final_kl": 16.118072,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 4.258581,
+          "base_prob_fp16": 6e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "blank",
+          "top1_quant": " ",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 3.359033,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": "getManager",
+          "flipped": true
+        },
+        {
+          "layer": 2,
+          "kl": 2.702283,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": " bezpo",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 3.664612,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": " bezpo",
+          "flipped": true
+        },
+        {
+          "layer": 4,
+          "kl": 3.865229,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": " bezpo",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 3.453311,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "(DataType",
+          "top1_quant": "strconv",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 2.506062,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": ".Manager",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 2.456242,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " ",
+          "top1_quant": "cta",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 5.232882,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "definitions",
+          "top1_quant": "){}\n",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 5.086465,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "definitions",
+          "top1_quant": "ckså",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 4.296079,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " Consolid",
+          "top1_quant": "مفاوضات",
+          "flipped": true
+        },
+        {
+          "layer": 11,
+          "kl": 8.859273,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "囱",
+          "top1_quant": "PHONE",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 4.647634,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "addGroup",
+          "top1_quant": " AppCompatActivity",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 3.606385,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "seealso",
+          "top1_quant": "HOLDER",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 2.85851,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "seealso",
+          "top1_quant": "phanumeric",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 4.126453,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": " ServletException",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 3.281753,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "️",
+          "top1_quant": "并不意味",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 2.731893,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "DOMContentLoaded",
+          "top1_quant": "民检察院",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 2.068115,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Blueprint",
+          "top1_quant": "GenerationStrategy",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 3.578167,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "也不例外",
+          "top1_quant": "reopen",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 2.841915,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "́",
+          "top1_quant": "регион",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 5.285286,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "Twig",
+          "top1_quant": " Söz",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 5.724141,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "|array",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 5.950946,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "CASCADE",
+          "top1_quant": "|array",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 4.862221,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " erotik",
+          "top1_quant": "Intialized",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 6.752781,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "Türkiye",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 4.5684,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "placeholders",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 5.78054,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "Türkiye",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 5.467381,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "侴",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 5.494674,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "minecraft",
+          "top1_quant": "侴",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 3.799864,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " TimeInterval",
+          "top1_quant": "SURE",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 2.102056,
+          "base_prob_fp16": 7e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " TimeInterval",
+          "top1_quant": "SURE",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 15.322198,
+          "base_prob_fp16": 0.928385,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": "Türkiye",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 16.097283,
+          "base_prob_fp16": 0.998386,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": " access",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 16.100042,
+          "base_prob_fp16": 0.999066,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": " access",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 16.118038,
+          "base_prob_fp16": 1.0,
+          "base_prob_quant": 4.2e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "4",
+          "top1_quant": " 접근",
+          "flipped": true
+        }
+      ]
+    },
+    {
+      "prompt_id": "HJ02",
+      "category": "json",
+      "pos": 18,
+      "base_token": "}",
+      "cand_token": "\"",
+      "final_kl": 16.118072,
+      "layers": [
+        {
+          "layer": 0,
+          "kl": 12.652288,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "esch",
+          "flipped": true
+        },
+        {
+          "layer": 1,
+          "kl": 3.959644,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " birka",
+          "top1_quant": "诠",
+          "flipped": true
+        },
+        {
+          "layer": 2,
+          "kl": 4.687403,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": " danmark",
+          "top1_quant": "诠",
+          "flipped": true
+        },
+        {
+          "layer": 3,
+          "kl": 3.855418,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "VILLE",
+          "top1_quant": "<>\n",
+          "flipped": true
+        },
+        {
+          "layer": 4,
+          "kl": 5.090681,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "landscape",
+          "top1_quant": ".cloudflare",
+          "flipped": true
+        },
+        {
+          "layer": 5,
+          "kl": 3.683412,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "VILLE",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 6,
+          "kl": 2.238323,
+          "base_prob_fp16": 1e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "忽",
+          "top1_quant": "shade",
+          "flipped": true
+        },
+        {
+          "layer": 7,
+          "kl": 3.167328,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "shade",
+          "top1_quant": "iéndo",
+          "flipped": true
+        },
+        {
+          "layer": 8,
+          "kl": 3.240374,
+          "base_prob_fp16": 8e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "点击查看",
+          "top1_quant": "<>\n",
+          "flipped": true
+        },
+        {
+          "layer": 9,
+          "kl": 4.816572,
+          "base_prob_fp16": 3e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "在一旁",
+          "top1_quant": "<>\n",
+          "flipped": true
+        },
+        {
+          "layer": 10,
+          "kl": 3.64779,
+          "base_prob_fp16": 7e-06,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "shade",
+          "top1_quant": "shade",
+          "flipped": false
+        },
+        {
+          "layer": 11,
+          "kl": 3.152871,
+          "base_prob_fp16": 9e-06,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "SITE",
+          "top1_quant": "<>\n",
+          "flipped": true
+        },
+        {
+          "layer": 12,
+          "kl": 3.379711,
+          "base_prob_fp16": 0.000177,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ish",
+          "top1_quant": "<>\n",
+          "flipped": true
+        },
+        {
+          "layer": 13,
+          "kl": 5.667166,
+          "base_prob_fp16": 3.3e-05,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "shade",
+          "top1_quant": "quote",
+          "flipped": true
+        },
+        {
+          "layer": 14,
+          "kl": 4.69545,
+          "base_prob_fp16": 8e-05,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 15,
+          "kl": 6.036024,
+          "base_prob_fp16": 0.000441,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/null",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 16,
+          "kl": 2.998649,
+          "base_prob_fp16": 0.000287,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 17,
+          "kl": 3.220739,
+          "base_prob_fp16": 6.4e-05,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 18,
+          "kl": 2.703473,
+          "base_prob_fp16": 4.8e-05,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 19,
+          "kl": 4.193582,
+          "base_prob_fp16": 0.000388,
+          "base_prob_quant": 1.1e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "/false",
+          "top1_quant": "CY",
+          "flipped": true
+        },
+        {
+          "layer": 20,
+          "kl": 3.074156,
+          "base_prob_fp16": 4.8e-05,
+          "base_prob_quant": 9e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ish",
+          "top1_quant": "undefined",
+          "flipped": true
+        },
+        {
+          "layer": 21,
+          "kl": 2.67431,
+          "base_prob_fp16": 1.1e-05,
+          "base_prob_quant": 5e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "一切都是",
+          "top1_quant": "AlgorithmException",
+          "flipped": true
+        },
+        {
+          "layer": 22,
+          "kl": 5.114101,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 1.3e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "但这",
+          "top1_quant": "在一旁",
+          "flipped": true
+        },
+        {
+          "layer": 23,
+          "kl": 5.441083,
+          "base_prob_fp16": 2e-06,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ellaneous",
+          "top1_quant": "在一旁",
+          "flipped": true
+        },
+        {
+          "layer": 24,
+          "kl": 12.988127,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 0.0,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 25,
+          "kl": 13.815194,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 3e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 26,
+          "kl": 16.093318,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1.8e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 27,
+          "kl": 16.023879,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 1e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "REGION",
+          "flipped": true
+        },
+        {
+          "layer": 28,
+          "kl": 14.89126,
+          "base_prob_fp16": 0.0,
+          "base_prob_quant": 2e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "<|endoftext|>",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 29,
+          "kl": 3.918219,
+          "base_prob_fp16": 1.1e-05,
+          "base_prob_quant": 6e-06,
+          "base_rank_quant": null,
+          "top1_fp16": "ADVERTISEMENT",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 30,
+          "kl": 11.132541,
+          "base_prob_fp16": 0.498503,
+          "base_prob_quant": 9.6e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": ".false",
+          "flipped": true
+        },
+        {
+          "layer": 31,
+          "kl": 11.382744,
+          "base_prob_fp16": 0.668418,
+          "base_prob_quant": 2.9e-05,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": "/false",
+          "flipped": true
+        },
+        {
+          "layer": 32,
+          "kl": 15.61634,
+          "base_prob_fp16": 0.970136,
+          "base_prob_quant": 0.000196,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": " \"\"}\n",
+          "flipped": true
+        },
+        {
+          "layer": 33,
+          "kl": 16.116209,
+          "base_prob_fp16": 0.999819,
+          "base_prob_quant": 0.001034,
+          "base_rank_quant": null,
+          "top1_fp16": "}",
+          "top1_quant": "false",
+          "flipped": true
+        },
+        {
+          "layer": 34,
+          "kl": 3.787343,
+          "base_prob_fp16": 0.999894,
+          "base_prob_quant": 0.02264,
+          "base_rank_quant": 11,
+          "top1_fp16": "}",
+          "top1_quant": ",\"",
+          "flipped": true
+        },
+        {
+          "layer": 35,
+          "kl": 4.529689,
+          "base_prob_fp16": 1.0,
+          "base_prob_quant": 0.010784,
+          "base_rank_quant": 8,
+          "top1_fp16": "}",
+          "top1_quant": "\"",
+          "flipped": true
+        }
+      ]
+    }
+  ]
+}

@@ -13,7 +13,9 @@ from facet.layer_scan import (
     render_recovery_report_md,
     summarize_layer_sensitivity,
 )
+from facet.logit_lens import render_lens_html, render_lens_md, select_lens_targets, summarize_lens_origins
 from facet.matrix import build_matrix, classify_flip, render_matrix_html, render_matrix_md
+from facet.playground import render_playground_html
 from facet.reasoning import analyze_reasoning, render_reasoning_md, split_reasoning_tokens
 from facet.runner_api import run_api_trace
 from facet.schemas import PromptTrace, TokenStep, load_traces, save_traces
@@ -22,7 +24,7 @@ from facet.stats import bootstrap_ci, mcnemar_exact, paired_accuracy_test, paire
 from facet.suites import BUILTIN_SUITES, list_suites, load_suite_pack, render_suites_md, resolve_suite_path
 from facet.xray import render_xray_html
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 __all__ = [
     "BUILTIN_SUITES",
@@ -54,8 +56,11 @@ __all__ = [
     "render_diagnose_md",
     "render_gate_md",
     "render_layer_report_md",
+    "render_lens_html",
+    "render_lens_md",
     "render_matrix_html",
     "render_matrix_md",
+    "render_playground_html",
     "render_recommend_md",
     "render_recovery_report_md",
     "render_reasoning_md",
@@ -67,7 +72,9 @@ __all__ = [
     "save_traces",
     "score_output",
     "score_traces",
+    "select_lens_targets",
     "split_reasoning_tokens",
     "summarize_layer_sensitivity",
+    "summarize_lens_origins",
     "validate_prompts",
 ]

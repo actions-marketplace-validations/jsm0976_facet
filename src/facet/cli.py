@@ -21,7 +21,9 @@ from facet.layer_scan import (
     run_layer_scan_hf,
     save_layer_report,
 )
+from facet.logit_lens import render_lens_html, render_lens_md, run_logit_lens_hf
 from facet.matrix import _load_comparison, _parse_score_md, build_matrix, render_matrix_html, render_matrix_md
+from facet.playground import render_playground_html
 from facet.reasoning import analyze_reasoning, render_reasoning_md
 from facet.runner_api import run_api_trace
 from facet.runner_hf import run_hf_trace
@@ -462,6 +464,54 @@ def _cmd_recovery(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_lens(args: argparse.Namespace) -> int:
+    if args.from_json:
+        report = json.loads(Path(args.from_json).read_text(encoding="utf-8-sig"))
+    else:
+        if not args.model or not args.baseline or not args.candidate:
+            raise SystemExit("facet lens requires either --from-json or (--model, --baseline, --candidate).")
+        pids = [x.strip() for x in args.prompt_ids.split(",") if x.strip()] if args.prompt_ids else None
+        report = run_logit_lens_hf(
+            args.model,
+            resolve_suite_path(args.baseline),
+            resolve_suite_path(args.candidate),
+            precision=args.precision,
+            kv_cache=args.kv_cache,
+            top_flips=args.top_flips,
+            prompt_ids=pids,
+            use_chat_template=not args.no_chat_template,
+            trust_remote_code=args.trust_remote_code,
+            kl_jump_threshold=args.kl_jump_threshold,
+        )
+    wrote_any = False
+    if args.json_out:
+        _write_or_print(json.dumps(report, ensure_ascii=False, indent=2) + "\n", args.json_out)
+        wrote_any = True
+    if args.md_out:
+        _write_or_print(render_lens_md(report, title=args.title), args.md_out)
+        wrote_any = True
+    if args.html_out:
+        _write_or_print(render_lens_html(report, title=args.title), args.html_out)
+        wrote_any = True
+    if not wrote_any:
+        _write_or_print(render_lens_md(report, title=args.title), None)
+    return 0
+
+
+def _cmd_playground(args: argparse.Namespace) -> int:
+    base_traces = load_traces(resolve_suite_path(args.demo_base)) if args.demo_base else None
+    cand_traces = load_traces(resolve_suite_path(args.demo_cand)) if args.demo_cand else None
+    lens_rep = json.loads(Path(args.demo_lens).read_text(encoding="utf-8-sig")) if args.demo_lens else None
+    html_out = render_playground_html(
+        demo_base_traces=base_traces,
+        demo_cand_traces=cand_traces,
+        demo_lens_report=lens_rep,
+        title=args.title,
+    )
+    _write_or_print(html_out, args.out)
+    return 0
+
+
 def _cmd_run_api(args: argparse.Namespace) -> int:
     traces = run_api_trace(
         args.base_url,
@@ -599,6 +649,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_rs.add_argument("--format", choices=["md", "json"], default="md")
     p_rs.add_argument("--out")
     p_rs.set_defaults(func=_cmd_reasoning)
+
+    p_ln = sub.add_parser("lens", help="Token-level Logit-Lens layer attribution for quantization flips.")
+    p_ln.add_argument("--from-json", help="Offline mode: render MD/HTML from an existing lens JSON report.")
+    p_ln.add_argument("--model", help="HuggingFace model ID for GPU Logit-Lens.")
+    p_ln.add_argument("--baseline", help="Baseline FP16 trace JSONL with token_id values.")
+    p_ln.add_argument("--candidate", help="Candidate teacher-forced trace JSONL to select top flips.")
+    p_ln.add_argument("--precision", choices=["fp16", "bf16", "int8", "nf4"], default="nf4")
+    p_ln.add_argument(
+        "--kv-cache",
+        choices=["none", "int8", "int4", "int4_sink", "int4_kivi", "int4_kivi_sink"],
+        default="none",
+    )
+    p_ln.add_argument("--top-flips", type=int, default=6)
+    p_ln.add_argument("--prompt-ids", help="Optional comma-separated prompt ID filter.")
+    p_ln.add_argument("--kl-jump-threshold", type=float, default=0.25)
+    p_ln.add_argument("--no-chat-template", action="store_true")
+    p_ln.add_argument("--trust-remote-code", action="store_true")
+    p_ln.add_argument("--title")
+    p_ln.add_argument("--json-out")
+    p_ln.add_argument("--md-out")
+    p_ln.add_argument("--html-out")
+    p_ln.set_defaults(func=_cmd_lens)
+
+    p_pg = sub.add_parser("playground", help="Emit zero-install client-side HTML quantization playground.")
+    p_pg.add_argument("--out", required=True, help="Output standalone HTML path.")
+    p_pg.add_argument("--demo-base", help="Optional baseline trace JSONL to embed as built-in demo.")
+    p_pg.add_argument("--demo-cand", help="Optional candidate trace JSONL to embed as built-in demo.")
+    p_pg.add_argument("--demo-lens", help="Optional `facet lens --json-out` JSON to embed in Logit-Lens tab.")
+    p_pg.add_argument("--title", default="facet Playground — Zero-Install LLM Quantization X-Ray")
+    p_pg.set_defaults(func=_cmd_playground)
 
     p_mat = sub.add_parser("matrix", help="Aggregate multiple comparison HTML/JSON files into a matrix dashboard.")
     p_mat.add_argument("inputs", nargs="+", help="Report files or directories containing *_fp16_vs_*.html.")

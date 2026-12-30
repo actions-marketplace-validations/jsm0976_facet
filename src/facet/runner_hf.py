@@ -19,6 +19,112 @@ PrecisionMode = Literal["fp16", "bf16", "int8", "nf4"]
 KvCacheMode = Literal["none", "int8", "int4", "int4_sink", "int4_kivi", "int4_kivi_sink"]
 
 
+def build_kv_cache(kv_cache: KvCacheMode):
+    """Build a fake-quantized DynamicCache (lazy-imports torch & transformers)."""
+    if kv_cache == "none":
+        return None
+    import torch
+    from transformers.cache_utils import DynamicCache
+
+    def _fq_per_token(t: torch.Tensor, qmax: float) -> torch.Tensor:
+        f = t.float()
+        tmin = f.amin(dim=-1, keepdim=True)
+        tmax = f.amax(dim=-1, keepdim=True)
+        scale = (tmax - tmin).clamp(min=1e-8) / qmax
+        q = torch.round((f - tmin) / scale).clamp(0.0, qmax)
+        return (q * scale + tmin).to(t.dtype)
+
+    def _fq_per_token_with_sink(t: torch.Tensor, qmax: float, start_pos: int, sink: int) -> torch.Tensor:
+        if sink <= 0 or start_pos >= sink:
+            return _fq_per_token(t, qmax)
+        seq_len = int(t.shape[-2])
+        keep = max(0, min(seq_len, sink - start_pos))
+        if keep >= seq_len:
+            return t
+        if keep == 0:
+            return _fq_per_token(t, qmax)
+        return torch.cat([t[:, :, :keep, :], _fq_per_token(t[:, :, keep:, :], qmax)], dim=-2)
+
+    def _fq_per_channel_group(t: torch.Tensor, qmax: float, group_size: int) -> torch.Tensor:
+        bsz, heads, seq_len, dim = t.shape
+        n_groups = seq_len // group_size
+        blk = t.float().view(bsz, heads, n_groups, group_size, dim)
+        tmin = blk.amin(dim=3, keepdim=True)
+        tmax = blk.amax(dim=3, keepdim=True)
+        scale = (tmax - tmin).clamp(min=1e-8) / qmax
+        q = torch.round((blk - tmin) / scale).clamp(0.0, qmax)
+        return (q * scale + tmin).view(bsz, heads, seq_len, dim).to(t.dtype)
+
+    if kv_cache in ("int8", "int4"):
+        qmax = 255.0 if kv_cache == "int8" else 15.0
+
+        class _FakeQuantDynamicCache(DynamicCache):
+            def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                return super().update(
+                    _fq_per_token(key_states, qmax),
+                    _fq_per_token(value_states, qmax),
+                    layer_idx,
+                    *args,
+                    **kwargs,
+                )
+
+        return _FakeQuantDynamicCache()
+
+    if kv_cache == "int4_sink":
+        sink_tokens = 4
+
+        class _SinkDynamicCache(DynamicCache):
+            def __init__(self):
+                super().__init__()
+                self._seen: dict[int, int] = {}
+
+            def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                start = self._seen.get(layer_idx, 0)
+                seq = int(key_states.shape[-2])
+                self._seen[layer_idx] = start + seq
+                k_q = _fq_per_token_with_sink(key_states, 15.0, start, sink_tokens)
+                v_q = _fq_per_token_with_sink(value_states, 15.0, start, sink_tokens)
+                return super().update(k_q, v_q, layer_idx, *args, **kwargs)
+
+        return _SinkDynamicCache()
+
+    if kv_cache in ("int4_kivi", "int4_kivi_sink"):
+        sink_tokens = 4 if kv_cache == "int4_kivi_sink" else 0
+        group_size = 32
+
+        class _KiviDynamicCache(DynamicCache):
+            def __init__(self):
+                super().__init__()
+                self._seen: dict[int, int] = {}
+                self._k_q_end: dict[int, int] = {}
+
+            def update(self, key_states, value_states, layer_idx, *args, **kwargs):
+                start = self._seen.get(layer_idx, 0)
+                seq = int(key_states.shape[-2])
+                self._seen[layer_idx] = start + seq
+                v_q = _fq_per_token_with_sink(value_states, 15.0, start, sink_tokens)
+                keys, values = super().update(key_states, v_q, layer_idx, *args, **kwargs)
+                total_seq = int(keys.shape[-2])
+                # Causal per-channel quantization: never peek at future target tokens in parallel TF chunk.
+                limit = total_seq if (start == 0 or seq == 1) else start
+                q_end = self._k_q_end.get(layer_idx, sink_tokens)
+                n_groups = max(0, (limit - q_end) // group_size)
+                if n_groups > 0:
+                    next_end = q_end + n_groups * group_size
+                    deq = _fq_per_channel_group(keys[:, :, q_end:next_end, :], 15.0, group_size)
+                    keys[:, :, q_end:next_end, :] = deq
+                    if hasattr(self, "layers") and layer_idx < len(self.layers):
+                        layer_obj = self.layers[layer_idx]
+                        if hasattr(layer_obj, "keys") and layer_obj.keys.data_ptr() != keys.data_ptr():
+                            layer_obj.keys[:, :, q_end:next_end, :] = deq
+                    self._k_q_end[layer_idx] = next_end
+                return keys, values
+
+        return _KiviDynamicCache()
+
+    raise ValueError(f"Unsupported kv_cache mode: {kv_cache}")
+
+
 def _format_prompt(tokenizer, prompt_text: str, use_chat_template: bool) -> str:
     if use_chat_template and getattr(tokenizer, "chat_template", None):
         messages = [{"role": "user", "content": prompt_text}]
@@ -95,107 +201,7 @@ def run_hf_trace(
         raise ValueError(f"Unsupported precision mode: {precision}")
 
     def _make_kv_cache():
-        if kv_cache == "none":
-            return None
-        from transformers.cache_utils import DynamicCache
-
-        def _fq_per_token(t: torch.Tensor, qmax: float) -> torch.Tensor:
-            f = t.float()
-            tmin = f.amin(dim=-1, keepdim=True)
-            tmax = f.amax(dim=-1, keepdim=True)
-            scale = (tmax - tmin).clamp(min=1e-8) / qmax
-            q = torch.round((f - tmin) / scale).clamp(0.0, qmax)
-            return (q * scale + tmin).to(t.dtype)
-
-        def _fq_per_token_with_sink(t: torch.Tensor, qmax: float, start_pos: int, sink: int) -> torch.Tensor:
-            if sink <= 0 or start_pos >= sink:
-                return _fq_per_token(t, qmax)
-            seq_len = int(t.shape[-2])
-            keep = max(0, min(seq_len, sink - start_pos))
-            if keep >= seq_len:
-                return t
-            if keep == 0:
-                return _fq_per_token(t, qmax)
-            return torch.cat([t[:, :, :keep, :], _fq_per_token(t[:, :, keep:, :], qmax)], dim=-2)
-
-        def _fq_per_channel_group(t: torch.Tensor, qmax: float, group_size: int) -> torch.Tensor:
-            bsz, heads, seq_len, dim = t.shape
-            n_groups = seq_len // group_size
-            blk = t.float().view(bsz, heads, n_groups, group_size, dim)
-            tmin = blk.amin(dim=3, keepdim=True)
-            tmax = blk.amax(dim=3, keepdim=True)
-            scale = (tmax - tmin).clamp(min=1e-8) / qmax
-            q = torch.round((blk - tmin) / scale).clamp(0.0, qmax)
-            return (q * scale + tmin).view(bsz, heads, seq_len, dim).to(t.dtype)
-
-        if kv_cache in ("int8", "int4"):
-            qmax = 255.0 if kv_cache == "int8" else 15.0
-
-            class _FakeQuantDynamicCache(DynamicCache):
-                def update(self, key_states, value_states, layer_idx, *args, **kwargs):
-                    return super().update(
-                        _fq_per_token(key_states, qmax),
-                        _fq_per_token(value_states, qmax),
-                        layer_idx,
-                        *args,
-                        **kwargs,
-                    )
-
-            return _FakeQuantDynamicCache()
-
-        if kv_cache == "int4_sink":
-            sink_tokens = 4
-
-            class _SinkDynamicCache(DynamicCache):
-                def __init__(self):
-                    super().__init__()
-                    self._seen: dict[int, int] = {}
-
-                def update(self, key_states, value_states, layer_idx, *args, **kwargs):
-                    start = self._seen.get(layer_idx, 0)
-                    seq = int(key_states.shape[-2])
-                    self._seen[layer_idx] = start + seq
-                    k_q = _fq_per_token_with_sink(key_states, 15.0, start, sink_tokens)
-                    v_q = _fq_per_token_with_sink(value_states, 15.0, start, sink_tokens)
-                    return super().update(k_q, v_q, layer_idx, *args, **kwargs)
-
-            return _SinkDynamicCache()
-
-        if kv_cache in ("int4_kivi", "int4_kivi_sink"):
-            sink_tokens = 4 if kv_cache == "int4_kivi_sink" else 0
-            group_size = 32
-
-            class _KiviDynamicCache(DynamicCache):
-                def __init__(self):
-                    super().__init__()
-                    self._seen: dict[int, int] = {}
-                    self._k_q_end: dict[int, int] = {}
-
-                def update(self, key_states, value_states, layer_idx, *args, **kwargs):
-                    start = self._seen.get(layer_idx, 0)
-                    seq = int(key_states.shape[-2])
-                    self._seen[layer_idx] = start + seq
-                    v_q = _fq_per_token_with_sink(value_states, 15.0, start, sink_tokens)
-                    keys, values = super().update(key_states, v_q, layer_idx, *args, **kwargs)
-                    total_seq = int(keys.shape[-2])
-                    # Causal per-channel quantization: never peek at future target tokens in parallel TF chunk.
-                    limit = total_seq if (start == 0 or seq == 1) else start
-                    q_end = self._k_q_end.get(layer_idx, sink_tokens)
-                    n_groups = max(0, (limit - q_end) // group_size)
-                    if n_groups > 0:
-                        next_end = q_end + n_groups * group_size
-                        deq = _fq_per_channel_group(keys[:, :, q_end:next_end, :], 15.0, group_size)
-                        keys[:, :, q_end:next_end, :] = deq
-                        if hasattr(self, "layers") and layer_idx < len(self.layers):
-                            layer_obj = self.layers[layer_idx]
-                            if hasattr(layer_obj, "keys") and layer_obj.keys.data_ptr() != keys.data_ptr():
-                                layer_obj.keys[:, :, q_end:next_end, :] = deq
-                        self._k_q_end[layer_idx] = next_end
-                    return keys, values
-
-            return _KiviDynamicCache()
-
-        raise ValueError(f"Unsupported kv_cache mode: {kv_cache}")
+        return build_kv_cache(kv_cache)
 
     if torch.cuda.is_available():
         torch.cuda.empty_cache()

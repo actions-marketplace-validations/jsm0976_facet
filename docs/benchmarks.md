@@ -238,3 +238,18 @@ Full reports & matrix dashboard: [`../results/v1.20/`](../results/v1.20/) ([`qwe
 | `code_v1` (30q) | `nf4` | 100.0% | 30/30 | 0.2837 | — | — | `8.3%` |
 
 - **Takeaway:** Naive `kv_int4` collapses `Qwen3-1.7B` just like `Qwen2.5-3B` (`12.6351` KL, `92.58%` flips, `0.0%` Acc), and KIVI+Sink restores it (`0.0415` KL, `-99.67%`). Under weight/KIVI quantization, Korean reasoning errors concentrate overwhelmingly inside `<think>` (`43×`–`157×` higher KL than final answer tokens) with the first flip occurring only `6.0%`–`13.4%` into the thought chain.
+
+---
+
+## `v1.3.0` — Token-Level Logit-Lens Layer Attribution
+
+Full interactive HTML/SVG reports, JSON trajectories, and Markdown summaries: [`../results/v1.30/`](../results/v1.30/). Intermediate hidden states (`li < L - 1`) are projected through the model's final RMSNorm + `lm_head`; `out.hidden_states[-1]` is already RMSNormed in `transformers 5.27.1` and projected directly through `lm_head` (verified via final-layer `max|Δ|`).
+
+| Model | Config | Layers | Mean Origin ℓ\* (Depth) | Dominant Band (`E / M / L`) | Band Mean KL (`early / middle / late`) | Sanity `max|Δ|` | Recommended `--keep-fp16` |
+| --- | --- | ---: | ---: | --- | --- | ---: | --- |
+| `Qwen3-1.7B` | `nf4` | 28 | **`L1.5 / 27`** (`5.6%`) | `early` (`6 / 0 / 0`) | `0.4860 / 0.8259 / 0.8900` | `0.125` | `first_4` |
+| `Qwen2.5-3B-Instruct` | `nf4` | 36 | **`L0.83 / 35`** (`2.4%`) | `early` (`6 / 0 / 0`) | `0.5032 / 0.7054 / 1.8751` | `0.0625` | `first_4` |
+| `Qwen2.5-3B-Instruct` | `fp16+kv_int4` | 36 | **`L0.0 / 35`** (`0.0%`) | `early` (`6 / 0 / 0`) | **`5.5801` / `4.8395` / `8.8103`** | `0.015625` | `first_4` |
+| `EXAONE-3.5-2.4B-Instruct` | `nf4` (native) | 30 | **`L19.5 / 29`** (`67.2%`) | `late` (`1 / 1 / 4`) | `0.0604 / 0.1073 / 0.4730` | `0.007812` | `last_4` |
+
+- **Takeaway:** On `Qwen2.5-3B` `kv_int4`, every structural collapse flip (`}` → `,`, `0` → `[`, `4` → `",`, `0` → ` `) originates at **Layer 0** (`5.5801` KL in `L0–L11`). By contrast, `EXAONE-3.5-2.4B` `nf4` shows late-band flip origins (`L23` `citation` `,` → `[|endofturn|]`, `L25` `long_ctx` `BUG` → `L`, `L15` `grammar` `이` → `가`). *(Note: some `Qwen` byte-fallback `\ufffd` tokens decode to identical replacement strings and show `0.0000` Final KL under string-keyed union support; `EXAONE-2.4B` and `Qwen2.5-3B kv_int4` have zero replacement-char collisions.)*
