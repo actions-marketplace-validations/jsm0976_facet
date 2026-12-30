@@ -253,3 +253,12 @@ Full interactive HTML/SVG reports, JSON trajectories, and Markdown summaries: [`
 | `EXAONE-3.5-2.4B-Instruct` | `nf4` (native) | 30 | **`L19.5 / 29`** (`67.2%`) | `late` (`1 / 1 / 4`) | `0.0604 / 0.1073 / 0.4730` | `0.007812` | `last_4` |
 
 - **Takeaway:** On `Qwen2.5-3B` `kv_int4`, every structural collapse flip (`}` → `,`, `0` → `[`, `4` → `",`, `0` → ` `) originates at **Layer 0** (`5.5801` KL in `L0–L11`). By contrast, `EXAONE-3.5-2.4B` `nf4` shows late-band flip origins (`L23` `citation` `,` → `[|endofturn|]`, `L25` `long_ctx` `BUG` → `L`, `L15` `grammar` `이` → `가`). *(Note: some `Qwen` byte-fallback `\ufffd` tokens decode to identical replacement strings and show `0.0000` Final KL under string-keyed union support; `EXAONE-2.4B` and `Qwen2.5-3B kv_int4` have zero replacement-char collisions.)*
+
+---
+
+## `v2.0.0` — Zero-Install Browser Playground & Major Production Release
+
+- **Live Zero-Install Browser Playground:** [`https://jsm0976.github.io/demos/facet-playground.html`](https://jsm0976.github.io/demos/facet-playground.html) (source artifact: [`../results/v2.00/facet-playground.html`](../results/v2.00/facet-playground.html), `83.4 KB` self-contained HTML/JS, zero server / zero data upload).
+- **Live Logit-Lens Layer Attribution Demo:** [`https://jsm0976.github.io/demos/facet-lens.html`](https://jsm0976.github.io/demos/facet-lens.html) (`EXAONE-3.5-2.4B` `NF4`, `max|Δ| = 0.007812`).
+- **Model Families Verified (RTX 4070 SUPER 12GB):** `LGAI-EXAONE` (`2.4B`, `7.8B`), `Qwen2.5` (`3B`, `7B`), `Meta Llama-3.2` (`3B`), and `Qwen3` (`1.7B` native `<think>` CoT).
+- **Reusable GitHub Action:** `uses: jsm0976/facet@v2` (and `@v2.0.0`).

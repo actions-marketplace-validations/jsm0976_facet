@@ -10,7 +10,9 @@
 Average benchmark scores hide where quantized models actually break. `facet` compares a full-precision baseline (`FP16`/`BF16`) against quantized runs (`INT8`/`NF4`/`AWQ`/`GGUF`/`KV-cache`) at the **token probability level** — pinpointing which diagnostic axis (arithmetic, citation, grammar particles, JSON schema, refusal, long-context) flips first, diagnosing root causes, recommending Pareto-optimal mixed-precision recipes, and gating regressions in CI.
 
 - **Zero runtime dependencies** — all 11 diagnostic, calibration, and sample trace suites (`ko_v1`, `ko_v2`, `ko_longctx`, `en_v2`, `code_v1`, `calib_*`, `sample_*`) are **bundled inside the PyPI wheel** (`pip install facet-llm` works without `git clone`).
-- **Live Interactive Demos (`RTX 4070 SUPER 12GB`):**
+- **Live Interactive Demos (`RTX 4070 SUPER 12GB` · 4 Model Families):**
+  - **[Zero-Install Browser Playground (`facet-playground.html` · 100% client-side, zero upload)](https://jsm0976.github.io/demos/facet-playground.html)**
+  - **[Logit-Lens Layer Attribution (`EXAONE-3.5-2.4B` `NF4` · `L0–L29` SVG)](https://jsm0976.github.io/demos/facet-lens.html)**
   - [Unified Matrix Dashboard (`44` runs · `3` model families · Pareto + Layer Heatmap)](https://jsm0976.github.io/demos/facet-matrix.html)
   - [`Qwen2.5-3B` `FP16` vs `KIVI+Sink INT4 KV` X-ray](https://jsm0976.github.io/demos/facet-xray-kivi.html)
   - [`EXAONE-3.5-2.4B` `FP16` vs `NF4` X-ray (180q)](https://jsm0976.github.io/demos/facet-xray.html)
@@ -18,7 +20,7 @@ Average benchmark scores hide where quantized models actually break. `facet` com
 
 ---
 
-## Key Verified Findings (`RTX 4070 SUPER 12GB` · 3 Model Families)
+## Key Verified Findings (`RTX 4070 SUPER 12GB` · 4 Model Families)
 
 Full version-by-version tables, methodology, and raw reports live in [`docs/benchmarks.md`](docs/benchmarks.md) and [`results/`](results/).
 
@@ -74,15 +76,17 @@ facet run-hf --model Qwen/Qwen2.5-3B-Instruct --prompts ko_longctx --precision n
 facet gate --from-report results/v0.60/exaone-2-4b-gguf_v2_bf16_vs_q8_0.html --max-mean-kl 0.05 --max-flip-rate 0.02 --max-axis-kl citation=0.05
 facet gate base.jsonl cand.jsonl --autoscore --max-acc-drop-pp 2.0 --require-significant --alpha 0.05
 facet reasoning base_qwen3.jsonl nf4_tf_qwen3.jsonl --out out/reasoning.md
+facet lens --model Qwen/Qwen2.5-3B-Instruct --baseline base.jsonl --candidate kv_tf.jsonl --precision fp16 --kv-cache int4 --html-out out/lens.html
+facet playground --demo-lens results/v1.30/exaone-2-4b_nf4_lens.json --out out/playground.html
 facet audit --suite-pack my_pack.json --baseline sample_fp16 --candidate int4=sample_int4 --out-dir out/pack_audit
 ```
 
 ---
 
-## Reusable GitHub Action (`uses: jsm0976/facet@v1`)
+## Reusable GitHub Action (`uses: jsm0976/facet@v2`)
 
 ```yaml
-- uses: jsm0976/facet@v1
+- uses: jsm0976/facet@v2
   with:
     report: reports/fp16_vs_q4.html
     max-mean-kl: "0.15"
@@ -110,6 +114,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 | `facet matrix` | Cross-model Pareto SVG + axis/layer sensitivity heatmap dashboard (`md` / `json` / `html`). |
 | `facet reasoning` | Separate `<think>` vs final-answer KL/flip asymmetry and detect unclosed CoT loops. |
 | `facet lens` | Token-level Logit-Lens layer attribution (`L0..L-1` KL & probability SVG curves). |
+| `facet playground` | Generate a 100% client-side, zero-install HTML quantization X-ray playground. |
 | `facet layer-scan` | GPU sensitivity scan (`--preset blocks|projections`) measuring static VRAM & KL drop. |
 | `facet recommend` | Budget-constrained Pareto `--keep-fp16` & `llama.cpp --override-tensor` recommender. |
 | `facet recovery` | Compare uniform vs mixed-precision / KV-cache recovery runs (`label=tf[,free]`). |
@@ -120,6 +125,7 @@ Outputs `passed`, `gate-report`, and `diagnose-report`, writes directly to `$GIT
 
 ## Release History
 
+- **`v2.0.0`**: Zero-install client-side Browser Playground (`facet playground`, 100% local drag-and-drop KL/JS, bootstrap CI, flip taxonomy, `<think>` split, live CI Gate simulator & Logit-Lens tab), live GitHub Pages demos, `v2` reusable Action tag.
 - **`v1.3.0`**: Token-level Logit-Lens layer attribution (`facet lens`, inline SVG KL & probability curves, final-layer RMSNorm sanity check) across `Qwen3-1.7B`, `Qwen2.5-3B` (`NF4`/`kv_int4`), and native `EXAONE-3.5-2.4B`.
 - **`v1.2.0`**: `<think>...</think>` CoT divergence analyzer (`facet reasoning`), think-stripped scoring, 4th architecture `Qwen/Qwen3-1.7B` benchmarks across `ko_v2`, `en_v2`, and `code_v1`.
 - **`v1.1.0`**: Global `en_v2` (60q) & `code_v1` (30q) bundled suites (11 total), custom `--suite-pack` manifests, zero-dep bootstrap 95% CI & exact McNemar significance (`--require-significant`).
